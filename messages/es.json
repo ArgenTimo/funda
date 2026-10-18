@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "title": "Funda",
+    "description": "Música en vivo en bares y en la calle"
+  },
+  "home": {
+    "title": "Funda",
+    "tagline": "Música en vivo en bares y en la calle",
+    "lead": "Escaneá el código QR del escenario para ver qué está sonando, votar por una canción o dejar una propina, sin crear una cuenta."
+  },
+  "footer": {
+    "language": "Idioma"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "home": "Ir a la página principal"
+  }
+}
