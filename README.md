@@ -7,7 +7,7 @@ artists and get their own tip QR.
 
 This repository starts with the product documentation (`docs/`), the rules for Claude Code
 (`CLAUDE.md`), CI and deploy workflows, and a development harness (`.claude/`, `.ai-worker/`) that
-checks every turn and every commit. There is no application code yet: Claude Code writes it, one
+checks every turn and every commit. Claude Code writes the application code, one
 step of `docs/07-build-plan.md` at a time, each as a draft pull request the owner merges.
 
 ## Step 0 — set up the machine (once, about 30 minutes)
@@ -15,7 +15,7 @@ step of `docs/07-build-plan.md` at a time, each as a draft pull request the owne
 **1. Install the tools.** macOS with Homebrew shown; on Linux use the distribution's packages.
 
 ```bash
-brew install node@22 pnpm jq gh supabase/tap/supabase gitleaks
+brew install node@22 pnpm jq gh gitleaks   # the Supabase CLI comes with `pnpm install` (since build step 1)
 python3 -m pip install --user pyyaml   # if pip says "externally-managed-environment": brew install pyyaml
 # Docker Desktop: https://www.docker.com/products/docker-desktop — start it once
 ```
@@ -61,6 +61,20 @@ Merge the pull request it opens.
 
 To see the app on your phone while developing: `pnpm dev:lan`, then open the address it prints
 on the same Wi-Fi.
+
+## Run it locally
+
+Docker must be running.
+
+```bash
+pnpm install
+pnpm exec supabase start   # local Postgres, Auth, Studio; the first run downloads images (a few minutes)
+pnpm env:local             # writes .env.local from the local stack (keeps values you added yourself)
+pnpm db:migrate && pnpm db:seed
+pnpm dev                   # http://localhost:3000 — or `pnpm dev:lan` for a phone on the same Wi-Fi
+```
+
+`pnpm exec supabase stop` shuts the stack down; the data survives until `pnpm exec supabase db reset`.
 
 ## What only you do
 

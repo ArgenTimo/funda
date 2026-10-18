@@ -33,6 +33,15 @@
 | 2026-10-18 — Seed: artist "Tsimaphei Skarakhodau", slug `tsimaphei`; three fictional venues; admin email from `SEED_ADMIN_EMAIL` | Real venues are entered later through the admin; the owner's email stays out of the repository |
 | 2026-10-18 — Auth: magic link only locally; Google sign-in configured in production in step 10 | Nothing to set up before the first steps |
 | 2026-10-18 — Sentry and `SENTRY_DSN` added in step 10 | Not needed before production |
+| 2026-10-18 — Supabase CLI is a pinned dev dependency (`pnpm exec supabase start`); no global install | One version for every machine; CI keeps its own `supabase/setup-cli` |
+| 2026-10-18 — Toolchain pins: TypeScript 6.0, ESLint 9, Vitest 4 (not the newest majors) | typescript-eslint supports TypeScript < 6.1; the plugins in `eslint-config-next` do not list ESLint 10 yet; Vitest 5 needs Node 22 while the development machine runs Node 20 (CI runs 22). Revisit when those catch up |
+| 2026-10-18 — `db/migrations/0000_baseline.sql` only comments the `public` schema | `drizzle-kit migrate` fails without a migration history; the CI e2e job runs `db:migrate` from step 1 |
+| 2026-10-18 — Theme without a client script: the server writes `data-theme` from the cookie; `system` follows `prefers-color-scheme` in CSS | First paint has the right colours and no flash, with no inline script on public pages |
+| 2026-10-18 — Translations through the Claude API (`@anthropic-ai/sdk`, dev dependency); `LLM_API_KEY` is an Anthropic key; model `claude-opus-5-5` unless `LLM_MODEL` says otherwise | Runs only on the developer machine; fills missing keys only, never overwrites a reviewed string; checks every ICU placeholder survived |
+| 2026-10-18 — The language switcher shows native names without flags until step 10 | Only `en` and `es` are served before step 10; the flag assets arrive with the other 23 locales |
+| 2026-10-18 — Spanish copy uses the Rioplatense voseo ("Escaneá") | The first audience is in Salta; the owner reviews `es.json` |
+| 2026-10-18 — `agentRules: false` in `next.config.ts`; no `AGENTS.md` | `next dev` otherwise writes and re-adds its own agent instructions file; this repository keeps one, `CLAUDE.md` |
+| 2026-10-18 — One system font stack, no web font | Zero font bytes on public pages; covers every script of the 25 locales |
 
 ## Open questions
 
@@ -43,5 +52,6 @@
 - [ ] 30–60 s live video for the booking page needs to be recorded.
 - [ ] Spotify playlist import for the repertoire (deferred; 30 songs entered by hand).
 - [ ] Language flags: keep the owner's choice or switch to names only if users object.
+- [ ] JavaScript budget for public pages: the `mobile-first-public-pages` skill sets 130 kB First Load JS, but Next.js 16.4 + React 19.3 alone ship about 145 kB gzip (measured 2026-10-18; the step-1 home page is 161 kB). Proposal: framework baseline + at most 30 kB for a public page's own islands, with the throttled 3-second test (step 5) as the gate. The skill is protected; the owner decides.
 
 Append new decisions here with a date when the docs do not cover a case.
