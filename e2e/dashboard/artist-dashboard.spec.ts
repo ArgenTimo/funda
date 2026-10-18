@@ -337,6 +337,14 @@ test("a fresh sign-in on another browser brings back the account's language and 
   await fresh.close();
 });
 
+test("a working session is never signed out by the no-access address", async () => {
+  // Any page could point at it (an <img>, a link): it must not end a valid artist's session.
+  await page.goto("/es/sign-in/no-access");
+  await expect(page).toHaveURL(/\/es\/dashboard$/);
+  await page.goto("/es/dashboard/profile");
+  await expect(page).toHaveURL(/\/es\/dashboard\/profile$/);
+});
+
 test("sign out closes the dashboard again", async () => {
   await page.goto("/es/dashboard");
   await submit(page.getByRole("button", { name: es.dashboard.signOut }));
