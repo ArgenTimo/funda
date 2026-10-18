@@ -166,8 +166,16 @@ test.describe("public views, as the anon role", () => {
   test("a disabled artist account disappears with its songs, shows and payout methods", async () => {
     await inRollback(async (tx) => {
       const f = await fixture(tx);
+      // Give every view something to hide first, so a zero below means "filtered", not "empty".
+      await tx`insert into queue_item (performance_id, song_id, position) values (${f.showId}, ${f.songA}, 1)`;
+      await tx`insert into review (artist_id, performance_id, rating, device_hash) values (${f.artistId}, ${f.showId}, 5, 'device-a')`;
+      const views = ["public_artist", "public_song", "public_performance", "public_payout_methods", "public_queue", "public_reviews"];
+      for (const view of views) {
+        const rows = await asAnon(tx, (sp) => sp`select 1 from ${sp(view)}`);
+        expect(rows.length, `${view} before disabling`).toBeGreaterThan(0);
+      }
       await tx`update account set disabled_at = now() where id = ${f.accountId}`;
-      for (const view of ["public_artist", "public_song", "public_performance", "public_payout_methods", "public_queue", "public_reviews"]) {
+      for (const view of views) {
         const rows = await asAnon(tx, (sp) => sp`select 1 from ${sp(view)}`);
         expect(rows.length, view).toBe(0);
       }
