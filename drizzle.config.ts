@@ -13,6 +13,8 @@ export default defineConfig({
   schema: "./db/schema/index.ts",
   out: "./db/migrations",
   dialect: "postgresql",
+  // Supabase owns auth, storage and realtime; Funda's tables live in public.
+  schemaFilter: ["public"],
   dbCredentials: { url: url ?? "" },
   migrations: { schema: "drizzle", table: "__drizzle_migrations" },
   strict: true,
