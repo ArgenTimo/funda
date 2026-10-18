@@ -7,3 +7,4 @@ every session.
 | Date (UTC) | Item | Name | Outcome | Pull request | What is true now |
 |---|---|---|---|---|---|
 | 2026-10-18 | starter | starter repository | done | — | Docs, harness and CI workflows in place; no application code yet; step 0 (owner setup) is next |
+| 2026-10-18 | step 1 | scaffold | done | #1 | Next.js 16 + next-intl (en, es) + theme cookie + local Supabase/Drizzle; every CLAUDE.md script works; 25 unit and 9 e2e tests; JS budget open in docs/08 |

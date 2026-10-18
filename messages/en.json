@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "Funda",
+    "description": "Live music in bars and on the street"
+  },
+  "home": {
+    "title": "Funda",
+    "tagline": "Live music in bars and on the street",
+    "lead": "Scan the QR code at the stage to see what is playing, vote for a song or leave a tip — no account needed."
+  },
+  "footer": {
+    "language": "Language"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "lead": "The link may be old or mistyped.",
+    "home": "Go to the home page"
+  }
+}

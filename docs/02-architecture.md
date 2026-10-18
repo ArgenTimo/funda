@@ -68,7 +68,7 @@ e2e/...                                 Playwright tests
 
 | Environment | Where | Purpose |
 | --- | --- | --- |
-| local | `supabase start` (Docker) + `pnpm env:local` + `pnpm dev` | Development and tests. `pnpm env:local` writes `.env.local` from `supabase status` |
+| local | `pnpm exec supabase start` (Docker) + `pnpm env:local` + `pnpm db:migrate` + `pnpm dev` | Development and tests. `pnpm env:local` writes `.env.local` from `supabase status` |
 | prod | Cloud Run `southamerica-east1` + Supabase São Paulo | Closest regions to Salta |
 
 - CI/CD: `.github/workflows/ci.yml` (every pull request: lint, typecheck, invariants, unit, build, e2e against a local Supabase in the runner) and `.github/workflows/deploy.yml` (push to `main`: migrations, image, Cloud Run). Both ship with the repository; changing them takes a session started with `AI_WORKER_MODE=ci-bootstrap`.
