@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { ActionForm } from "@/components/dashboard/action-form";
+import { ConfirmButton } from "@/components/dashboard/confirm-button";
 import { Field } from "@/components/dashboard/field";
 import { FormStatus } from "@/components/dashboard/form-status";
 import { LocaleInput } from "@/components/dashboard/locale-input";
@@ -64,19 +66,17 @@ export default async function SchedulePage({ params, searchParams }: Props) {
                 <>
                   <details>
                     <summary className="min-h-11 cursor-pointer text-base">{t("edit")}</summary>
-                    <form action={saveShow} className="mt-3 space-y-4">
+                    <ActionForm action={saveShow} className="mt-3 space-y-4">
                       <LocaleInput locale={locale} />
                       <input type="hidden" name="id" value={show.id} />
                       <ShowFields prefix={show.id} venues={venues} values={show} />
                       <Button type="submit">{t("save")}</Button>
-                    </form>
+                    </ActionForm>
                   </details>
                   <form action={cancelShowAction}>
                     <LocaleInput locale={locale} />
                     <input type="hidden" name="id" value={show.id} />
-                    <Button type="submit" variant="ghost">
-                      {t("cancel")}
-                    </Button>
+                    <ConfirmButton label={t("cancel")} confirmLabel={t("cancelConfirm")} />
                   </form>
                 </>
               ) : (
@@ -88,11 +88,11 @@ export default async function SchedulePage({ params, searchParams }: Props) {
       ) : null}
       <details className="rounded-lg border p-4" open={upcoming.length === 0}>
         <summary className="min-h-11 cursor-pointer text-lg font-medium">{t("add")}</summary>
-        <form action={addShow} className="mt-4 space-y-4">
+        <ActionForm action={addShow} className="mt-4 space-y-4">
           <LocaleInput locale={locale} />
           <ShowFields prefix="new" venues={venues} />
           <Button type="submit">{t("addSubmit")}</Button>
-        </form>
+        </ActionForm>
       </details>
       {past.length > 0 ? (
         <section className="space-y-2">

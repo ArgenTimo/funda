@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { ActionForm } from "@/components/dashboard/action-form";
 import { FormStatus } from "@/components/dashboard/form-status";
 import { LocaleInput } from "@/components/dashboard/locale-input";
 import { SongFields } from "@/components/dashboard/song-fields";
@@ -31,14 +32,14 @@ export default async function SongPage({ params, searchParams }: Props) {
       </Link>
       <h1 className="text-2xl font-semibold">{song.title}</h1>
       <FormStatus {...await searchParams} />
-      <form action={saveSong} className="space-y-5">
+      <ActionForm action={saveSong} className="space-y-5">
         <LocaleInput locale={locale} />
         <input type="hidden" name="id" value={song.id} />
-        <SongFields values={song} withLyrics />
+        <SongFields values={song} withLyrics locale={locale} />
         <Button type="submit" className="w-full sm:w-auto">
           {t("save")}
         </Button>
-      </form>
+      </ActionForm>
     </section>
   );
 }

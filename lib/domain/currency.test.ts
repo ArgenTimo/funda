@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatMoney, isCurrency, MAX_MAJOR_AMOUNT, minorDigits, parseAmount, toInputValue } from "./currency";
+import { formatMoney, isCurrency, MAX_MAJOR_AMOUNT, minorDigits, parseAmount, toInputValue, toLocaleInputValue } from "./currency";
 
 describe("minor digits", () => {
   it("follows ISO 4217, not an assumed two", () => {
@@ -43,6 +43,8 @@ describe("parseAmount", () => {
     ["1.23.456", "ARS"],
     ["1.234.56,7", "ARS"],
     ["1,2", "CLP"],
+    // A leading zero cannot start a thousands group.
+    ["0.500", "USD"],
     ["abc", "USD"],
     ["3e2", "USD"],
     ["3.5", "CLP"],
@@ -57,6 +59,17 @@ describe("toInputValue", () => {
   it("round-trips through parseAmount", () => {
     for (const minor of [0, 1, 99, 100, 350, 123456]) expect(parseAmount(toInputValue(minor, "USD"), "USD")).toBe(minor);
     expect(toInputValue(5000, "CLP")).toBe("5000");
+  });
+});
+
+describe("toLocaleInputValue", () => {
+  it("writes numbers the local way, and parseAmount reads them back", () => {
+    expect(toLocaleInputValue(150000, "ARS", "es")).toMatch(/^1\.?500,00$/);
+    expect(toLocaleInputValue(150000, "ARS", "en")).toBe("1,500.00");
+    expect(toLocaleInputValue(5000, "CLP", "es")).toMatch(/^5\.?000$/);
+    for (const [minor, currency, locale] of [[150000, "ARS", "es"], [2500050, "ARS", "es"], [350, "USD", "en"], [5000, "CLP", "es"]] as const) {
+      expect(parseAmount(toLocaleInputValue(minor, currency, locale), currency)).toBe(minor);
+    }
   });
 });
 

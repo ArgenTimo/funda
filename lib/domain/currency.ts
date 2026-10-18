@@ -48,7 +48,7 @@ export function parseAmount(input: string, currency: CurrencyCode): number | nul
     const tail = text.slice(lastSeparator + 1);
     // One kind of separator followed by exactly three digits is grouping ("1.500" pesos, "3.505"),
     // since no currency in the table has three decimals.
-    const isGrouping = tail.length === 3 && new Set(text.replace(/\d/g, "")).size === 1;
+    const isGrouping = tail.length === 3 && new Set(text.replace(/\d/g, "")).size === 1 && !text.startsWith("0");
     if (!isGrouping) {
       whole = text.slice(0, lastSeparator);
       fraction = tail;
@@ -68,7 +68,13 @@ export function parseAmount(input: string, currency: CurrencyCode): number | nul
   return major * 10 ** digits + Number(fraction.padEnd(digits, "0") || "0");
 }
 
-/** Minor units → the string a form shows back ("3.50"), without grouping or symbol. */
+/** Minor units → the string a form shows back, written the way `locale` writes numbers ("1.500,00"). */
+export function toLocaleInputValue(minor: number, currency: CurrencyCode, locale: string): string {
+  const digits = minorDigits(currency);
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(minor / 10 ** digits);
+}
+
+/** Minor units → a plain "3.50", without grouping or symbol. */
 export function toInputValue(minor: number, currency: CurrencyCode): string {
   const digits = minorDigits(currency);
   if (digits === 0) return String(minor);

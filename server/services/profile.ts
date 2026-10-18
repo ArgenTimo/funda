@@ -20,9 +20,12 @@ const profileSchema = z.object({
   photoUrl: optionalUrl,
   videoUrl: optionalUrl,
   accentColor,
+  useAccent: checkbox,
   kind: z.enum(["bar", "street", "both"]),
   termsText: optionalText(500),
-  ...Object.fromEntries(SOCIAL_KEYS.map((key) => [`social_${key}`, optionalText(200)])),
+  ...Object.fromEntries(SOCIAL_KEYS.filter((key) => key !== "website").map((key) => [`social_${key}`, optionalText(200)])),
+  // Rendered as a link later, so it must be one people can open safely.
+  social_website: optionalUrl,
 });
 
 export async function updateProfile(db: Db, actor: ArtistActor, form: FormData) {
@@ -40,7 +43,7 @@ export async function updateProfile(db: Db, actor: ArtistActor, form: FormData) 
       bio: input.bio,
       photoUrl: input.photoUrl,
       videoUrl: input.videoUrl,
-      accentColor: input.accentColor,
+      accentColor: input.useAccent ? input.accentColor : null,
       kind: input.kind,
       termsText: input.termsText,
       socials,
@@ -62,7 +65,8 @@ export async function updateRates(db: Db, actor: ArtistActor, form: FormData) {
   const barGig = amountIn(input.currency, input.barGig, "barGig");
   if (input.barGigMode === "fixed" && barGig === null) throw new FormError("barGig");
   const rates: ArtistRates = { currency: input.currency, bar_gig_mode: input.barGigMode };
-  if (input.barGigMode === "fixed" && barGig !== null) rates.bar_gig = barGig;
+  // Kept in every mode, so switching to "for tips" and back does not lose the fee.
+  if (barGig !== null) rates.bar_gig = barGig;
   const perHour = amountIn(input.currency, input.privateEventPerHour, "privateEventPerHour");
   if (perHour !== null) rates.private_event_per_hour = perHour;
   if (input.note) rates.note = input.note;

@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Field } from "@/components/dashboard/field";
+import { ActionForm } from "@/components/dashboard/action-form";
+import { CheckboxField, Field } from "@/components/dashboard/field";
 import { FormStatus } from "@/components/dashboard/form-status";
 import { LocaleInput } from "@/components/dashboard/locale-input";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     <section className="space-y-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <FormStatus {...await searchParams} />
-      <form action={saveProfile} className="space-y-5">
+      <ActionForm action={saveProfile} className="space-y-5">
         <LocaleInput locale={locale} />
         <Field id="displayName" label={t("displayName")}>
           <Input id="displayName" name="displayName" defaultValue={artist.displayName} required maxLength={80} />
@@ -44,14 +45,17 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           </Select>
         </Field>
         <Field id="photoUrl" label={t("photoUrl")} hint={t("urlHint")}>
-          <Input id="photoUrl" name="photoUrl" type="url" inputMode="url" defaultValue={artist.photoUrl ?? ""} />
+          <Input id="photoUrl" name="photoUrl" type="url" inputMode="url" pattern="https://.+" defaultValue={artist.photoUrl ?? ""} />
         </Field>
         <Field id="videoUrl" label={t("videoUrl")} hint={t("urlHint")}>
-          <Input id="videoUrl" name="videoUrl" type="url" inputMode="url" defaultValue={artist.videoUrl ?? ""} />
+          <Input id="videoUrl" name="videoUrl" type="url" inputMode="url" pattern="https://.+" defaultValue={artist.videoUrl ?? ""} />
         </Field>
-        <Field id="accentColor" label={t("accentColor")}>
-          <Input id="accentColor" name="accentColor" type="color" defaultValue={artist.accentColor ?? "#171717"} className="h-11 w-24 p-1" />
-        </Field>
+        <div className="space-y-2">
+          <CheckboxField id="useAccent" name="useAccent" label={t("useAccent")} defaultChecked={artist.accentColor !== null} />
+          <Field id="accentColor" label={t("accentColor")}>
+            <Input id="accentColor" name="accentColor" type="color" defaultValue={artist.accentColor ?? "#171717"} className="h-11 w-24 p-1" />
+          </Field>
+        </div>
         <Field id="termsText" label={t("termsText")} hint={t("termsHint")}>
           <Textarea id="termsText" name="termsText" defaultValue={artist.termsText ?? ""} maxLength={500} rows={3} />
         </Field>
@@ -59,14 +63,20 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           <legend className="text-lg font-medium">{t("socials")}</legend>
           {SOCIAL_KEYS.map((key) => (
             <Field key={key} id={`social_${key}`} label={t(`social.${key}`)}>
-              <Input id={`social_${key}`} name={`social_${key}`} defaultValue={socials[key] ?? ""} maxLength={200} />
+              <Input
+                id={`social_${key}`}
+                name={`social_${key}`}
+                defaultValue={socials[key] ?? ""}
+                maxLength={200}
+                {...(key === "website" ? { type: "url", inputMode: "url" as const, pattern: "https://.+" } : {})}
+              />
             </Field>
           ))}
         </fieldset>
         <Button type="submit" className="w-full sm:w-auto">
           {t("save")}
         </Button>
-      </form>
+      </ActionForm>
     </section>
   );
 }

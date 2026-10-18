@@ -31,7 +31,7 @@
     "errors": {
       "email": "That does not look like an email address.",
       "rate_limited": "Too many links in a short time. Wait a few minutes and try again.",
-      "link": "That link has expired or was already used. Ask for a new one.",
+      "link": "That link has expired, was already used, or was opened in a different browser. Ask for a new one here.",
       "no_access": "This account has no artist profile yet."
     }
   },
@@ -70,7 +70,7 @@
         "spotifyUrl": "The Spotify link must start with https://",
         "accentColor": "Pick a colour.",
         "currency": "Pick a currency from the list.",
-        "barGig": "For a fixed fee, enter the amount, for example 50 or 50.00.",
+        "barGig": "For a fixed fee, enter the amount, for example 50.",
         "privateEventPerHour": "Enter the hourly rate as a number, for example 80.",
         "minRequestAmountUsd": "Enter the minimum in dollars, for example 3 or 3.50.",
         "title": "Enter the song title.",
@@ -80,7 +80,13 @@
         "venueId": "Pick a venue from the list.",
         "startsAt": "Enter a start date and time.",
         "endsAt": "The end must be after the start.",
-        "status": "Only a show that has not started can be changed."
+        "status": "Only a show that has not started can be changed.",
+        "startsInPast": "That date has already passed. Pick a time in the future.",
+        "weekday": "Pick a day of the week.",
+        "date": "Pick a date that has not passed.",
+        "from": "Enter the start time, for example 21:00.",
+        "to": "Enter an end time different from the start, for example 02:00.",
+        "social_website": "The website must start with https://"
       }
     },
     "profile": {
@@ -111,7 +117,8 @@
         "whatsapp": "WhatsApp",
         "website": "Website"
       },
-      "save": "Save profile"
+      "save": "Save profile",
+      "useAccent": "Use my own accent colour"
     },
     "rates": {
       "title": "Rates",
@@ -128,7 +135,7 @@
       "privateEventPerHour": "Private events, from (per hour)",
       "note": "Note",
       "visibleToVenues": "List me in the catalogue for registered venues",
-      "visibleToVenuesHint": "The catalogue opens with the venue dashboard (v0.2).",
+      "visibleToVenuesHint": "Bars with an account will be able to find you in a catalogue; this list is coming soon.",
       "save": "Save rates"
     },
     "repertoire": {
@@ -151,7 +158,10 @@
       "archived": "Removed songs",
       "restore": "Bring back",
       "back": "← Repertoire",
-      "save": "Save song"
+      "save": "Save song",
+      "archiveLabel": "Remove {title}",
+      "restoreLabel": "Bring back {title}",
+      "minRequestHint": "In US dollars; listeners see it in their own currency."
     },
     "payouts": {
       "title": "Payout methods",
@@ -174,7 +184,11 @@
       "enable": "Turn on",
       "delete": "Delete",
       "add": "Add a payout method",
-      "addSubmit": "Add"
+      "addSubmit": "Add",
+      "disableLabel": "Turn off {label}",
+      "enableLabel": "Turn on {label}",
+      "deleteLabel": "Delete {label}",
+      "deleteConfirm": "Tap again to delete"
     },
     "schedule": {
       "title": "Schedule",
@@ -196,7 +210,8 @@
       },
       "add": "Add a show",
       "addSubmit": "Add show",
-      "past": "Past and cancelled"
+      "past": "Past and cancelled",
+      "cancelConfirm": "Tap again to cancel the show"
     },
     "availability": {
       "title": "Availability",
@@ -205,10 +220,21 @@
       "oneOffSlot": "{from}–{to}",
       "delete": "Delete",
       "add": "Add a free slot",
-      "startsAt": "From",
-      "endsAt": "Until",
-      "weekly": "Repeat every week",
-      "addSubmit": "Add slot"
+      "addSubmit": "Add slot",
+      "deleteConfirm": "Tap again to delete",
+      "deleteLabel": "Delete {slot}",
+      "mode": "How often",
+      "modes": {
+        "weekly": "Every week",
+        "once": "Once, on a date"
+      },
+      "weekday": "Day of the week",
+      "weekdayHint": "For “every week”.",
+      "date": "Date",
+      "dateHint": "For “once”.",
+      "from": "From",
+      "to": "Until",
+      "toHint": "Past midnight is fine: 21:00 until 02:00."
     },
     "settings": {
       "title": "Settings",
@@ -234,8 +260,8 @@
         "booking": "The page you hand to bar owners",
         "events": "The “Invite to your event” form",
         "venue_tips": "For venues: tips for the staff",
-        "venue_calendar": "For venues: the live-music calendar (v0.2)",
-        "map": "The live-music map (v0.2)"
+        "venue_calendar": "For venues: the live-music calendar",
+        "map": "The live-music map, coming soon"
       },
       "save": "Save settings"
     }

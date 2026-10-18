@@ -31,7 +31,7 @@
     "errors": {
       "email": "Eso no parece un email.",
       "rate_limited": "Demasiados enlaces en poco tiempo. Esperá unos minutos y probá de nuevo.",
-      "link": "Ese enlace venció o ya se usó. Pedí uno nuevo.",
+      "link": "Ese enlace venció, ya se usó o se abrió en otro navegador. Pedí uno nuevo acá.",
       "no_access": "Esta cuenta todavía no tiene perfil de artista."
     }
   },
@@ -70,7 +70,7 @@
         "spotifyUrl": "El enlace de Spotify tiene que empezar con https://",
         "accentColor": "Elegí un color.",
         "currency": "Elegí una moneda de la lista.",
-        "barGig": "Para un cachet fijo, escribí el monto, por ejemplo 50 o 50,00.",
+        "barGig": "Para un cachet fijo, escribí el monto, por ejemplo 50.",
         "privateEventPerHour": "Escribí la tarifa por hora como número, por ejemplo 80.",
         "minRequestAmountUsd": "Escribí el mínimo en dólares, por ejemplo 3 o 3,50.",
         "title": "Escribí el título de la canción.",
@@ -80,7 +80,13 @@
         "venueId": "Elegí un lugar de la lista.",
         "startsAt": "Escribí la fecha y hora de inicio.",
         "endsAt": "El final tiene que ser después del inicio.",
-        "status": "Solo se puede cambiar un show que todavía no empezó."
+        "status": "Solo se puede cambiar un show que todavía no empezó.",
+        "startsInPast": "Esa fecha ya pasó. Elegí un horario a futuro.",
+        "weekday": "Elegí un día de la semana.",
+        "date": "Elegí una fecha que no haya pasado.",
+        "from": "Escribí la hora de inicio, por ejemplo 21:00.",
+        "to": "Escribí una hora de fin distinta del inicio, por ejemplo 02:00.",
+        "social_website": "El sitio web tiene que empezar con https://"
       }
     },
     "profile": {
@@ -111,7 +117,8 @@
         "whatsapp": "WhatsApp",
         "website": "Sitio web"
       },
-      "save": "Guardar perfil"
+      "save": "Guardar perfil",
+      "useAccent": "Usar mi propio color de acento"
     },
     "rates": {
       "title": "Tarifas",
@@ -128,7 +135,7 @@
       "privateEventPerHour": "Eventos privados, desde (por hora)",
       "note": "Nota",
       "visibleToVenues": "Mostrarme en el catálogo para lugares registrados",
-      "visibleToVenuesHint": "El catálogo abre junto con el panel de lugares (v0.2).",
+      "visibleToVenuesHint": "Los bares con cuenta van a poder encontrarte en un catálogo; esa lista llega pronto.",
       "save": "Guardar tarifas"
     },
     "repertoire": {
@@ -151,7 +158,10 @@
       "archived": "Canciones quitadas",
       "restore": "Recuperar",
       "back": "← Repertorio",
-      "save": "Guardar canción"
+      "save": "Guardar canción",
+      "archiveLabel": "Quitar {title}",
+      "restoreLabel": "Recuperar {title}",
+      "minRequestHint": "En dólares; el público lo ve en su moneda."
     },
     "payouts": {
       "title": "Medios de cobro",
@@ -174,7 +184,11 @@
       "enable": "Prender",
       "delete": "Borrar",
       "add": "Agregar un medio de cobro",
-      "addSubmit": "Agregar"
+      "addSubmit": "Agregar",
+      "disableLabel": "Apagar {label}",
+      "enableLabel": "Prender {label}",
+      "deleteLabel": "Borrar {label}",
+      "deleteConfirm": "Tocá de nuevo para borrar"
     },
     "schedule": {
       "title": "Agenda",
@@ -196,7 +210,8 @@
       },
       "add": "Agregar un show",
       "addSubmit": "Agregar show",
-      "past": "Pasados y cancelados"
+      "past": "Pasados y cancelados",
+      "cancelConfirm": "Tocá de nuevo para cancelar el show"
     },
     "availability": {
       "title": "Disponibilidad",
@@ -205,10 +220,21 @@
       "oneOffSlot": "{from}–{to}",
       "delete": "Borrar",
       "add": "Agregar un horario libre",
-      "startsAt": "Desde",
-      "endsAt": "Hasta",
-      "weekly": "Repetir todas las semanas",
-      "addSubmit": "Agregar horario"
+      "addSubmit": "Agregar horario",
+      "deleteConfirm": "Tocá de nuevo para borrar",
+      "deleteLabel": "Borrar {slot}",
+      "mode": "Cada cuánto",
+      "modes": {
+        "weekly": "Todas las semanas",
+        "once": "Una vez, en una fecha"
+      },
+      "weekday": "Día de la semana",
+      "weekdayHint": "Para “todas las semanas”.",
+      "date": "Fecha",
+      "dateHint": "Para “una vez”.",
+      "from": "Desde",
+      "to": "Hasta",
+      "toHint": "Pasada la medianoche está bien: de 21:00 a 02:00."
     },
     "settings": {
       "title": "Ajustes",
@@ -234,8 +260,8 @@
         "booking": "La página que le das a los dueños de bares",
         "events": "El formulario “Invitá a tu evento”",
         "venue_tips": "Para lugares: propinas para el personal",
-        "venue_calendar": "Para lugares: el calendario de música en vivo (v0.2)",
-        "map": "El mapa de música en vivo (v0.2)"
+        "venue_calendar": "Para lugares: el calendario de música en vivo",
+        "map": "El mapa de música en vivo, llega pronto"
       },
       "save": "Guardar ajustes"
     }

@@ -52,3 +52,37 @@ export function parseDuration(input: string): number | null {
 export function formatDuration(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+/** "YYYY-MM-DD" of `instant` in `timeZone`. */
+export function zonedDate(instant: Date, timeZone = DEFAULT_TIME_ZONE): string {
+  return utcToZonedLocal(instant, timeZone).slice(0, 10);
+}
+
+/** Calendar arithmetic on "YYYY-MM-DD" (no time, so no daylight-saving drift). */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** ISO weekday of a "YYYY-MM-DD": 1 = Monday … 7 = Sunday. */
+export function isoWeekday(date: string): number {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return ((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7) + 1;
+}
+
+/** The first date on or after today (in `timeZone`) that falls on `weekday` (1 = Monday). */
+export function nextWeekday(now: Date, weekday: number, timeZone = DEFAULT_TIME_ZONE): string {
+  const today = zonedDate(now, timeZone);
+  return addDays(today, (weekday - isoWeekday(today) + 7) % 7);
+}
+
+/**
+ * A local time span on `date`: "21:00"–"02:00" ends the next day, as a night in a bar does.
+ * Returns null if either time is malformed or the span is empty.
+ */
+export function zonedSpan(date: string, from: string, to: string, timeZone = DEFAULT_TIME_ZONE): { startsAt: Date; endsAt: Date } | null {
+  if (!/^\d{2}:\d{2}$/.test(from) || !/^\d{2}:\d{2}$/.test(to) || from === to) return null;
+  const startsAt = zonedLocalToUtc(`${date}T${from}`, timeZone);
+  const endsAt = zonedLocalToUtc(`${to > from ? date : addDays(date, 1)}T${to}`, timeZone);
+  return startsAt && endsAt ? { startsAt, endsAt } : null;
+}

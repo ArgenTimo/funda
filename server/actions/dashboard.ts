@@ -7,7 +7,8 @@ import { createPayoutMethod, deletePayoutMethod, setPayoutMethodEnabled, updateP
 import { cancelShow, createShow, createSlot, deleteSlot, updateShow } from "../services/schedule";
 
 // Authenticated writes for the artist dashboard (docs/04). Each one checks the session and the
-// ownership of every id it receives before touching a row.
+// ownership of every id it receives before touching a row. Form actions return the refusal as data
+// for ActionForm; button actions (no fields to keep) return nothing.
 
 const id = (form: FormData) => String(form.get("id") ?? "");
 
@@ -21,25 +22,13 @@ export async function saveRates(form: FormData) {
 
 export async function addSong(form: FormData) {
   return runArtistAction(form, "/dashboard/repertoire", async (db, actor) => {
-    await createSong(db, actor, form);
+    const songId = await createSong(db, actor, form);
+    return `/dashboard/repertoire/${songId}?status=saved`;
   });
 }
 
 export async function saveSong(form: FormData) {
   return runArtistAction(form, `/dashboard/repertoire/${encodeURIComponent(id(form))}`, (db, actor) => updateSong(db, actor, id(form), form));
-}
-
-export async function archiveSongAction(form: FormData) {
-  return runArtistAction(form, "/dashboard/repertoire", (db, actor) => archiveSong(db, actor, id(form)));
-}
-
-export async function restoreSongAction(form: FormData) {
-  return runArtistAction(form, "/dashboard/repertoire", (db, actor) => restoreSong(db, actor, id(form)));
-}
-
-export async function moveSongAction(form: FormData) {
-  const direction = form.get("direction") === "up" ? "up" : "down";
-  return runArtistAction(form, "/dashboard/repertoire", (db, actor) => moveSong(db, actor, id(form), direction));
 }
 
 export async function addPayoutMethod(form: FormData) {
@@ -50,31 +39,44 @@ export async function savePayoutMethod(form: FormData) {
   return runArtistAction(form, "/dashboard/payouts", (db, actor) => updatePayoutMethod(db, actor, id(form), form));
 }
 
-export async function togglePayoutMethod(form: FormData) {
-  const enabled = form.get("enabled") === "true";
-  return runArtistAction(form, "/dashboard/payouts", (db, actor) => setPayoutMethodEnabled(db, actor, id(form), enabled));
-}
-
-export async function removePayoutMethod(form: FormData) {
-  return runArtistAction(form, "/dashboard/payouts", (db, actor) => deletePayoutMethod(db, actor, id(form)));
-}
-
 export async function addShow(form: FormData) {
-  return runArtistAction(form, "/dashboard/schedule", (db, actor) => createShow(db, actor, form));
+  return runArtistAction(form, "/dashboard/schedule", (db, actor) => createShow(db, actor, form, new Date()));
 }
 
 export async function saveShow(form: FormData) {
-  return runArtistAction(form, "/dashboard/schedule", (db, actor) => updateShow(db, actor, id(form), form));
-}
-
-export async function cancelShowAction(form: FormData) {
-  return runArtistAction(form, "/dashboard/schedule", (db, actor) => cancelShow(db, actor, id(form)));
+  return runArtistAction(form, "/dashboard/schedule", (db, actor) => updateShow(db, actor, id(form), form, new Date()));
 }
 
 export async function addSlot(form: FormData) {
-  return runArtistAction(form, "/dashboard/availability", (db, actor) => createSlot(db, actor, form));
+  return runArtistAction(form, "/dashboard/availability", (db, actor) => createSlot(db, actor, form, new Date()));
 }
 
-export async function removeSlot(form: FormData) {
-  return runArtistAction(form, "/dashboard/availability", (db, actor) => deleteSlot(db, actor, id(form)));
+export async function archiveSongAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/repertoire", (db, actor) => archiveSong(db, actor, id(form)));
+}
+
+export async function restoreSongAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/repertoire", (db, actor) => restoreSong(db, actor, id(form)));
+}
+
+export async function moveSongAction(form: FormData): Promise<void> {
+  const direction = form.get("direction") === "up" ? "up" : "down";
+  await runArtistAction(form, "/dashboard/repertoire", (db, actor) => moveSong(db, actor, id(form), direction));
+}
+
+export async function togglePayoutMethod(form: FormData): Promise<void> {
+  const enabled = form.get("enabled") === "true";
+  await runArtistAction(form, "/dashboard/payouts", (db, actor) => setPayoutMethodEnabled(db, actor, id(form), enabled));
+}
+
+export async function removePayoutMethod(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/payouts", (db, actor) => deletePayoutMethod(db, actor, id(form)));
+}
+
+export async function cancelShowAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/schedule", (db, actor) => cancelShow(db, actor, id(form)));
+}
+
+export async function removeSlot(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/availability", (db, actor) => deleteSlot(db, actor, id(form)));
 }

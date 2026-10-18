@@ -1,11 +1,12 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { ActionForm } from "@/components/dashboard/action-form";
 import { CheckboxField, Field } from "@/components/dashboard/field";
 import { FormStatus } from "@/components/dashboard/form-status";
 import { LocaleInput } from "@/components/dashboard/locale-input";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
-import { currencies, isCurrency, toInputValue } from "@/lib/domain/currency";
+import { currencies, isCurrency, toLocaleInputValue } from "@/lib/domain/currency";
 import { saveRates } from "@/server/actions/dashboard";
 import { requireArtist } from "@/server/auth";
 import { getDb } from "@/server/db";
@@ -26,7 +27,7 @@ export default async function RatesPage({ params, searchParams }: Props) {
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <p className="text-muted-foreground text-base">{t("lead")}</p>
       <FormStatus {...await searchParams} />
-      <form action={saveRates} className="space-y-5">
+      <ActionForm action={saveRates} className="space-y-5">
         <LocaleInput locale={locale} />
         <Field id="currency" label={t("currency")}>
           <Select id="currency" name="currency" defaultValue={currency}>
@@ -47,14 +48,14 @@ export default async function RatesPage({ params, searchParams }: Props) {
           </Select>
         </Field>
         <Field id="barGig" label={t("barGig")} hint={t("barGigHint")}>
-          <Input id="barGig" name="barGig" inputMode="decimal" defaultValue={rates.bar_gig !== undefined ? toInputValue(rates.bar_gig, currency) : ""} />
+          <Input id="barGig" name="barGig" inputMode="decimal" defaultValue={rates.bar_gig !== undefined ? toLocaleInputValue(rates.bar_gig, currency, locale) : ""} />
         </Field>
         <Field id="privateEventPerHour" label={t("privateEventPerHour")}>
           <Input
             id="privateEventPerHour"
             name="privateEventPerHour"
             inputMode="decimal"
-            defaultValue={rates.private_event_per_hour !== undefined ? toInputValue(rates.private_event_per_hour, currency) : ""}
+            defaultValue={rates.private_event_per_hour !== undefined ? toLocaleInputValue(rates.private_event_per_hour, currency, locale) : ""}
           />
         </Field>
         <Field id="note" label={t("note")}>
@@ -65,7 +66,7 @@ export default async function RatesPage({ params, searchParams }: Props) {
         <Button type="submit" className="w-full sm:w-auto">
           {t("save")}
         </Button>
-      </form>
+      </ActionForm>
     </section>
   );
 }

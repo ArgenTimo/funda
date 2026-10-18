@@ -12,6 +12,9 @@ import { themes } from "@/lib/theme/theme";
 import { saveSettings } from "@/server/actions/auth";
 import { requireArtist } from "@/server/auth";
 
+/** Modules that only make sense for a venue account. */
+const VENUE_MODULES: readonly string[] = ["venue_tips", "venue_calendar"];
+
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ status?: string; error?: string }> };
 
 export default async function SettingsPage({ params, searchParams }: Props) {
@@ -48,7 +51,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
         <fieldset className="space-y-1">
           <legend className="text-lg font-medium">{t("modules")}</legend>
           <p className="text-muted-foreground pb-2 text-sm">{t("modulesHint")}</p>
-          {modules.map((name) => (
+          {modules.filter((name) => actor.role !== "artist" || !VENUE_MODULES.includes(name)).map((name) => (
             <div key={name}>
               <CheckboxField id={`module_${name}`} name={`module_${name}`} label={t(`moduleNames.${name}`)} defaultChecked={hasModule(actor, name)} />
               <p className="text-muted-foreground ps-8 text-sm">{t(`moduleHints.${name}`)}</p>

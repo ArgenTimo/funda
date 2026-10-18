@@ -5,6 +5,7 @@ import type { Db } from "@/db/client";
 import { availabilitySlot, performance, venue } from "@/db/schema";
 import { performanceMachine } from "@/lib/domain/performance";
 import { NotFoundError, type ArtistActor } from "./actor";
+import { DEFAULT_TIME_ZONE, nextWeekday, zonedSpan } from "@/lib/time";
 import { FormError, localDateTime, optionalLocalDateTime, parseForm, uuid } from "./forms";
 
 // Shows (performance rows the artist plans) and free slots. Live state belongs to stage mode (step 4).
@@ -30,8 +31,9 @@ const showSchema = z.object({
   endsAt: optionalLocalDateTime,
 });
 
-async function parseShow(db: Db, form: FormData) {
+async function parseShow(db: Db, form: FormData, now: Date) {
   const input = parseForm(showSchema, form);
+  if (input.startsAt < now) throw new FormError("startsInPast");
   if (input.endsAt && input.endsAt <= input.startsAt) throw new FormError("endsAt");
   if (input.venueId) {
     const [known] = await db.select({ id: venue.id }).from(venue).where(eq(venue.id, input.venueId));
@@ -40,8 +42,8 @@ async function parseShow(db: Db, form: FormData) {
   return input;
 }
 
-export async function createShow(db: Db, actor: ArtistActor, form: FormData) {
-  const input = await parseShow(db, form);
+export async function createShow(db: Db, actor: ArtistActor, form: FormData, now: Date) {
+  const input = await parseShow(db, form, now);
   await db.insert(performance).values({ ...input, artistId: actor.artistId, source: "manual", status: "scheduled" });
 }
 
@@ -56,10 +58,10 @@ async function ownedShow(db: Db, actor: ArtistActor, id: string) {
 }
 
 /** Only a show that has not started can be rescheduled. */
-export async function updateShow(db: Db, actor: ArtistActor, id: string, form: FormData) {
+export async function updateShow(db: Db, actor: ArtistActor, id: string, form: FormData, now: Date) {
   const show = await ownedShow(db, actor, id);
   if (show.status !== "scheduled") throw new FormError("status");
-  const input = await parseShow(db, form);
+  const input = await parseShow(db, form, now);
   await db
     .update(performance)
     .set(input)
@@ -68,6 +70,8 @@ export async function updateShow(db: Db, actor: ArtistActor, id: string, form: F
 
 export async function cancelShow(db: Db, actor: ArtistActor, id: string) {
   const show = await ownedShow(db, actor, id);
+  // A second tap on a slow network finds it already cancelled: nothing more to do.
+  if (show.status === "cancelled") return;
   const to = performanceMachine.transition(show.status, "cancelled");
   // The status guard makes a double click a no-op instead of a second transition.
   await db
@@ -89,22 +93,34 @@ export async function listSlots(db: Db, actor: ArtistActor, now: Date) {
 export const WEEKLY_RULE = "FREQ=WEEKLY";
 
 const slotSchema = z.object({
-  startsAt: localDateTime,
-  endsAt: localDateTime,
-  weekly: z
-    .string()
-    .optional()
-    .transform((v) => v === "on"),
+  mode: z.enum(["weekly", "once"]),
+  weekday: z.coerce.number().int().min(1).max(7).optional(),
+  date: z.string().optional(),
+  from: z.string(),
+  to: z.string(),
 });
 
-export async function createSlot(db: Db, actor: ArtistActor, form: FormData) {
+/**
+ * A free slot: every week on a weekday, or once on a date; "21:00"–"02:00" runs past midnight.
+ * A weekly slot is stored from its next occurrence, with FREQ=WEEKLY.
+ */
+export async function createSlot(db: Db, actor: ArtistActor, form: FormData, now: Date) {
   const input = parseForm(slotSchema, form);
-  if (input.endsAt <= input.startsAt) throw new FormError("endsAt");
+  let date: string;
+  if (input.mode === "weekly") {
+    if (!input.weekday) throw new FormError("weekday");
+    date = nextWeekday(now, input.weekday, DEFAULT_TIME_ZONE);
+  } else {
+    if (!input.date || !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new FormError("date");
+    date = input.date;
+  }
+  const span = zonedSpan(date, input.from, input.to);
+  if (!span) throw new FormError(/^\d{2}:\d{2}$/.test(input.from) ? "to" : "from");
+  if (input.mode === "once" && span.endsAt < now) throw new FormError("date");
   await db.insert(availabilitySlot).values({
     artistId: actor.artistId,
-    startsAt: input.startsAt,
-    endsAt: input.endsAt,
-    recurringRule: input.weekly ? WEEKLY_RULE : null,
+    ...span,
+    recurringRule: input.mode === "weekly" ? WEEKLY_RULE : null,
   });
 }
 

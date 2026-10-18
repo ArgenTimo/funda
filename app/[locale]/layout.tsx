@@ -4,13 +4,11 @@ import { cookies } from "next/headers";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 
+import { CLIENT_NAMESPACES } from "@/lib/i18n/client-namespaces";
 import { directionOf } from "@/lib/i18n/locales";
 import { routing } from "@/lib/i18n/routing";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme/theme";
 import "../globals.css";
-
-/** Message namespaces used by client components (useTranslations in a "use client" file). */
-const CLIENT_NAMESPACES = ["theme", "footer"] as const;
 
 type Props = {
   children: React.ReactNode;
