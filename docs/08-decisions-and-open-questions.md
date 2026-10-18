@@ -41,6 +41,12 @@
 | 2026-10-18 — The language switcher shows native names without flags until step 10 | Only `en` and `es` are served before step 10; the flag assets arrive with the other 23 locales |
 | 2026-10-18 — Spanish copy uses the Rioplatense voseo ("Escaneá") | The first audience is in Salta; the owner reviews `es.json` |
 | 2026-10-18 — `agentRules: false` in `next.config.ts`; no `AGENTS.md` | `next dev` otherwise writes and re-adds its own agent instructions file; this repository keeps one, `CLAUDE.md` |
+| 2026-10-18 — The seeded owner account has role `admin` and owns the artist `tsimaphei`; roles are single-valued, ownership comes from `artist.account_id` | The owner is both the admin and an artist; no second account needed |
+| 2026-10-18 — Without `SEED_ADMIN_EMAIL` the seed uses `owner@funda.example`; a later seed with the variable set moves the artist to the real account | CI seeds without the owner's email; the owner's local database fixes itself on the next `pnpm db:seed` |
+| 2026-10-18 — Status enums in Postgres are built from the machines in `lib/domain/`; inbox requests (`booking_request`, `event_request`, `venue_invitation`) share one machine | One list per status set (`closed-enum-sync`); docs/03 gave those three only the status names |
+| 2026-10-18 — Every money row also keeps `local_currency` and `fx_fetched_at`; a song request keeps a hash of its status token, not the token | Local amounts are meaningless without their currency; history is never recomputed with today's rate; a leaked database does not hand out request tokens |
+| 2026-10-18 — Public views use `security_barrier` and run with the owner's rights; base tables revoke all from `anon`/`authenticated`, also by default privileges for later tables | RLS with no policy already refuses rows; the revoke also hides the tables from the REST and GraphQL schemas |
+| 2026-10-18 — The seed creates its Auth user through the GoTrue admin REST API, not supabase-js | supabase-js 2.118 refuses to load on Node 20 (no native WebSocket); the CLI scripts must run on the owner's Node 20 |
 | 2026-10-18 — One system font stack, no web font | Zero font bytes on public pages; covers every script of the 25 locales |
 
 ## Open questions
