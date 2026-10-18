@@ -41,6 +41,14 @@
 | 2026-10-18 — The language switcher shows native names without flags until step 10 | Only `en` and `es` are served before step 10; the flag assets arrive with the other 23 locales |
 | 2026-10-18 — Spanish copy uses the Rioplatense voseo ("Escaneá") | The first audience is in Salta; the owner reviews `es.json` |
 | 2026-10-18 — `agentRules: false` in `next.config.ts`; no `AGENTS.md` | `next dev` otherwise writes and re-adds its own agent instructions file; this repository keeps one, `CLAUDE.md` |
+| 2026-10-18 — The seeded owner account has role `admin` and owns the artist `tsimaphei`; roles are single-valued, ownership comes from `artist.account_id` | The owner is both the admin and an artist; no second account needed |
+| 2026-10-18 — Without `SEED_ADMIN_EMAIL` the seed uses `owner@funda.example`; a later seed with the variable set moves the artist to the real account | CI seeds without the owner's email; the owner's local database fixes itself on the next `pnpm db:seed` |
+| 2026-10-18 — Status enums in Postgres are built from the machines in `lib/domain/`; inbox requests (`booking_request`, `event_request`, `venue_invitation`) share one machine | One list per status set (`closed-enum-sync`); docs/03 gave those three only the status names |
+| 2026-10-18 — Every money row also keeps `local_currency` and `fx_fetched_at`; a song request keeps a hash of its status token, not the token | Local amounts are meaningless without their currency; history is never recomputed with today's rate; a leaked database does not hand out request tokens |
+| 2026-10-18 — Public views use `security_barrier` and run with the owner's rights; base tables revoke all from `anon`/`authenticated`, also by default privileges for later tables | RLS with no policy already refuses rows; the revoke also hides the tables from the REST and GraphQL schemas |
+| 2026-10-18 — The seed creates its Auth user through the GoTrue admin REST API, not supabase-js | supabase-js 2.118 refuses to load on Node 20 (no native WebSocket); the CLI scripts must run on the owner's Node 20 |
+| 2026-10-18 — The database enforces fairness and money rules too: one vote per song per device per show, one review per device per show (a listener review must carry a device), one live show per artist, one playing song per show, non-negative amounts, a tip's receiver ids, `restrict` on deleting a song, artist or venue that money rows point at | Route handlers check first, but a constraint holds under concurrency and against a bug |
+| 2026-10-18 — Functions created later in `public` are not executable by `anon`/`authenticated` (default privileges, including PUBLIC's global default for the `postgres` role) | Nothing reaches `/rest/v1/rpc` unless a migration grants it on purpose |
 | 2026-10-18 — One system font stack, no web font | Zero font bytes on public pages; covers every script of the 25 locales |
 
 ## Open questions
@@ -52,6 +60,7 @@
 - [ ] 30–60 s live video for the booking page needs to be recorded.
 - [ ] Spotify playlist import for the repertoire (deferred; 30 songs entered by hand).
 - [ ] Language flags: keep the owner's choice or switch to names only if users object.
+- [ ] Rates and the "visible to registered venues" toggle: docs/01 shows rates on the anonymous booking page and next to "Invite to your event", and also has the toggle. Proposal: rates are public wherever the artist set them; the toggle only lists the artist in the registered-venue catalogue (v0.2). `public_artist` exposes `rates` on that reading. Owner to confirm before step 3.
 - [ ] JavaScript budget for public pages: the `mobile-first-public-pages` skill sets 130 kB First Load JS, but Next.js 16.4 + React 19.3 alone ship about 145 kB gzip (measured 2026-10-18; the step-1 home page is 161 kB). Proposal: framework baseline + at most 30 kB for a public page's own islands, with the throttled 3-second test (step 5) as the gate. The skill is protected; the owner decides.
 
 Append new decisions here with a date when the docs do not cover a case.
