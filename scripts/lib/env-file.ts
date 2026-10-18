@@ -1,23 +1,13 @@
 // Pure helpers behind `pnpm env:local`: parse `supabase status -o env`, merge it into an existing
 // .env.local without dropping the developer's own values, and serialize the result.
 
+import { parseEnv as parseEnvText } from "node:util";
+
 export type EnvMap = Map<string, string>;
 
+/** Parse env-file text exactly as Node's own loader (process.loadEnvFile) reads it. */
 export function parseEnv(text: string): EnvMap {
-  const env: EnvMap = new Map();
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    const eq = line.indexOf("=");
-    if (eq <= 0) continue;
-    const key = line.slice(0, eq).trim();
-    let value = line.slice(eq + 1).trim();
-    if (value.length >= 2 && QUOTES.includes(value[0]!) && value.at(-1) === value[0]) {
-      value = value.slice(1, -1);
-    }
-    env.set(key, value);
-  }
-  return env;
+  return new Map(Object.entries(parseEnvText(text)).map(([key, value]) => [key, value ?? ""]));
 }
 
 // Quotes that both parseEnv and Node's process.loadEnvFile strip without unescaping anything.

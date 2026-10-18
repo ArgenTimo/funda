@@ -19,6 +19,7 @@
   },
   "notFound": {
     "title": "Página no encontrada",
+    "lead": "Puede que el enlace sea viejo o tenga un error.",
     "home": "Ir a la página principal"
   }
 }

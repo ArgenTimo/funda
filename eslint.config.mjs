@@ -10,6 +10,15 @@ export default defineConfig([
     files: ["app/**/*.tsx", "components/**/*.tsx"],
     rules: {
       "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true, allowedStrings: [] }],
+      // ignoreProps keeps className and friends legal; these attributes are read or heard by people.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXAttribute[name.name=/^(alt|title|placeholder|label|aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext)$/] > Literal",
+          message: "User-facing text belongs in messages/*.json; use a translation.",
+        },
+      ],
     },
   },
   globalIgnores([

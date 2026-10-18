@@ -20,7 +20,7 @@ Order: `account.locale` (signed in) → `NEXT_LOCALE` cookie (manual choice) →
 
 ## Language switcher
 
-Each language is listed by its own name. Flags are shown as SVG icons by the owner's decision: for `be` the white-red-white flag, for `ru` the white-blue-white flag. Note: the common UX convention is language names without flags (a flag stands for a country, not a language); revisit if users object.
+Each language is listed by its own name. Until step 10 serves the other 23 locales the switcher shows names only (docs/08, 2026-10-18). Flags are shown as SVG icons by the owner's decision: for `be` the white-red-white flag, for `ru` the white-blue-white flag. Note: the common UX convention is language names without flags (a flag stands for a country, not a language); revisit if users object.
 
 ## Themes
 

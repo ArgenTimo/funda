@@ -48,6 +48,8 @@ test.describe("locale routing", () => {
     const response = await page.goto("/es/no-such-page");
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: es.notFound.title })).toBeVisible();
+    await expect(page.getByText(es.notFound.lead)).toBeVisible();
+    await expect(page).toHaveTitle(es.notFound.title);
     await page.getByRole("link", { name: es.notFound.home }).click();
     await expect(page).toHaveURL(/\/es$/);
   });

@@ -19,6 +19,7 @@
   },
   "notFound": {
     "title": "Page not found",
+    "lead": "The link may be old or mistyped.",
     "home": "Go to the home page"
   }
 }

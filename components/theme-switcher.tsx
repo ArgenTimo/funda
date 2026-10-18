@@ -19,7 +19,7 @@ export function ThemeSwitcher({ initialTheme }: { initialTheme: Theme }) {
   }
 
   return (
-    <div role="group" aria-label={t("label")} className="inline-flex rounded-md border p-0.5">
+    <div role="group" aria-label={t("label")} className="inline-flex flex-wrap rounded-md border p-0.5">
       {themes.map((option) => {
         const Icon = ICONS[option];
         const active = option === theme;
@@ -30,7 +30,7 @@ export function ThemeSwitcher({ initialTheme }: { initialTheme: Theme }) {
             aria-pressed={active}
             onClick={() => choose(option)}
             className={cn(
-              "inline-flex min-h-11 items-center gap-1.5 rounded-sm px-3 text-sm transition-colors",
+              "inline-flex min-h-11 items-center gap-1.5 rounded-sm px-3 text-base transition-colors",
               active ? "bg-secondary text-secondary-foreground font-medium" : "text-muted-foreground hover:text-foreground",
             )}
           >

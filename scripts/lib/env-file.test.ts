@@ -16,6 +16,12 @@ describe("parseEnv", () => {
     expect(Object.fromEntries(env)).toEqual({ A: "x y", B: "plain", C: "single" });
   });
 
+  it("reads hand-edited lines the way Node does", () => {
+    const env = parseEnv("A=value # comment\nexport B=exported\n");
+    expect(env.get("A")).toBe("value");
+    expect(env.get("B")).toBe("exported");
+  });
+
   it("keeps an equals sign inside the value", () => {
     expect(parseEnv("URL=postgres://a/b?x=1").get("URL")).toBe("postgres://a/b?x=1");
   });

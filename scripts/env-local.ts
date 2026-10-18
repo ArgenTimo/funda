@@ -2,7 +2,7 @@
 // only, never values.
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import { buildLocalEnv, parseEnv, serializeEnv } from "./lib/env-file";
 
@@ -19,4 +19,6 @@ const existing = existsSync(FILE) ? parseEnv(readFileSync(FILE, "utf8")) : new M
 const env = buildLocalEnv(parseEnv(status.stdout), existing, () => randomBytes(32).toString("hex"));
 
 writeFileSync(FILE, serializeEnv(env), { mode: 0o600 });
+// The mode above applies only when the file is created.
+chmodSync(FILE, 0o600);
 console.log(`${FILE} written: ${[...env.keys()].join(", ")}`);

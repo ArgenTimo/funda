@@ -24,7 +24,7 @@ export function LanguageSwitcher() {
               hrefLang={locale}
               aria-current={locale === current ? "true" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-md px-3 text-sm",
+                "inline-flex min-h-11 items-center rounded-md px-3 text-base",
                 locale === current ? "bg-secondary font-medium" : "text-muted-foreground hover:text-foreground",
               )}
             >
