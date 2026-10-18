@@ -1,0 +1,24 @@
+# What a run produces, ignored where it is produced.
+#
+# `project-bootstrap` and the hooks write these into this directory at runtime, and none of them
+# belongs in a client's history: the audit log grows every session, and the rest are generated from
+# the repository rather than authored in it.
+#
+# Ignored HERE rather than in the client's root .gitignore, for two reasons. Editing a file the
+# project owns to install a tool is a poor bargain, and a working tree left permanently dirty by
+# our own output defeats every guard that reads `git status` — merge-guard refused a merge over its
+# own evidence file before this existed.
+hook-audit.log
+capabilities.yml
+onboarding-questions.yml
+change-routing.yml
+
+# `protected-paths.txt` is deliberately NOT here, and neither are the templates and the schema
+# beside it. They ship, so they are part of what a client received and part of what the install
+# manifest governs. When the bootstrap rewrites protected-paths.txt from the console configuration
+# the tree does go dirty — and that is the correct signal: the manifest reports it as `modified`,
+# which is how a client's own configuration is meant to be visible rather than silent.
+
+# FUNDA: `project-profile.yml` is committed here, unlike in a workspace ai-worker provisions. This
+# repository has one owner and no console to supply the profile from, so the profile is the
+# configuration itself, and losing it on a fresh clone would leave every gate reading null.

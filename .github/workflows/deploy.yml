@@ -1,0 +1,92 @@
+# Deploy Funda to Google Cloud Run. The ONLY path by which production changes: sessions are blocked
+# from hosted Supabase and gcloud (prod-guard.sh), so a change reaches users after the owner merges.
+#
+# Off until build step 10: it runs only when the repository variable DEPLOY_ENABLED is "true".
+# The owner sets everything below in GitHub → Settings → Secrets and variables → Actions; step 10's
+# report lists the exact values. Nothing here is a credential.
+#
+#   variables: DEPLOY_ENABLED, GCP_PROJECT_ID, GCP_REGION (default southamerica-east1),
+#              GCP_WIF_PROVIDER, GCP_DEPLOY_SA, ARTIFACT_REPO (default funda),
+#              CLOUD_RUN_SERVICE (default funda), NEXT_PUBLIC_SUPABASE_URL,
+#              NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_TURNSTILE_SITE_KEY, NEXT_PUBLIC_SITE_URL
+#   secrets:   DATABASE_URL (production, used only for migrations)
+#   Secret Manager (read by Cloud Run at runtime): funda-database-url, funda-supabase-service-role,
+#              funda-turnstile-secret, funda-device-hash-salt
+#
+# Authentication is keyless (Workload Identity Federation): no service-account key file exists
+# anywhere, so there is none to leak.
+#
+# Order: migrate, then deploy. Migrations are written expand-then-contract, so the running version
+# keeps working against the migrated schema while the new one rolls out.
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    env:
+      REGION: ${{ vars.GCP_REGION || 'southamerica-east1' }}
+      SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'funda' }}
+      IMAGE: ${{ vars.GCP_REGION || 'southamerica-east1' }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO || 'funda' }}/web:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate the production database
+        run: pnpm db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="${{ vars.NEXT_PUBLIC_SUPABASE_URL }}" \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" \
+            --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY="${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}" \
+            --build-arg NEXT_PUBLIC_SITE_URL="${{ vars.NEXT_PUBLIC_SITE_URL }}" \
+            -t "${IMAGE}" .
+          docker push "${IMAGE}"
+
+      - uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}
+          secrets: |
+            DATABASE_URL=funda-database-url:latest
+            SUPABASE_SERVICE_ROLE_KEY=funda-supabase-service-role:latest
+            TURNSTILE_SECRET_KEY=funda-turnstile-secret:latest
+            DEVICE_HASH_SALT=funda-device-hash-salt:latest

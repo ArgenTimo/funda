@@ -1,0 +1,201 @@
+# Field-by-field schema for a generated project profile.
+#
+# The profile is written by `project-bootstrap` and read by every other skill and hook. That makes
+# it the one artefact whose defects reach everything — and until this file existed, a profile that
+# contradicted itself was discovered halfway through a ticket, in a client's repository, by a step
+# that could not run the command it had been handed.
+#
+# Same notation as `config/project.schema.yml`: type, requiredness, default, and — where it matters —
+# the invariant the field protects. A field whose absence silently changes behaviour says so.
+#
+# TWO RULES THAT SHAPE EVERY ENTRY BELOW.
+#
+#   `null` is a value, not a gap to fill. It means "not detected and not supplied", and a skill that
+#   reads null reports `needs_toolchain`, degrades to its generic methodology, and asks. A guessed
+#   test command produces a pipeline that is green because it ran nothing, which is the single most
+#   expensive thing this whole folder exists to prevent.
+#
+#   `supplied` outranks `detected`, always. A human confirmed the first in a console; the second is
+#   an inference from a repository. Detection that overrode a supplied value would silently discard
+#   a decision somebody made.
+#
+# The coherence rules — the combinations that are individually valid and jointly impossible — are at
+# the bottom, and they are the half a per-field schema cannot express.
+
+profile_version: {type: int, required: true, const: 1,
+                  note: "a profile from a future version is refused rather than read partially"}
+generated_at:    {type: "iso8601|null", required: true}
+input_hash:      {type: "string|null", required: true,
+                  note: "hash of the detection inputs; an identical hash makes bootstrap a no-op, which is what stops it rewriting a profile a human has since narrowed"}
+
+# ---------------------------------------------------------------------------
+supplied:
+  project_slug: {type: "string|null", required: true, pattern: "^[a-z0-9-]{3,40}$"}
+
+  tracker:
+    kind:              {type: "enum[jira]|null", required: true}
+    project_key:       {type: "string|null", required: true}
+    worker_account_id: {type: "string|null", required: true,
+                        note: "the service account tickets are assigned to; never a human's"}
+    label_prefix:      {type: string, default: "ai:"}
+    status_map:        {type: "map[string,string]", default: {},
+                        note: "lifecycle stage -> this client's column name. Empty with a tracker set means the run cannot move a ticket, which is a coherence failure rather than a default"}
+
+  code_host:
+    kind:           {type: "enum[github,gitlab]|null", required: true}
+    repository:     {type: "string|null", required: true}
+    default_branch: {type: "string|null", required: false,
+                     note: "null is legitimate: the guards derive it from the remote and fail closed when it cannot be determined"}
+    branch_prefix:  {type: string, default: "ai/"}
+    reviewers:      {type: "list[string]", default: []}
+
+  policy:
+    max_clarification_questions: {type: int, default: 10, min: 0}
+    max_questions_per_round:     {type: int, default: 5,  min: 1}
+    max_dev_rounds:              {type: int, default: 3,  min: 1}
+    max_test_rounds:             {type: int, default: 3,  min: 1}
+    max_arbitrations_per_run:    {type: int, default: 8,  min: 1,
+                                  note: "at the cap the arbiter returns undecidable with reason 'capped' — the executor proceeds on a stated assumption rather than on a decision nobody made"}
+    max_review_rounds:           {type: int, default: 2,  min: 1}
+    local_gate:                  {type: "enum[required,best_effort,off]", default: required,
+                                  note: "required with no runnable command is the contradiction that costs a whole run; see the coherence rules"}
+    decomposition:               {type: "enum[propose_only,off]", default: propose_only}
+    ci_bootstrap:                {type: "enum[propose,off]", default: propose}
+    typecheck_gate:              {type: "enum[advisory,blocking]", default: advisory,
+                                  note: "blocking makes stop-verify refuse a turn on a type error. Right for a strictly typed codebase, where the type checker is the cheapest correctness gate there is"}
+
+  gates:
+    invariants_cmd: {type: "string|null", default: null,
+                     note: "a project-specific structural check, run by stop-verify (blocking) and invariants-guard (on every commit, against the staged files). Supplied by a human because each rule in it is a promise somebody made; detection never invents one"}
+
+  owner:
+    role:            {type: "enum[developer,delegating_developer,non_developer]|null", default: null,
+                      note: "delegating_developer: an engineer who does not write or review code line by line in this project and has delegated technical choices within the docs. Reports lead with the product and how to check it, with a short technical section; questions to the owner are product questions or decisions with cost or lock-in. non_developer: reports describe only the product"}
+    report_language: {type: "string|null", default: null,
+                      note: "the language of chat reports to the owner. Independent of user_overrides.language_policy, which governs the repository"}
+
+  work_source:
+    plan:    {type: "string|null", default: null, note: "a document of ordered steps with acceptance criteria; each step stands in for a ticket"}
+    backlog: {type: "string|null", default: null, note: "where requests outside the plan are recorded before they are worked"}
+    log:     {type: "string|null", default: null, note: "the record of finished steps, newest last"}
+
+# ---------------------------------------------------------------------------
+detected:
+  languages:         {type: "list[string]", default: [], note: "polyglot is normal, not an error"}
+  primary_language:  {type: "string|null", required: true}
+  frameworks:        {type: "list[string]", default: []}
+  package_managers:  {type: "map[string,string]", default: {}}
+
+  paths:
+    source_roots:    {type: "list[string]", default: []}
+    test_roots:      {type: "list[string]", default: []}
+    e2e_roots:       {type: "list[string]", default: []}
+    migrations_glob: {type: "string|null", required: false}
+    docs_roots:      {type: "list[string]", default: []}
+
+  ci:
+    platform:        {type: "enum[github-actions,gitlab-ci,none]|null", required: true}
+    pipeline_file:   {type: "string|null", required: true,
+                      note: "a platform named without the file that defines it is a detection that half-worked"}
+    test_cmd:        {type: "string|null", required: true,
+                      note: "the EXACT command the gate runs. Preferred over toolchain.*.test because it is what CI will actually do, rather than what this stack usually does"}
+    ci_test_script:  {type: "string|null", required: false}
+    expensive_jobs:  {type: "list[string]", default: []}
+
+  rule_sources:           {type: "list[string]", default: [],
+                           note: "what the arbiter may cite. Empty means every arbitration falls to step 2 or below, which raises the undecidable rate — a fact about the project, and one worth reporting rather than hiding"}
+  has_snapshot_baselines: {type: bool, default: false}
+  has_property_tests:     {type: bool, default: false}
+
+# ---------------------------------------------------------------------------
+toolchain:
+  # <lang>: every cell independently "string|null". An unresolved cell stays null and the skill
+  # that needed it reports needs_toolchain. Nothing here is inferred from the language name: a
+  # Python project without pytest is ordinary, and guessing `pytest` produces a command that fails
+  # in a way that reads like a broken repository.
+  "*":
+    test:         {type: "string|null"}
+    test_changed: {type: "string|null", note: "impact-scoped subset, where the stack has one"}
+    lint:         {type: "string|null"}
+    typecheck:    {type: "string|null"}
+    coverage:     {type: "string|null"}
+    property:     {type: "string|null"}
+    e2e:          {type: "string|null"}
+    sast:         {type: "string|null"}
+    build:        {type: "string|null", note: "where one must run before tests"}
+
+# ---------------------------------------------------------------------------
+user_overrides:
+  language_policy:
+    enabled:                {type: bool, default: false}
+    policy_language:        {type: "string|null", required: false}
+    foreign_data_locations: {type: "list[string]", default: [],
+                             note: "paths where another language is doing work. Each entry is a decision somebody made, not a place to put things"}
+  delivery:
+    remove_source_branch: {type: bool, default: true}
+    draft_first:          {type: bool, default: true,
+                           note: "false is honoured but never assumed: a non-draft pull request is a full pipeline run per intermediate commit, and it is the client's money"}
+    commit_convention:    {type: "string|null", required: false}
+    worktrees:            {type: bool, default: true,
+                           note: "false = one branch per task in the main checkout. Recorded rather than assumed, because the worktree-workflow skill and the hooks behave differently"}
+  testing:
+    markers:      {type: "map[string,string]", default: {}}
+    flaky_policy: {type: "enum[quarantine_with_ticket,fail]", default: quarantine_with_ticket}
+
+# ---------------------------------------------------------------------------
+# COHERENCE RULES
+#
+# Combinations that are each individually valid and jointly impossible. This is the half a
+# per-field schema cannot express, and it is where the expensive failures are: every one of these
+# passes a field-by-field check and then costs a run.
+# ---------------------------------------------------------------------------
+coherence:
+  - id: gate-required-without-a-command
+    when: "supplied.policy.local_gate == 'required'"
+    require: "detected.ci.test_cmd is set, or some toolchain.<lang>.test is set"
+    why: "A gate that must run and has nothing to run fails at the first phase that needs it — in
+          the client's repository, halfway through a ticket, as an error about a missing command
+          rather than as a profile that was never coherent."
+
+  - id: code-host-without-a-repository
+    when: "supplied.code_host.kind is set"
+    require: "supplied.code_host.repository is set"
+    why: "Every delivery operation needs the repository. A kind without one is a profile that can
+          name the API it will fail to call."
+
+  - id: tracker-without-a-status-map
+    when: "supplied.tracker.kind is set"
+    require: "supplied.tracker.status_map is non-empty"
+    why: "The status map is what turns a lifecycle stage into this client's column name. Without it
+          a run can read a ticket and cannot move it, so the work happens and the record does not."
+
+  - id: ci-platform-without-a-pipeline-file
+    when: "detected.ci.platform not in (null, 'none')"
+    require: "detected.ci.pipeline_file is set"
+    why: "A platform named without the file that defines it is a detection that half-worked, and
+          every later step that reads the pipeline gets nothing while believing CI exists."
+
+  - id: language-policy-without-a-language
+    when: "user_overrides.language_policy.enabled == true"
+    require: "user_overrides.language_policy.policy_language is set"
+    why: "A policy with no language cannot be checked, so the skill either does nothing or invents
+          a rule. Both are worse than the policy being off."
+
+  - id: primary-language-not-among-languages
+    when: "detected.primary_language is set"
+    require: "detected.primary_language in detected.languages"
+    why: "Detection disagreeing with itself. Skills that resolve a command by primary language then
+          look up a toolchain entry that was never populated."
+
+  - id: tracker-absent-without-a-work-source
+    when: "supplied.tracker.kind is null"
+    require: "supplied.work_source.plan is set"
+    why: "Without a tracker the run needs another place where tasks and their acceptance criteria
+          are written down. With neither, every review checks the diff against nothing."
+
+  - id: toolchain-for-an-undetected-language
+    when: "a toolchain key exists"
+    require: "that key is in detected.languages"
+    why: "A command for a language this repository does not use is either a leftover from another
+          project or a detection that changed and left the commands behind. Both mean a skill can
+          resolve a command for a stack that is not here."

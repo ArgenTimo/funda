@@ -1,0 +1,115 @@
+# project-profile.yml — Funda.
+#
+# The single source of project facts for every skill and hook (see project-profile.template.yml for
+# what each field means, and project-profile.schema.yml for the rules).
+#
+# HOW THIS ONE DIFFERS FROM A GENERATED PROFILE. Funda starts from an empty repository, so there was
+# nothing to detect. The `supplied` block was confirmed by the owner; the commands under `detected`
+# and `toolchain` are the ones CLAUDE.md requires build step 1 to create — DECLARED, not detected.
+# Until they exist, stop-verify reports each one as needs_toolchain rather than running it.
+# After step 1, run project-bootstrap in a session started with AI_WORKER_MODE=bootstrap: it checks
+# every command against the real package.json and corrects this file.
+#
+# Protected: scope-guard refuses writes here unless AI_WORKER_MODE=bootstrap. This file names the
+# commands the gates run, so editing it is editing the gates.
+
+profile_version: 1
+generated_at: "2026-10-18T00:00:00Z"
+input_hash: null              # null until the first bootstrap computes it
+
+supplied:
+  project_slug: funda
+  tracker:
+    kind: null                # no tracker: work comes from work_source below
+    project_key: null
+    worker_account_id: null
+    label_prefix: "ai:"
+    status_map: {}
+  code_host:
+    kind: github
+    repository: null          # set at the first bootstrap, once the owner has created the repository
+    default_branch: main
+    branch_prefix: "ai/"
+    reviewers: []
+  policy:
+    max_clarification_questions: 10
+    max_questions_per_round: 5
+    max_dev_rounds: 3
+    max_test_rounds: 3
+    max_arbitrations_per_run: 8
+    max_review_rounds: 2
+    local_gate: required
+    decomposition: propose_only
+    ci_bootstrap: propose
+    typecheck_gate: blocking  # TypeScript strict: the type checker is the cheapest gate there is
+  gates:
+    invariants_cmd: "node .claude/hooks/lib/funda-invariants.mjs --changed"
+  owner:
+    role: delegating_developer  # an engineer who writes no code here: product first, technical detail short
+    report_language: ru       # chat reports only; the repository stays English
+  work_source:
+    plan: docs/07-build-plan.md
+    backlog: docs/10-backlog.md
+    log: docs/progress-log.md
+
+detected:
+  languages: [typescript]
+  primary_language: typescript
+  frameworks: [nextjs, react, tailwindcss, supabase, drizzle, next-intl, vitest, playwright]
+  package_managers: {typescript: pnpm}
+
+  paths:
+    source_roots: [app, components, lib, server, db]
+    test_roots: [lib, server, components]   # Vitest, tests beside the code as *.test.ts(x)
+    e2e_roots: [e2e]
+    migrations_glob: "db/migrations/*.sql"
+    docs_roots: [docs]
+
+  ci:
+    platform: github-actions
+    pipeline_file: .github/workflows/ci.yml
+    test_cmd: "pnpm test"
+    ci_test_script: null
+    expensive_jobs: [e2e]
+
+  rule_sources:
+    - CLAUDE.md
+    - docs/01-product.md
+    - docs/02-architecture.md
+    - docs/03-data-model.md
+    - docs/04-routes-and-api.md
+    - docs/05-payments.md
+    - docs/06-i18n-and-theming.md
+    - docs/07-build-plan.md
+    - docs/08-decisions-and-open-questions.md
+  has_snapshot_baselines: false
+  has_property_tests: false
+
+toolchain:
+  typescript:
+    test: "pnpm test"
+    test_changed: "pnpm exec vitest run --changed"
+    lint: "pnpm lint"
+    typecheck: "pnpm typecheck"
+    coverage: "pnpm exec vitest run --coverage"
+    property: null
+    e2e: "pnpm test:e2e"
+    sast: null
+    build: "pnpm build"
+
+user_overrides:
+  language_policy:
+    enabled: true
+    policy_language: en
+    foreign_data_locations:
+      - "messages/*.json (every catalogue except messages/en.json)"
+      - "messages/_native-names.json"
+      - "e2e/fixtures/i18n/**"
+  delivery:
+    remove_source_branch: true
+    draft_first: true
+    commit_convention: conventional-commits
+    worktrees: false          # one branch per step in the main checkout: one local Supabase, one owner
+  testing:
+    markers: {}
+    flaky_policy: quarantine_with_ticket

@@ -1,0 +1,39 @@
+# capabilities.yml — DERIVED by .ai-worker/tools/build-capabilities.py; do not edit.
+# Each skill's own frontmatter declares what it needs; this file is that, resolved against nothing (template).
+
+skills:
+  anonymous-public-actions:    {status: ready}
+  caching-and-invalidation:    {status: ready}
+  ci-failure-triage:           {status: ready}
+  closed-enum-sync:            {status: ready}
+  database-query-safety:       {status: ready}
+  decision-arbitration:        {status: ready}
+  destructive-operations:      {status: ready}
+  diff-security-scan:          {status: ready}
+  documentation-discipline:    {status: ready}
+  encoding-and-normalisation:  {status: ready}
+  fakes-over-mocks:            {status: ready}
+  feature-flag-discipline:     {status: ready}
+  fix-versus-muffling:         {status: ready}
+  flaky-test-management:       {status: ready}
+  funda-invariants:            {status: ready}
+  funda-workflow:              {status: ready}
+  generated-test-review:       {status: ready}
+  i18n-and-rtl:                {status: ready}
+  input-validation-boundary:   {status: ready}
+  known-failure-signatures:    {status: ready}
+  language-policy-guard:       {status: not_applicable, requires: "user_overrides.language_policy.enabled"}
+  local-gate:                  {status: ready}
+  mobile-first-public-pages:   {status: ready}
+  money-and-status-machines:   {status: ready}
+  owner-report:                {status: ready}
+  pr-lifecycle:                {status: needs_credentials, requires: "supplied.code_host.kind, and a token for it"}
+  pre-pr-checklist:            {status: ready}
+  project-bootstrap:           {status: ready}
+  qa-gate:                     {status: ready}
+  requirements-based-tests:    {status: ready}
+  result-review:               {status: ready}
+  schema-migration-safety:     {status: not_applicable, requires: "detected.paths.migrations_glob"}
+  secret-handling:             {status: ready}
+  supabase-access:             {status: ready}
+  time-and-clocks:             {status: ready}

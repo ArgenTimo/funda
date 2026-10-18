@@ -1,0 +1,52 @@
+# 04 — Routes and API
+
+All pages live under a locale prefix (`/es/...`, `/en/...`). Public pages are server-rendered and minimal in weight.
+
+## Pages
+
+| Route | Who | Module | Content |
+| --- | --- | --- | --- |
+| `/a/[slug]` | Everyone | `artist_profile` | Profile: promo, socials, rates (if public), schedule, reviews, "Invite to your event" |
+| `/a/[slug]/live` | Listener | `live` (+ `tips`, `requests`) | Now playing, queue, virtual case, votes, requests, review, about. Empty state when no show |
+| `/a/[slug]/venues` | Venue | `booking` | Booking page: video, top songs, terms, rates, free slots, request form |
+| `/a/[slug]/event` | Anyone | `events` | Private event request form |
+| `/v/[slug]/tip` | Listener | `venue_tips` | Standalone venue tip page, no artists required |
+| `/stage` | Artist | `live` | Stage mode |
+| `/dashboard/*` | Artist | — | Profile, rates, repertoire, payout methods, schedule, inbox, settlements, QR and printables, modules |
+| `/venue/*` | Venue admin | `venue_calendar`, `venue_tips` | Calendar, artist catalog, invitations, settlements, tip QR (v0.2; minimal venue signup + tip page in v0.1) |
+| `/map` | Everyone | `map` | Map (v0.2) |
+| `/admin` | Admin | — | Venues on the map, hide content |
+| `/q/[code]` | Everyone | — | Short QR redirect |
+
+## Public route handlers (no auth)
+
+Every POST requires `turnstileToken` and a device id; the server computes `device_hash` and applies rate limits.
+
+| Method | Path | Body | Result |
+| --- | --- | --- | --- |
+| POST | `/api/p/[performanceId]/vote` | songId | Vote recorded or `already_voted` |
+| POST | `/api/p/[performanceId]/request` | songId, amount, currency, comment?, contact? | `song_request` in `pending`; returns request id + status token |
+| GET | `/api/request/[id]?token=` | — | Request status for the listener's device |
+| POST | `/api/request/[id]/paid` | token | `paid_claimed` |
+| POST | `/api/tip` | artistSlug? / venueSlug?, performanceId?, amount, currency, comment?, contact? | `tip` in `claimed` + payout methods to show (artist's or venue's depending on `payout_mode`) |
+| POST | `/api/review` | performanceId, rating, text? | Accepted or `window_closed` |
+| POST | `/api/booking-request` | artistSlug, venueName, contact, startsAt, endsAt, message? | Booking request created |
+| POST | `/api/event-request` | artistSlug, eventType, startsAt, durationMin, city, place?, guests?, budget?, currency?, contact, message? | Event request created |
+| GET | `/api/fx?to=ARS` | — | Cached rate |
+
+## Server actions (auth, owner checks)
+
+Artist:
+`startPerformance`, `endPerformance`, `nextSong`, `skipSong`, `reorderQueue`, `acceptRequest`, `declineRequest`, `markRequestPlayed`, `confirmTip`, `rejectTip`, `hideReview`, `respondBookingRequest`, `respondEventRequest`, `setPayoutMode`, `confirmSettlement`, `disputeSettlement`, `setModules`, CRUD for `artist`, `song`, `payout_method`, `availability_slot`, `performance`, `artist_venue_note`.
+
+Venue admin:
+`claimVenue`, `confirmTipForArtist`, `markSettlementPaidOut`, `disputeSettlement`, CRUD for `venue`, `payout_method` (venue), invitations and learn requests (v0.2).
+
+Admin:
+`createVenue`, `updateVenue`, `hideReview`, `disableAccount`.
+
+## Realtime channels
+
+- `performance:{id}` — public: `current_song_id`, status, queue (from public views). Consumers: live page, stage mode.
+- Artist and payout venue only — new tips, requests, reviews, claims: a private channel `performance-private:{id}` with Realtime Authorization, or authenticated polling; chosen in build step 4 and recorded in docs/08 (see docs/02).
+- Payloads on the public channel are built from the public views only.

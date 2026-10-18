@@ -1,0 +1,523 @@
+{
+  "$comment": "Permission and hook profile for Funda, adapted from the ai-worker template. Commands come from .ai-worker/project-profile.yml at run time; the stack-specific entries below were added for this project (pnpm, local Supabase, gh for draft pull requests). See settings.README.md for every entry, including the three deliberate widenings, each a decision the owner made.",
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git fetch *)",
+      "Bash(git merge-base *)",
+      "Bash(git worktree *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git rebase *)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(jq *)",
+      "Bash(awk *)",
+      "Bash(sed *)",
+      "Bash(find *)",
+      "Bash(cat *)",
+      "Bash(ls *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(test *)",
+      "Bash(command -v *)",
+      "Bash(gitleaks *)",
+      "Bash(pnpm *)",
+      "Bash(node *)",
+      "Bash(git switch *)",
+      "Bash(git checkout -b *)",
+      "Bash(git rm *)",
+      "Bash(git mv *)",
+      "Bash(git restore --staged *)",
+      "Bash(git stash list*)",
+      "Bash(git rev-parse *)",
+      "Bash(git ls-files*)",
+      "Bash(git remote -v)",
+      "Bash(supabase start*)",
+      "Bash(supabase stop*)",
+      "Bash(supabase status*)",
+      "Bash(supabase init*)",
+      "Bash(supabase db reset)",
+      "Bash(supabase db reset --local*)",
+      "Bash(supabase migration new *)",
+      "Bash(supabase migration list --local*)",
+      "Bash(supabase gen types *--local*)",
+      "Bash(supabase --version)",
+      "Bash(docker ps*)",
+      "Bash(docker info*)",
+      "Bash(docker --version)",
+      "Bash(gh auth status*)",
+      "Bash(gh repo view*)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr view*)",
+      "Bash(gh pr list*)",
+      "Bash(gh pr checks*)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr diff*)",
+      "Bash(gh run list*)",
+      "Bash(gh run view*)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(touch *)",
+      "Bash(chmod +x *)",
+      "Bash(sort *)",
+      "Bash(uniq *)",
+      "Bash(diff *)",
+      "Bash(tr *)",
+      "Bash(cut *)",
+      "Bash(which *)",
+      "Bash(bash .ai-worker/tools/*)",
+      "Bash(python3 .ai-worker/tools/*)",
+      "Bash(python3 -I .ai-worker/tools/*)",
+      "Bash(shellcheck *)"
+    ],
+    "deny": [
+      "Bash(sudo*)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(rm -rf $HOME*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(git commit *--no-gpg-sign*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git checkout main*)",
+      "Bash(git checkout master*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh release*)",
+      "Bash(gh pr review*)",
+      "Bash(glab mr merge*)",
+      "Bash(glab mr approve*)",
+      "Bash(git tag *)",
+      "Bash(env)",
+      "Bash(printenv*)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Edit(./.git/config)",
+      "Write(./.git/config)",
+      "Edit(./.git/hooks/**)",
+      "Write(./.git/hooks/**)",
+      "Edit(./.claude/settings.json)",
+      "Write(./.claude/settings.json)",
+      "Edit(./.claude/hooks/**)",
+      "Write(./.claude/hooks/**)",
+      "Edit(./.env)",
+      "Write(./.env)",
+      "Read(./.env.local)",
+      "Edit(./.env.local)",
+      "Write(./.env.local)",
+      "Read(./.env.*.local)",
+      "Edit(./.env.*.local)",
+      "Write(./.env.*.local)",
+      "Read(./.env.development)",
+      "Edit(./.env.development)",
+      "Write(./.env.development)",
+      "Read(./.env.production)",
+      "Edit(./.env.production)",
+      "Write(./.env.production)",
+      "Read(./.env.test)",
+      "Edit(./.env.test)",
+      "Write(./.env.test)",
+      "Read(./.env.preview)",
+      "Edit(./.env.preview)",
+      "Write(./.env.preview)",
+      "Read(./**/.env.local)",
+      "Read(./**/.env.*.local)",
+      "Bash(supabase db push*)",
+      "Bash(supabase link*)",
+      "Bash(supabase projects*)",
+      "Bash(supabase secrets*)",
+      "Bash(supabase functions deploy*)",
+      "Bash(gcloud *)",
+      "Bash(docker push*)",
+      "Bash(pnpm drizzle-kit push*)",
+      "Bash(pnpm exec drizzle-kit push*)",
+      "Bash(npx drizzle-kit push*)",
+      "Bash(gh pr ready*)",
+      "Bash(gh repo delete*)",
+      "Bash(gh secret*)",
+      "Bash(gh variable*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/scope-guard.sh",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/test-edit-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/generated-file-guard.sh",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/prod-guard.sh",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/secret-scan.sh",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/invariants-guard.sh",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "if": "Bash(git push*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-push-guard.sh",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "if": "Bash(gh pr create*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/pr-create-guard.sh",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Bash(glab mr create*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/pr-create-guard.sh",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Bash(npm install*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(npm i *)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(yarn add*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(pnpm add*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(bun add*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(pip install*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(pip3 install*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(poetry add*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(uv add*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(cargo add*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(go get*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(gem install*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/dependency-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/commit-msg-guard.sh",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/debug-artifact-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git reset*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git checkout*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git restore*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git clean*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git stash*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git filter-branch*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git filter-repo*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git update-ref*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git branch*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/history-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(gh pr*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/remote-destructive-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(gh repo*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/remote-destructive-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(gh release*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/remote-destructive-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(gh issue*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/remote-destructive-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(gh api*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/remote-destructive-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(glab mr*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/remote-destructive-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(glab release*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/remote-destructive-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(glab issue*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/remote-destructive-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/blob-guard.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/lockfile-guard.sh",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-verify.sh",
+            "timeout": 300
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/claim-guard.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/skill-hint.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/edit-sanity.sh",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/output-secret-guard.sh",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/subagent-report-guard.sh",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/context-record.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/context-record.sh",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/notification-record.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

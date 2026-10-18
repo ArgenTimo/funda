@@ -1,0 +1,101 @@
+{
+  "$comment": "Configuration for .claude/hooks/lib/funda-invariants.mjs. Each block is one promise from CLAUDE.md's non-negotiables. Protected by scope-guard: changes only in a session started with AI_WORKER_MODE=bootstrap, i.e. a human's decision.",
+  "version": 1,
+  "private_fields": {
+    "$comment": "Song lyrics and chords are the artist's private working notes. They may live in the schema, migrations, authenticated server code, the stage UI and tests — never on a path an anonymous visitor's request can reach.",
+    "names": [
+      "lyrics_chords",
+      "lyricsChords"
+    ],
+    "forbidden_paths": [
+      "app/api/**",
+      "app/q/**",
+      "app/**/(public)/**",
+      "components/public/**",
+      "lib/public/**",
+      "lib/realtime/public*"
+    ],
+    "forbidden_in_client_components": true,
+    "client_component_allow": [
+      "components/stage/**",
+      "app/**/(auth)/stage/**"
+    ],
+    "test_allow": ["**/*.test.*", "**/*.spec.*", "e2e/**"],
+    "public_view_prefix": "public_",
+    "sql_globs": [
+      "db/migrations/**/*.sql",
+      "db/views/**/*.sql",
+      "supabase/migrations/**/*.sql"
+    ]
+  },
+  "language": {
+    "$comment": "English only in the repository. Non-Latin letters are allowed only in translation catalogues and i18n fixtures. Accented Latin letters (a venue called Pena with a tilde) are fine everywhere.",
+    "foreign_data": [
+      "messages/*.json",
+      "e2e/fixtures/i18n/**"
+    ],
+    "english_only": [
+      "messages/en.json"
+    ],
+    "skip": [
+      "pnpm-lock.yaml",
+      "package-lock.json",
+      ".ai-worker/hook-audit.log",
+      "public/**/*.svg"
+    ]
+  },
+  "banned_dependencies": {
+    "$comment": "v0.1 moves no money through the platform, so no payment SDK may be installed. Lifted deliberately in v0.3 by editing this list in a bootstrap session.",
+    "names": [
+      "mercadopago",
+      "@mercadopago/sdk-react",
+      "@mercadopago/sdk-js",
+      "stripe",
+      "@stripe/stripe-js",
+      "@stripe/react-stripe-js",
+      "@paypal/paypal-js",
+      "@paypal/react-paypal-js",
+      "@paypal/checkout-server-sdk"
+    ]
+  },
+  "secrets": {
+    "$comment": "Server-only environment variables. A NEXT_PUBLIC_ prefix ships a value to every browser; a 'use client' module referencing a server-only name either leaks it or breaks at runtime.",
+    "server_only_env": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "DATABASE_URL",
+      "TURNSTILE_SECRET_KEY",
+      "DEVICE_HASH_SALT",
+      "LLM_API_KEY",
+      "SENTRY_AUTH_TOKEN",
+      "FX_API_KEY",
+      "MERCADOPAGO_ACCESS_TOKEN"
+    ],
+    "public_prefix_forbidden_words": [
+      "SERVICE_ROLE",
+      "SECRET",
+      "TOKEN",
+      "PASSWORD",
+      "DATABASE_URL",
+      "SALT",
+      "PRIVATE"
+    ]
+  },
+  "i18n": {
+    "dir": "messages",
+    "master": "en.json",
+    "ignore": [
+      "_native-names.json"
+    ],
+    "strict": [
+      "es"
+    ],
+    "$comment": "Every catalogue must carry exactly the keys of the master. A locale in `strict` fails the check; the rest are reported as warnings until their translations are generated (pnpm i18n:translate), so a missing LLM key cannot stall the whole project."
+  },
+  "migrations": {
+    "$comment": "A committed migration may already have run somewhere. Changing or deleting it is refused at commit time; write a new one.",
+    "globs": [
+      "db/migrations/*.sql",
+      "supabase/migrations/*.sql"
+    ]
+  }
+}
