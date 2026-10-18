@@ -47,6 +47,8 @@ export const song = pgTable(
     /** USD minor units. */
     minRequestAmountUsd: bigint("min_request_amount_usd", { mode: "number" }),
     sort: integer("sort").notNull().default(0),
+    /** Removed from the repertoire; kept because requests and votes may point at it. */
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("song_artist_sort_idx").on(t.artistId, t.sort)],

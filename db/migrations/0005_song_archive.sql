@@ -1,0 +1,1 @@
+ALTER TABLE "song" ADD COLUMN "archived_at" timestamp with time zone;

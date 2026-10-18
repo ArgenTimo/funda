@@ -36,6 +36,20 @@
       "when": 1792355453982,
       "tag": "0004_venue_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792356380547,
+      "tag": "0005_song_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792356381382,
+      "tag": "0006_public_song_active",
+      "breakpoints": true
     }
   ]
 }
