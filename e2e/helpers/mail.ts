@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 
 import { env } from "./env";
 
-type Summary = { ID: string; Created: string };
+type Summary = { ID: string; Created: string; To?: { Address: string }[] };
 
 export async function latestSignInLink(email: string, after: Date): Promise<string> {
   let link: string | undefined;
@@ -12,7 +12,10 @@ export async function latestSignInLink(email: string, after: Date): Promise<stri
       async () => {
         const search = await fetch(`${env.mailUrl}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
         const { messages = [] } = (await search.json()) as { messages?: Summary[] };
-        const fresh = messages.filter((m) => new Date(m.Created) >= after).sort((a, b) => b.Created.localeCompare(a.Created));
+        // Mailpit's search is fuzzy: keep only mail to exactly this address.
+        const fresh = messages
+          .filter((m) => new Date(m.Created) >= after && m.To?.some((to) => to.Address.toLowerCase() === email.toLowerCase()))
+          .sort((a, b) => b.Created.localeCompare(a.Created));
         if (!fresh[0]) return undefined;
         const message = (await (await fetch(`${env.mailUrl}/api/v1/message/${fresh[0].ID}`)).json()) as { Text?: string; HTML?: string };
         const body = `${message.Text ?? ""} ${message.HTML ?? ""}`;

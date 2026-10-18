@@ -86,13 +86,13 @@ test("shows and slots: every id-taking operation refuses another artist's rows",
   const mine = actorOf(owner);
   const theirs = actorOf(intruder);
   const now = new Date("2030-01-01T00:00:00Z");
-  await createShow(db, mine, form({ venueId: "", startsAt: "2030-05-10T21:00", endsAt: "" }));
-  await createSlot(db, mine, form({ startsAt: "2030-05-14T20:00", endsAt: "2030-05-14T23:00" }));
+  await createShow(db, mine, form({ venueId: "", startsAt: "2030-05-10T21:00", endsAt: "" }), now);
+  await createSlot(db, mine, form({ mode: "once", date: "2030-05-14", from: "20:00", to: "23:00" }), now);
   const [show] = (await listShows(db, mine, now)).upcoming;
   const [slot] = await listSlots(db, mine, now);
 
   const attempts: Array<[string, () => Promise<unknown>]> = [
-    ["updateShow", () => updateShow(db, theirs, show!.id, form({ venueId: "", startsAt: "2030-06-01T21:00", endsAt: "" }))],
+    ["updateShow", () => updateShow(db, theirs, show!.id, form({ venueId: "", startsAt: "2030-06-01T21:00", endsAt: "" }), now)],
     ["cancelShow", () => cancelShow(db, theirs, show!.id)],
     ["deleteSlot", () => deleteSlot(db, theirs, slot!.id)],
   ];
@@ -103,6 +103,16 @@ test("shows and slots: every id-taking operation refuses another artist's rows",
   expect(stillMine!.startsAt.toISOString()).toBe("2030-05-11T00:00:00.000Z");
   expect(await listSlots(db, mine, now)).toHaveLength(1);
   expect((await listShows(db, theirs, now)).upcoming).toHaveLength(0);
+});
+
+test("cancelling an already cancelled show is a no-op, not an error", async () => {
+  const db = handle.db;
+  const mine = actorOf(owner);
+  const now = new Date("2030-01-01T00:00:00Z");
+  await createShow(db, mine, form({ venueId: "", startsAt: "2031-01-10T21:00", endsAt: "" }), now);
+  const show = (await listShows(db, mine, now)).upcoming.find((s) => s.startsAt.toISOString() === "2031-01-11T00:00:00.000Z")!;
+  await cancelShow(db, mine, show.id);
+  await expect(cancelShow(db, mine, show.id)).resolves.toBeUndefined();
 });
 
 test("a malformed id is refused the same way as a foreign one", async () => {
