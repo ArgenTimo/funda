@@ -87,19 +87,23 @@ test("the anon key cannot write to any base table", async ({ request }) => {
       headers: { ...anon, "content-type": "application/json", prefer: "return=minimal" },
       data: {},
     });
-    expect(response.ok(), `${table} accepted an anonymous insert`).toBe(false);
+    // Refused for lack of privilege, not for a missing column value.
+    expect([401, 403], `${table} answered ${response.status()}`).toContain(response.status());
+    expect(((await response.json()) as { code?: string }).code, table).toBe("42501");
   }
 });
 
 test("the public views answer, and carry no private column or lyrics", async ({ request }) => {
+  const columns = await sql<{ table_name: string; column_name: string }[]>`
+    select table_name, column_name from information_schema.columns
+    where table_schema = 'public' and table_name like 'public\\_%'`;
+  expect(new Set(columns.map((c) => c.table_name))).toEqual(new Set(PUBLIC_VIEWS));
+  for (const { table_name, column_name } of columns) expect(column_name, `${table_name}.${column_name}`).not.toMatch(PRIVATE_COLUMN);
+
   for (const view of PUBLIC_VIEWS) {
     const response = await request.get(`${SUPABASE_URL}/rest/v1/${view}?select=*`, { headers: anon });
     expect(response.status(), view).toBe(200);
-    const body = await response.text();
-    expect(body, view).not.toContain(PRIVATE_LYRICS_MARKER);
-    for (const row of JSON.parse(body) as Record<string, unknown>[]) {
-      for (const column of Object.keys(row)) expect(column, `${view}.${column}`).not.toMatch(PRIVATE_COLUMN);
-    }
+    expect(await response.text(), view).not.toContain(PRIVATE_LYRICS_MARKER);
   }
   const songs = await request.get(`${SUPABASE_URL}/rest/v1/public_song?select=id`, { headers: anon });
   expect(((await songs.json()) as unknown[]).length).toBe(30);
