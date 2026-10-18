@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, index, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, index, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { account, artist, venue } from "./people";
 import { moneyColumns, performance } from "./shows";
@@ -14,8 +14,9 @@ export const tip = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     performanceId: uuid("performance_id").references(() => performance.id, { onDelete: "set null" }),
     receiverKind: tipReceiverKind("receiver_kind").notNull(),
-    artistId: uuid("artist_id").references(() => artist.id, { onDelete: "cascade" }),
-    venueId: uuid("venue_id").references(() => venue.id, { onDelete: "cascade" }),
+    // Money history: an artist or venue with tips is disabled, not deleted.
+    artistId: uuid("artist_id").references(() => artist.id, { onDelete: "restrict" }),
+    venueId: uuid("venue_id").references(() => venue.id, { onDelete: "restrict" }),
     ...moneyColumns(),
     comment: text("comment"),
     contact: text("contact"),
@@ -28,6 +29,14 @@ export const tip = pgTable(
   (t) => [
     index("tip_performance_idx").on(t.performanceId, t.status),
     index("tip_device_recent_idx").on(t.deviceHash, t.createdAt),
+    check("tip_amounts_non_negative", sql`${t.amount} >= 0 and ${t.amountUsd} >= 0 and ${t.amountLocal} >= 0`),
+    // The receiver decides which ids must be present (docs/05, payout modes).
+    check(
+      "tip_receiver_ids",
+      sql`(${t.receiverKind} = 'artist' and ${t.artistId} is not null)
+       or (${t.receiverKind} = 'venue_for_artist' and ${t.artistId} is not null and ${t.venueId} is not null)
+       or (${t.receiverKind} = 'venue' and ${t.venueId} is not null)`,
+    ),
   ],
 ).enableRLS();
 
@@ -54,7 +63,10 @@ export const settlement = pgTable(
     note: text("note"),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("settlement_one_per_currency").on(t.performanceId, t.currency)],
+  (t) => [
+    uniqueIndex("settlement_one_per_currency").on(t.performanceId, t.currency),
+    check("settlement_total_non_negative", sql`${t.totalLocal} >= 0`),
+  ],
 ).enableRLS();
 
 /** Daily FX cache (docs/05, docs/08): rate type and source are kept with every rate. */

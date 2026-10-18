@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  check,
   doublePrecision,
   index,
   integer,
@@ -84,9 +85,10 @@ export const songRequest = pgTable(
     performanceId: uuid("performance_id")
       .notNull()
       .references(() => performance.id, { onDelete: "cascade" }),
+    // Money history outlives the repertoire: a song with requests is archived, not deleted.
     songId: uuid("song_id")
       .notNull()
-      .references(() => song.id, { onDelete: "cascade" }),
+      .references(() => song.id, { onDelete: "restrict" }),
     ...moneyColumns(),
     comment: text("comment"),
     contact: text("contact"),
@@ -99,6 +101,7 @@ export const songRequest = pgTable(
   (t) => [
     index("song_request_performance_idx").on(t.performanceId, t.status),
     index("song_request_device_recent_idx").on(t.deviceHash, t.createdAt),
+    check("song_request_amounts_non_negative", sql`${t.amount} >= 0 and ${t.amountUsd} >= 0 and ${t.amountLocal} >= 0`),
   ],
 ).enableRLS();
 

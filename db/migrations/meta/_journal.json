@@ -22,6 +22,20 @@
       "when": 1792354830452,
       "tag": "0002_access_surface",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792355444753,
+      "tag": "0003_money_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792355453982,
+      "tag": "0004_venue_visibility",
+      "breakpoints": true
     }
   ]
 }

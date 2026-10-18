@@ -24,6 +24,8 @@ export const review = pgTable(
   },
   (t) => [
     check("review_rating_range", sql`${t.rating} between 1 and 5`),
+    // Without a device hash a listener review would escape the one-per-device rule below.
+    check("review_listener_has_device", sql`${t.authorKind} <> 'listener' or ${t.deviceHash} is not null`),
     // One review per device per show (docs/01, fairness rules).
     uniqueIndex("review_once_per_device")
       .on(t.performanceId, t.deviceHash)
