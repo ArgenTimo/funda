@@ -48,7 +48,7 @@ export default async function AvailabilityPage({ params, searchParams }: Props) 
                 <form action={removeSlot}>
                   <LocaleInput locale={locale} />
                   <input type="hidden" name="id" value={slot.id} />
-                  <ConfirmButton label={t("delete")} confirmLabel={t("deleteConfirm")} ariaLabel={t("deleteLabel", { slot: text })} />
+                  <ConfirmButton label={t("delete")} confirmLabel={t("deleteConfirm")} ariaLabel={t("deleteLabel", { slot: text })} confirmAriaLabel={t("deleteConfirmLabel", { slot: text })} />
                 </form>
               </li>
             );

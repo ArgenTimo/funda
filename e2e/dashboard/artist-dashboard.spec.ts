@@ -261,8 +261,9 @@ test("schedule: add a show, then cancel it", async () => {
   const [moved] = await sql`select starts_at from performance where artist_id = ${artist.artistId}`;
   expect((moved!.starts_at as Date).toISOString()).toBe("2030-05-11T01:00:00.000Z");
 
-  await page.getByRole("button", { name: d.schedule.cancel }).click();
-  await submit(page.getByRole("button", { name: d.schedule.cancelConfirm }));
+  // The button names the show it cancels, before and after the first tap.
+  await page.getByRole("button", { name: /^Cancel .*Sample Bar Centre/ }).click();
+  await submit(page.getByRole("button", { name: /^Tap again to cancel .*Sample Bar Centre/ }));
   await saved();
   await expect(page.getByRole("heading", { name: d.schedule.past })).toBeVisible();
   const [after] = await sql`select status from performance where artist_id = ${artist.artistId}`;

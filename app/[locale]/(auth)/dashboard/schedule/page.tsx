@@ -76,7 +76,12 @@ export default async function SchedulePage({ params, searchParams }: Props) {
                   <form action={cancelShowAction}>
                     <LocaleInput locale={locale} />
                     <input type="hidden" name="id" value={show.id} />
-                    <ConfirmButton label={t("cancel")} confirmLabel={t("cancelConfirm")} />
+                    <ConfirmButton
+                      label={t("cancel")}
+                      confirmLabel={t("cancelConfirm")}
+                      ariaLabel={t("cancelLabel", { show: t("showLine", { when: when.format(show.startsAt), venue: show.venueName ?? t("noVenue") }) })}
+                      confirmAriaLabel={t("cancelConfirmLabel", { show: t("showLine", { when: when.format(show.startsAt), venue: show.venueName ?? t("noVenue") }) })}
+                    />
                   </form>
                 </>
               ) : (

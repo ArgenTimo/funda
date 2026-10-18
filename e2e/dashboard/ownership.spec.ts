@@ -9,6 +9,7 @@ import type { ArtistActor } from "../../server/services/actor";
 import { NotFoundError } from "../../server/services/actor";
 import { createPayoutMethod, deletePayoutMethod, listPayoutMethods, setPayoutMethodEnabled, updatePayoutMethod } from "../../server/services/payout-methods";
 import { cancelShow, createShow, createSlot, deleteSlot, listShows, listSlots, updateShow } from "../../server/services/schedule";
+import { updateSettings } from "../../server/services/settings";
 import { archiveSong, createSong, getSong, listSongs, moveSong, restoreSong, updateSong } from "../../server/services/songs";
 import { createTestArtist, deleteTestArtist, type TestArtist } from "../helpers/accounts";
 import { env } from "../helpers/env";
@@ -113,6 +114,16 @@ test("cancelling an already cancelled show is a no-op, not an error", async () =
   const show = (await listShows(db, mine, now)).upcoming.find((s) => s.startsAt.toISOString() === "2031-01-11T00:00:00.000Z")!;
   await cancelShow(db, mine, show.id);
   await expect(cancelShow(db, mine, show.id)).resolves.toBeUndefined();
+});
+
+test("saving settings keeps the modules the form did not show", async () => {
+  const db = handle.db;
+  await sql`update account set modules = ${sql.json({ venue_tips: true, tips: true })} where id = ${owner.accountId}`;
+  const actor = { ...actorOf(owner), modules: { venue_tips: true, tips: true } };
+  // An artist's form shows "tips" (left unchecked here) but not the venue-only modules.
+  await updateSettings(db, actor, form({ locale: "en", theme: "system", shownModules: "tips,live" }));
+  const [row] = await sql`select modules from account where id = ${owner.accountId}`;
+  expect(row!.modules).toMatchObject({ venue_tips: true, tips: false, live: false });
 });
 
 test("a malformed id is refused the same way as a foreign one", async () => {

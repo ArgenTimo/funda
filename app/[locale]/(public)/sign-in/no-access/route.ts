@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { publicOrigin } from "@/lib/http/origin";
 import { defaultLocale, enabledLocales } from "@/lib/i18n/locales";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getActor } from "@/server/auth";
@@ -11,7 +12,7 @@ import { getActor } from "@/server/auth";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ locale: string }> }) {
   const { locale: requested } = await params;
   const locale = enabledLocales.find((l) => l === requested) ?? defaultLocale;
-  const origin = request.nextUrl.origin;
+  const origin = publicOrigin(request);
   if ((await getActor())?.artistId) return NextResponse.redirect(new URL(`/${locale}/dashboard`, origin));
 
   const supabase = await createSupabaseServerClient();

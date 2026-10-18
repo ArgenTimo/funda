@@ -188,7 +188,8 @@
       "disableLabel": "Turn off {label}",
       "enableLabel": "Turn on {label}",
       "deleteLabel": "Delete {label}",
-      "deleteConfirm": "Tap again to delete"
+      "deleteConfirm": "Tap again to delete",
+      "deleteConfirmLabel": "Tap again to delete {label}"
     },
     "schedule": {
       "title": "Schedule",
@@ -211,7 +212,9 @@
       "add": "Add a show",
       "addSubmit": "Add show",
       "past": "Past and cancelled",
-      "cancelConfirm": "Tap again to cancel the show"
+      "cancelConfirm": "Tap again to cancel the show",
+      "cancelLabel": "Cancel {show}",
+      "cancelConfirmLabel": "Tap again to cancel {show}"
     },
     "availability": {
       "title": "Availability",
@@ -234,7 +237,8 @@
       "dateHint": "For “once”.",
       "from": "From",
       "to": "Until",
-      "toHint": "Past midnight is fine: 21:00 until 02:00."
+      "toHint": "Past midnight is fine: 21:00 until 02:00.",
+      "deleteConfirmLabel": "Tap again to delete {slot}"
     },
     "settings": {
       "title": "Settings",

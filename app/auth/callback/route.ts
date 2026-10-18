@@ -5,21 +5,11 @@ import { account } from "@/db/schema";
 import { defaultLocale, enabledLocales } from "@/lib/i18n/locales";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { THEME_COOKIE, THEME_COOKIE_MAX_AGE_SEC } from "@/lib/theme/theme";
+import { publicOrigin } from "@/lib/http/origin";
 import { getDb } from "@/server/db";
 
 // The magic link lands here: trade the one-time code for a session, then restore the account's
 // language and theme (docs/06: account.locale comes first once someone is signed in).
-/**
- * The public origin. Behind Cloud Run the request URL can carry the internal host; the forwarded host
- * is trusted only when it is the configured site, since anyone can send that header.
- */
-function publicOrigin(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-host");
-  const site = process.env.NEXT_PUBLIC_SITE_URL;
-  if (forwarded && site && new URL(site).host === forwarded) return new URL(site).origin;
-  return request.nextUrl.origin;
-}
-
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const origin = publicOrigin(request);

@@ -23,6 +23,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
   const actor = await requireArtist(locale);
   const t = await getTranslations("dashboard.settings");
   const tTheme = await getTranslations("theme");
+  const shown = modules.filter((name) => actor.role !== "artist" || !VENUE_MODULES.includes(name));
 
   return (
     <section className="space-y-6">
@@ -51,7 +52,8 @@ export default async function SettingsPage({ params, searchParams }: Props) {
         <fieldset className="space-y-1">
           <legend className="text-lg font-medium">{t("modules")}</legend>
           <p className="text-muted-foreground pb-2 text-sm">{t("modulesHint")}</p>
-          {modules.filter((name) => actor.role !== "artist" || !VENUE_MODULES.includes(name)).map((name) => (
+          <input type="hidden" name="shownModules" value={shown.join(",")} />
+          {shown.map((name) => (
             <div key={name}>
               <CheckboxField id={`module_${name}`} name={`module_${name}`} label={t(`moduleNames.${name}`)} defaultChecked={hasModule(actor, name)} />
               <p className="text-muted-foreground ps-8 text-sm">{t(`moduleHints.${name}`)}</p>

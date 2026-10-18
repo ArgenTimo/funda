@@ -85,7 +85,12 @@ export default async function PayoutsPage({ params, searchParams }: Props) {
               <form action={removePayoutMethod}>
                 <LocaleInput locale={locale} />
                 <input type="hidden" name="id" value={method.id} />
-                <ConfirmButton label={t("delete")} confirmLabel={t("deleteConfirm")} ariaLabel={t("deleteLabel", { label: method.label })} />
+                <ConfirmButton
+                  label={t("delete")}
+                  confirmLabel={t("deleteConfirm")}
+                  ariaLabel={t("deleteLabel", { label: method.label })}
+                  confirmAriaLabel={t("deleteConfirmLabel", { label: method.label })}
+                />
               </form>
             </div>
           </li>

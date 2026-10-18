@@ -188,7 +188,8 @@
       "disableLabel": "Apagar {label}",
       "enableLabel": "Prender {label}",
       "deleteLabel": "Borrar {label}",
-      "deleteConfirm": "Tocá de nuevo para borrar"
+      "deleteConfirm": "Tocá de nuevo para borrar",
+      "deleteConfirmLabel": "Tocá de nuevo para borrar {label}"
     },
     "schedule": {
       "title": "Agenda",
@@ -211,7 +212,9 @@
       "add": "Agregar un show",
       "addSubmit": "Agregar show",
       "past": "Pasados y cancelados",
-      "cancelConfirm": "Tocá de nuevo para cancelar el show"
+      "cancelConfirm": "Tocá de nuevo para cancelar el show",
+      "cancelLabel": "Cancelar {show}",
+      "cancelConfirmLabel": "Tocá de nuevo para cancelar {show}"
     },
     "availability": {
       "title": "Disponibilidad",
@@ -234,7 +237,8 @@
       "dateHint": "Para “una vez”.",
       "from": "Desde",
       "to": "Hasta",
-      "toHint": "Pasada la medianoche está bien: de 21:00 a 02:00."
+      "toHint": "Pasada la medianoche está bien: de 21:00 a 02:00.",
+      "deleteConfirmLabel": "Tocá de nuevo para borrar {slot}"
     },
     "settings": {
       "title": "Ajustes",
