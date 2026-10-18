@@ -41,6 +41,7 @@ Money: integer minor units. Every money row stores `amount` + `currency` as ente
 ## Access (Row Level Security)
 
 - RLS is on for every table with **no policies** in v0.1, and `anon` / `authenticated` hold no privileges on base tables (`db/migrations/0002_access_surface.sql`). Owners read and write their own rows through server code, which checks ownership (artist via `artist.account_id`, venue via `venue.claimed_by_account_id`).
+- Functions `postgres` creates later, in any schema, are not executable by `anon`, `authenticated` or PUBLIC by default (`0004_venue_visibility.sql`): a function a policy or Realtime Authorization calls needs an explicit `GRANT EXECUTE` in its migration.
 - Public reads only through views: `public_artist`, `public_song` (no `lyrics_chords`), `public_performance`, `public_queue`, `public_reviews` (not hidden), `public_venue`, `public_payout_methods` (enabled only).
 - Anonymous inserts (`vote`, `song_request`, `tip`, `review`, `booking_request`, `event_request`) happen only through route handlers using the service role after Turnstile + rate-limit checks; there is no direct anon insert policy.
 - Listener `contact` and `comment` are readable only by the receiving artist or venue.
