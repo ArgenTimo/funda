@@ -21,5 +21,223 @@
     "title": "Página no encontrada",
     "lead": "Puede que el enlace sea viejo o tenga un error.",
     "home": "Ir a la página principal"
+  },
+  "signIn": {
+    "title": "Ingresar",
+    "lead": "Para artistas y lugares. Te mandamos un enlace a tu email; sin contraseña.",
+    "email": "Email",
+    "submit": "Mandame un enlace",
+    "sent": "Si este email tiene una cuenta, ya va en camino un enlace para ingresar. Abrilo en este dispositivo.",
+    "errors": {
+      "email": "Eso no parece un email.",
+      "rate_limited": "Demasiados enlaces en poco tiempo. Esperá unos minutos y probá de nuevo.",
+      "link": "Ese enlace venció o ya se usó. Pedí uno nuevo.",
+      "no_access": "Esta cuenta todavía no tiene perfil de artista."
+    }
+  },
+  "dashboard": {
+    "signOut": "Salir",
+    "navLabel": "Secciones del panel",
+    "sections": {
+      "profile": "Perfil",
+      "rates": "Tarifas",
+      "repertoire": "Repertorio",
+      "payouts": "Medios de cobro",
+      "schedule": "Agenda",
+      "availability": "Disponibilidad",
+      "settings": "Ajustes"
+    },
+    "home": {
+      "title": "Tu panel",
+      "hints": {
+        "profile": "Nombre, foto, bio, redes",
+        "rates": "Shows en bares y eventos privados",
+        "repertoire": "Canciones, letras y acordes",
+        "payouts": "A dónde te manda plata el público",
+        "schedule": "Próximos shows",
+        "availability": "Horarios libres para lugares",
+        "settings": "Idioma, tema, módulos"
+      }
+    },
+    "feedback": {
+      "saved": "Guardado.",
+      "errors": {
+        "generic": "Algo del formulario no está bien. Revisalo y probá de nuevo.",
+        "not_found": "Eso ya no existe.",
+        "displayName": "Escribí un nombre, de hasta 80 caracteres.",
+        "photoUrl": "El enlace de la foto tiene que empezar con https://",
+        "videoUrl": "El enlace del video tiene que empezar con https://",
+        "spotifyUrl": "El enlace de Spotify tiene que empezar con https://",
+        "accentColor": "Elegí un color.",
+        "currency": "Elegí una moneda de la lista.",
+        "barGig": "Para un cachet fijo, escribí el monto, por ejemplo 50 o 50,00.",
+        "privateEventPerHour": "Escribí la tarifa por hora como número, por ejemplo 80.",
+        "minRequestAmountUsd": "Escribí el mínimo en dólares, por ejemplo 3 o 3,50.",
+        "title": "Escribí el título de la canción.",
+        "duration": "Escribí la duración como minutos:segundos, por ejemplo 3:45.",
+        "label": "Escribí un nombre para este medio.",
+        "value": "Escribí los datos; los enlaces tienen que empezar con https://",
+        "venueId": "Elegí un lugar de la lista.",
+        "startsAt": "Escribí la fecha y hora de inicio.",
+        "endsAt": "El final tiene que ser después del inicio.",
+        "status": "Solo se puede cambiar un show que todavía no empezó."
+      }
+    },
+    "profile": {
+      "title": "Perfil",
+      "displayName": "Nombre artístico",
+      "tagline": "Género en una línea",
+      "taglineHint": "Lo primero que lee el dueño de un bar.",
+      "bio": "Bio",
+      "kind": "Dónde tocás",
+      "kinds": {
+        "bar": "En bares y lugares",
+        "street": "En la calle",
+        "both": "Las dos"
+      },
+      "photoUrl": "Enlace a la foto",
+      "videoUrl": "Enlace al video en vivo (30–60 s)",
+      "urlHint": "Un enlace que empiece con https://",
+      "accentColor": "Color de acento",
+      "termsText": "Tus condiciones",
+      "termsHint": "Por ejemplo: Toco por amor al arte; la comida, la bebida y las propinas son bienvenidas.",
+      "socials": "Redes",
+      "social": {
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "youtube": "YouTube",
+        "spotify": "Spotify",
+        "facebook": "Facebook",
+        "whatsapp": "WhatsApp",
+        "website": "Sitio web"
+      },
+      "save": "Guardar perfil"
+    },
+    "rates": {
+      "title": "Tarifas",
+      "lead": "Se muestran en tus páginas públicas donde las cargues. Dejá un campo vacío para ocultarlo.",
+      "currency": "Moneda",
+      "barGigMode": "Show en bar",
+      "modes": {
+        "fixed": "Cachet fijo",
+        "for_tips": "A la gorra",
+        "free": "Gratis"
+      },
+      "barGig": "Cachet fijo por show",
+      "barGigHint": "Solo se usa con cachet fijo.",
+      "privateEventPerHour": "Eventos privados, desde (por hora)",
+      "note": "Nota",
+      "visibleToVenues": "Mostrarme en el catálogo para lugares registrados",
+      "visibleToVenuesHint": "El catálogo abre junto con el panel de lugares (v0.2).",
+      "save": "Guardar tarifas"
+    },
+    "repertoire": {
+      "title": "{count, plural, =0 {Repertorio} one {Repertorio · # canción} other {Repertorio · # canciones}}",
+      "songTitle": "Título",
+      "originalArtist": "Artista original",
+      "key": "Tono",
+      "duration": "Duración",
+      "durationHint": "minutos:segundos",
+      "lyricsChords": "Letra y acordes",
+      "lyricsHint": "Privado: solo vos lo ves, en esta página y en el escenario.",
+      "spotifyUrl": "Enlace de Spotify",
+      "requestable": "El público puede pedirla",
+      "minRequestAmountUsd": "Mínimo para un pedido (USD)",
+      "moveUp": "Subir {title}",
+      "moveDown": "Bajar {title}",
+      "archive": "Quitar",
+      "add": "Agregar una canción",
+      "addSubmit": "Agregar canción",
+      "archived": "Canciones quitadas",
+      "restore": "Recuperar",
+      "back": "← Repertorio",
+      "save": "Guardar canción"
+    },
+    "payouts": {
+      "title": "Medios de cobro",
+      "lead": "El público los ve después de elegir una propina. Funda nunca toca la plata.",
+      "type": "Tipo",
+      "types": {
+        "mp_link": "Link de Mercado Pago",
+        "alias_cvu": "Alias o CVU",
+        "paypal": "PayPal.me",
+        "other": "Otro"
+      },
+      "label": "Nombre",
+      "labelHint": "Lo que ve el público, por ejemplo “Mercado Pago (cuenta de un amigo)”.",
+      "value": "Datos",
+      "valueHint": "El enlace, alias o número de cuenta.",
+      "currency": "Moneda",
+      "off": "(apagado)",
+      "save": "Guardar",
+      "disable": "Apagar",
+      "enable": "Prender",
+      "delete": "Borrar",
+      "add": "Agregar un medio de cobro",
+      "addSubmit": "Agregar"
+    },
+    "schedule": {
+      "title": "Agenda",
+      "timeZoneNote": "Los horarios son de Salta (UTC−3).",
+      "venue": "Lugar",
+      "noVenue": "Sin lugar (calle o privado)",
+      "startsAt": "Empieza",
+      "endsAt": "Termina (opcional)",
+      "showLine": "{when} · {venue}",
+      "pastLine": "{when} · {venue} · {status}",
+      "edit": "Cambiar",
+      "save": "Guardar",
+      "cancel": "Cancelar show",
+      "status": {
+        "scheduled": "Programado",
+        "live": "Tocando ahora",
+        "ended": "Terminado",
+        "cancelled": "Cancelado"
+      },
+      "add": "Agregar un show",
+      "addSubmit": "Agregar show",
+      "past": "Pasados y cancelados"
+    },
+    "availability": {
+      "title": "Disponibilidad",
+      "lead": "Horarios libres que los lugares pueden elegir en tu página de reservas. Los horarios son de Salta (UTC−3).",
+      "weeklySlot": "Todos los {day}, {from}–{to}",
+      "oneOffSlot": "{from}–{to}",
+      "delete": "Borrar",
+      "add": "Agregar un horario libre",
+      "startsAt": "Desde",
+      "endsAt": "Hasta",
+      "weekly": "Repetir todas las semanas",
+      "addSubmit": "Agregar horario"
+    },
+    "settings": {
+      "title": "Ajustes",
+      "language": "Idioma",
+      "modules": "Módulos",
+      "modulesHint": "Usá solo las partes que necesitás; un módulo apagado desaparece de tus páginas.",
+      "moduleNames": {
+        "artist_profile": "Perfil público",
+        "live": "Página en vivo",
+        "tips": "Propinas",
+        "requests": "Pedidos de canciones",
+        "booking": "Reservas de lugares",
+        "events": "Eventos privados",
+        "venue_tips": "QR de propinas del lugar",
+        "venue_calendar": "Calendario del lugar",
+        "map": "Mapa"
+      },
+      "moduleHints": {
+        "artist_profile": "Tu página con tarifas, agenda y reseñas",
+        "live": "Lo que suena ahora, la cola y los votos",
+        "tips": "La funda virtual",
+        "requests": "Pedidos pagos que aceptás primero",
+        "booking": "La página que le das a los dueños de bares",
+        "events": "El formulario “Invitá a tu evento”",
+        "venue_tips": "Para lugares: propinas para el personal",
+        "venue_calendar": "Para lugares: el calendario de música en vivo (v0.2)",
+        "map": "El mapa de música en vivo (v0.2)"
+      },
+      "save": "Guardar ajustes"
+    }
   }
 }
