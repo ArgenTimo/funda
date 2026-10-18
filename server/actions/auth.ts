@@ -40,7 +40,8 @@ export async function signIn(form: FormData) {
 export async function signOut(form: FormData) {
   const locale = formLocale(form);
   const supabase = await createSupabaseServerClient();
-  await supabase.auth.signOut();
+  // This device only: signing out on a laptop must not end stage mode on the phone mid-show.
+  await supabase.auth.signOut({ scope: "local" });
   redirect(`/${locale}`);
 }
 
