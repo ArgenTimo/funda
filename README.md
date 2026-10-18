@@ -76,6 +76,11 @@ pnpm dev                   # http://localhost:3000 — or `pnpm dev:lan` for a p
 
 `pnpm exec supabase stop` shuts the stack down; the data survives until `pnpm exec supabase db reset`.
 
+**Signing in to the dashboard locally.** Put your email in `.env.local` as `SEED_ADMIN_EMAIL=...`
+and run `pnpm db:seed`. Open http://localhost:3000/es/sign-in **on the computer**, ask for a link,
+and open the mail at http://127.0.0.1:54324 (the local mail catcher) in the same browser. A phone
+cannot finish a local sign-in: the link points at the local Auth server on this computer.
+
 ## What only you do
 
 - merge pull requests (nobody else can — the session is denied it);
