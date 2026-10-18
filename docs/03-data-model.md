@@ -2,13 +2,13 @@
 
 The core entity is `performance` (a show): the queue, votes, requests, tips, reviews and settlements hang off it. Everything has an owner, so the model is multi-artist and multi-venue from day one.
 
-Money: integer minor units. Every money row stores `amount` + `currency` as entered, and `amount_usd` + `amount_local` (in `local_currency`, the payout method's currency) computed at creation from `fx_rate`, with that rate's `fx_fetched_at`.
+Money: integer minor units. Every money row stores `amount` + `currency` as entered, and `amount_usd` + `amount_local` (in `local_currency`, the payout method's currency) computed at creation from `fx_rate`, with that rate's `fx_fetched_at` (null only when no conversion was needed). Amounts are never negative (CHECK constraints). Rows that money points at (`song`, and the `artist` / `venue` a tip names) cannot be deleted: archive or disable instead.
 
 ## Tables
 
 | Table | Key fields | Notes |
 | --- | --- | --- |
-| `account` | id, email, role (`artist` / `venue_admin` / `admin`), locale, theme (`system` / `light` / `dark`), modules (jsonb), disabled_at | `id` is the Supabase Auth user id. `modules` = enabled module flags (`lib/modules.ts`; missing = off). `disabled_at` set by the admin hides the account from every public view |
+| `account` | id, email, role (`artist` / `venue_admin` / `admin`), locale, theme (`system` / `light` / `dark`), modules (jsonb), disabled_at | `id` is the Supabase Auth user id. `modules` = enabled module flags (`lib/modules.ts`; missing = off). `disabled_at` set by the admin hides the account from every public view: its artist with songs, shows, reviews and payout methods, and a venue it claimed with that venue's payout methods |
 | `artist` | id, account_id, slug, display_name, tagline, bio, photo_url, video_url, socials (jsonb), accent_color, kind (`bar` / `street` / `both`), terms_text, rates (jsonb: `bar_gig`, `private_event_per_hour`, `currency`, `note`, `bar_gig_mode` = `fixed` / `for_tips` / `free`), visible_to_venues | `slug` used in URLs and QR |
 | `venue` | id, slug, name, lat, lng, address, city, country, claimed_by_account_id (nullable), has_live_music, logo_url, accent_color | Can exist unclaimed (created by admin) |
 | `payout_method` | id, owner_kind (`artist` / `venue`), owner_id, type (`mp_link` / `alias_cvu` / `paypal` / `other`), label, value, currency, enabled, sort | Shown to listeners |
@@ -18,15 +18,15 @@ Money: integer minor units. Every money row stores `amount` + `currency` as ente
 | `queue_item` | id, performance_id, song_id, position, origin (`setlist` / `vote` / `request`), request_id (nullable), state (`queued` / `playing` / `played` / `skipped`) | Order decided by the artist |
 | `vote` | performance_id, song_id, device_hash, created_at | Unique (performance_id, song_id, device_hash) |
 | `song_request` | id, performance_id, song_id, amount, currency, amount_usd, amount_local, local_currency, fx_fetched_at, comment, contact, device_hash, status_token_hash, status (`pending` / `accepted` / `declined` / `paid_claimed` / `paid_confirmed` / `played` / `not_played`) | Accept first, pay after |
-| `tip` | id, performance_id (nullable), receiver_kind (`artist` / `venue_for_artist` / `venue`), artist_id (nullable), venue_id (nullable), amount, currency, amount_usd, amount_local, comment, contact, device_hash, status (`claimed` / `confirmed` / `rejected`), confirmed_by_account_id, show_publicly | A message without money is a tip row with amount 0 |
+| `tip` | id, performance_id (nullable), receiver_kind (`artist` / `venue_for_artist` / `venue`), artist_id (nullable), venue_id (nullable), amount, currency, amount_usd, amount_local, local_currency, fx_fetched_at, comment, contact, device_hash, status (`claimed` / `confirmed` / `rejected`), confirmed_by_account_id, show_publicly | A message without money is a tip row with amount 0 |
 | `settlement` | id, performance_id, venue_id, artist_id, total_local, currency, status (`open` / `paid_out` / `confirmed` / `disputed`), paid_out_at, artist_confirmed_at, note | "Venue owes artist" ledger for `via_venue` shows |
 | `review` | id, artist_id, performance_id, rating (1–5), text, author_kind (`listener` / `venue`), device_hash, hidden | Window: during show + 12 h |
-| `booking_request` | id, artist_id, venue_id (nullable), venue_name, contact, starts_at, ends_at, message, status (`new` / `accepted` / `declined` / `cancelled`) | From the venue booking page, no account |
-| `event_request` | id, artist_id, event_type (`corporate` / `birthday` / `wedding` / `other`), starts_at, duration_min, city, place, guests, budget, currency, contact, message, status (`new` / `accepted` / `declined` / `cancelled`) | Private events |
+| `booking_request` | id, artist_id, venue_id (nullable), venue_name, contact, starts_at, ends_at, message, device_hash, status (`new` / `accepted` / `declined` / `cancelled`) | From the venue booking page, no account |
+| `event_request` | id, artist_id, event_type (`corporate` / `birthday` / `wedding` / `other`), starts_at, duration_min, city, place, guests, budget, currency, contact, message, device_hash, status (`new` / `accepted` / `declined` / `cancelled`) | Private events |
 | `venue_invitation` | id, venue_id, artist_id, starts_at, ends_at, offered_amount, currency, message, status | From registered venues (v0.2) |
 | `availability_slot` | id, artist_id, starts_at, ends_at, recurring_rule (RRULE, nullable) | Artist free slots |
 | `learn_request` | id, venue_id, artist_id, spotify_urls (text[]), comment, status | v0.2 |
-| `short_link` | code, target_kind, target_id, created_by | QR redirects |
+| `short_link` | code, target_kind (`artist_live` / `artist_profile` / `artist_venues` / `artist_event` / `venue_tip`), target_id, created_by | QR redirects |
 | `fx_rate` | currency, rate_type, rate_to_usd (units per USD), source, fetched_at | Daily cache; key (currency, rate_type, fetched_at) |
 
 ## Status machines (implemented in `lib/domain/`)
