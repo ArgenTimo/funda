@@ -36,21 +36,12 @@ test("on slow mobile data the tip button is ready in under 3 seconds", async ({ 
 
   const start = Date.now();
   await page.goto(`/es/a/${artist.slug}/live`, { waitUntil: "commit" });
-  const button = page.getByRole("button", { name: /US\$\s?3/ });
-  await expect(button).toBeEnabled({ timeout: 10_000 });
-  // Interactive means the island answers a tap: a tap before hydration does nothing, so tap again
-  // every 100 ms the way an impatient listener would, and stop the clock when the payout screen opens.
-  const sent = page.getByRole("button", { name: /Ya lo mandé/ });
-  await expect
-    .poll(
-      async () => {
-        if (await sent.isVisible()) return true;
-        await button.click({ timeout: 1000 }).catch(() => {});
-        return sent.isVisible();
-      },
-      { timeout: 10_000, intervals: [100] },
-    )
-    .toBe(true);
+  const button = page.getByRole("link", { name: /US\$\s?3/ });
+  await expect(button).toBeVisible({ timeout: 10_000 });
+  // One tap as soon as the button shows, even before the page is interactive: the amount waits in
+  // the address and the payment screen opens once the island is ready. The clock stops there.
+  await button.click();
+  await expect(page.getByRole("button", { name: /Ya lo mandé/ })).toBeVisible({ timeout: 10_000 });
   const elapsed = Date.now() - start;
 
   await page.waitForLoadState("load");

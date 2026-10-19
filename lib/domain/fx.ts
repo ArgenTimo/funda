@@ -5,6 +5,9 @@ import { minorDigits, moneyLocale, type CurrencyCode } from "./currency";
 
 const RATE_SCALE = 8;
 
+/** The largest single tip or request, in USD minor units: far above a real one, low enough to stop a typo. */
+export const MAX_TIP_USD = 200_000;
+
 /** "1542.5" or 1542.5 → the rate scaled by 10^8 as an integer; null for anything else. */
 export function scaledRate(rate: string | number): bigint | null {
   const text = typeof rate === "number" ? rate.toFixed(RATE_SCALE) : rate.trim();
@@ -39,4 +42,16 @@ export function convertMinor(amount: number, from: CurrencyCode, to: CurrencyCod
 export function formatApprox(minor: number, currency: CurrencyCode, locale: string): string {
   const major = minor / 10 ** minorDigits(currency);
   return new Intl.NumberFormat(moneyLocale(locale), { style: "currency", currency, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(Math.round(major));
+}
+
+/**
+ * A dollar preset in another currency, rounded the way people tip there: pesos to whole hundreds,
+ * everything else to whole units (never below one). Null without a rate.
+ */
+export function presetIn(usdMinor: number, currency: CurrencyCode, rates: Rates): number | null {
+  const exact = convertMinor(usdMinor, "USD", currency, rates);
+  if (exact === null || currency === "USD") return exact;
+  const unit = 10 ** minorDigits(currency);
+  const step = currency === "ARS" ? 100 * unit : unit;
+  return Math.max(step, Math.round(exact / step) * step);
 }

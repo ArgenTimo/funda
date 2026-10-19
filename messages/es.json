@@ -413,14 +413,14 @@
     "betweenSongs": "Entre temas",
     "upNext": "Después: {titles}",
     "vote": {
-      "title": "Lo más pedido esta noche",
+      "title": "¿Qué querés escuchar?",
       "hint": "Tocá los temas que te gustaría escuchar. El artista decide qué sigue.",
       "count": "{count, plural, one {# persona lo quiere} other {# personas lo quieren}}",
       "button": "Lo quiero",
-      "voted": "Pedido ✓",
+      "voted": "Votado ✓",
       "sending": "…",
-      "buttonLabel": "Quiero escuchar {title}",
-      "votedLabel": "Pediste {title}"
+      "buttonLabel": "Lo quiero: {title}",
+      "votedLabel": "Votado: {title}"
     },
     "errors": {
       "generic": "Algo salió mal. Probá de nuevo.",
@@ -443,8 +443,6 @@
       "continueWith": "Seguir con {amount}",
       "sendMessage": "Mandar el mensaje",
       "payTitle": "Mandá {amount}",
-      "messageTitle": "Mandá tu mensaje",
-      "sendAbout": "Son unos {amount} en la moneda de esta cuenta.",
       "types": {
         "mp_link": "Mercado Pago",
         "alias_cvu": "Alias / CBU / CVU",
@@ -460,7 +458,7 @@
       "sending": "Enviando…",
       "back": "Cambiar el monto",
       "thanks": "¡Gracias!",
-      "thanksHint": "El artista lo va a ver entre tema y tema.",
+      "thanksHint": "El artista lo va a ver.",
       "again": "Dejar otra propina",
       "errors": {
         "generic": "Algo salió mal. Probá de nuevo.",
@@ -473,7 +471,10 @@
         "fx_unavailable": "Ahora no hay cotización. Probá en dólares.",
         "too_much": "Ese monto parece un error. Revisalo.",
         "empty_message": "Escribí un mensaje o elegí un monto."
-      }
+      },
+      "converted": "Equivale a {amount} al cambio de hoy.",
+      "copyAmount": "Copiar el monto",
+      "payTitlePesos": "Mandá {amount} en pesos"
     }
   }
 }

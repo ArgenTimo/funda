@@ -42,21 +42,33 @@ export async function turnstileToken(siteKey: string): Promise<string> {
     box.style.cssText = "position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:center;z-index:50";
     document.body.appendChild(box);
     let id = "";
-    const done = () => setTimeout(() => {
-      api.remove(id);
-      box.remove();
-    }, 0);
+    let settled = false;
+    const done = () => {
+      settled = true;
+      clearTimeout(timer);
+      setTimeout(() => {
+        api.remove(id);
+        box.remove();
+      }, 0);
+    };
+    const fail = () => {
+      if (settled) return;
+      done();
+      reject(new Error("turnstile did not answer"));
+    };
+    // A challenge left open must not hold the buttons for good.
+    const timer = setTimeout(fail, 30_000);
     id = api.render(box, {
       sitekey: siteKey,
       appearance: "interaction-only",
       callback: (token: string) => {
+        if (settled) return;
         done();
         resolve(token);
       },
-      "error-callback": () => {
-        done();
-        reject(new Error("turnstile error"));
-      },
+      "error-callback": fail,
+      "expired-callback": fail,
+      "timeout-callback": fail,
     });
   });
 }

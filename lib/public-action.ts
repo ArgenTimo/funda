@@ -41,9 +41,38 @@ function cookieValue(header: string | null, name: string): string | undefined {
   return undefined;
 }
 
-/** Cloud Run puts the client first in x-forwarded-for. */
-export function clientIp(req: Request): string | null {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+/**
+ * The client address as the platform saw it. Google's front end appends the address it received to
+ * whatever x-forwarded-for the client sent, so the trustworthy entry is counted from the right:
+ * `TRUSTED_PROXY_HOPS` (default 1, Cloud Run without a load balancer) entries from the end.
+ */
+export function clientIp(req: Request, hops = Number(process.env.TRUSTED_PROXY_HOPS ?? 1)): string | null {
+  const entries = (req.headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+  return entries[entries.length - Math.max(1, hops)] ?? null;
+}
+
+/** The body as text, refused past `max` bytes without reading the rest. */
+async function readBounded(req: Request, max: number): Promise<string | null> {
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > max) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
 }
 
 export function json(body: unknown, status = 200): Response {
@@ -57,8 +86,8 @@ export async function runPublicAction<S extends z.ZodType>(
   work: (input: z.infer<S>, caller: Caller) => Promise<{ status?: number; body: unknown }>,
 ): Promise<Response> {
   // 1. Validate: a bounded JSON body that matches the schema exactly.
-  const raw = await req.text();
-  if (raw.length > MAX_BODY_BYTES) return json({ error: "invalid" }, 413);
+  const raw = await readBounded(req, MAX_BODY_BYTES);
+  if (raw === null) return json({ error: "invalid" }, 413);
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);

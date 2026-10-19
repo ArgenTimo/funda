@@ -7,7 +7,7 @@ import { LiveShow } from "@/components/live/live-show";
 import { TipCase } from "@/components/live/tip-case";
 import { DEFAULT_TIME_ZONE } from "@/lib/time";
 import { getDb } from "@/server/db";
-import { getLivePage } from "@/server/services/listener";
+import { getLivePageCached } from "@/server/services/listener";
 
 // The listener's page (docs/01, docs/04): opened from the stage QR on a phone in a bar. HTML from
 // the server with its data; two small islands (the show and the case). No account, nothing to install.
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const page = await getLivePage(getDb(), slug, new Date());
+  const page = await getLivePageCached(slug, getDb());
   const t = await getTranslations({ locale, namespace: "live" });
   return page ? { title: t("metaTitle", { name: page.artist.displayName }) } : {};
 }
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LivePage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const page = await getLivePage(getDb(), slug, new Date());
+  const page = await getLivePageCached(slug, getDb());
   if (!page) notFound();
   const t = await getTranslations("live");
   const all = await getMessages();
@@ -36,7 +36,7 @@ export default async function LivePage({ params }: Props) {
 
   const tipCase =
     page.payoutMethods.length > 0 ? (
-      <TipCase artistSlug={page.artist.slug} performanceId={page.state?.status === "live" ? page.state.performanceId : null} methods={page.payoutMethods} rates={page.rates} locale={locale} siteKey={siteKey} />
+      <TipCase artistSlug={page.artist.slug} methods={page.payoutMethods} rates={page.rates} locale={locale} siteKey={siteKey} />
     ) : null;
 
   return (

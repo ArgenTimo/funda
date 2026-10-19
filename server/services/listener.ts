@@ -1,10 +1,11 @@
 import { sql } from "drizzle-orm";
+import { cache } from "react";
 import { z } from "zod";
 
 import type { Db } from "@/db/client";
 import { tip, vote } from "@/db/schema";
 import { isCurrency, type CurrencyCode } from "@/lib/domain/currency";
-import { convertMinor, type Rates } from "@/lib/domain/fx";
+import { convertMinor, MAX_TIP_USD, type Rates } from "@/lib/domain/fx";
 import { hasModule, normalizeModules } from "@/lib/modules";
 import { PublicActionError } from "@/lib/public-action";
 import { getRates } from "./fx";
@@ -72,6 +73,9 @@ async function payoutMethodsFor(db: Db, artistId: string, show: { payout_mode: s
 
 const ratesForPage = (rates: Rates) => Object.fromEntries(Object.entries(rates).map(([currency, rate]) => [currency, String(rate)])) as LivePage["rates"];
 
+/** One load per request: the page and its metadata ask for the same data. */
+export const getLivePageCached = cache((slug: string, db: Db) => getLivePage(db, slug, new Date()));
+
 export async function getLivePage(db: Db, slug: string, now: Date): Promise<LivePage | null> {
   const artist = await getPublicArtist(db, slug);
   if (!artist || !hasModule(artist, "live")) return null;
@@ -109,13 +113,11 @@ export async function castVote(db: Db, performanceId: string, songId: string, de
   return { votes: state?.votes ?? {} };
 }
 
-/** The largest single tip, in USD minor units: far above a real one, low enough to stop a typo. */
-export const MAX_TIP_USD = 200_000;
+export { MAX_TIP_USD };
 
 export const tipInput = z
   .object({
     artistSlug: z.string().min(1).max(80),
-    performanceId: z.string().uuid().optional(),
     amount: z.number().int().min(0).max(1_000_000_000_00),
     currency: z.string().refine(isCurrency),
     comment: z.string().trim().max(300).optional(),
@@ -130,14 +132,15 @@ export const tipInput = z
 export async function createTip(db: Db, input: z.infer<typeof tipInput>, deviceHash: string, now: Date) {
   const artist = await getPublicArtist(db, input.artistSlug);
   if (!artist || !hasModule(artist, "tips")) throw new PublicActionError(404, "not_found");
-  // A page opened during a show that has just ended still tips the artist, just not that show.
+  // The show playing now, if any: a page opened before the show ended still tips the artist.
   const show = await liveShow(db, artist.id);
   const methods = await payoutMethodsFor(db, artist.id, show);
   if (methods.length === 0) throw new PublicActionError(409, "no_payout");
   if (input.amount === 0 && !input.comment) throw new PublicActionError(400, "empty_message");
 
   const currency = input.currency as CurrencyCode;
-  const local = isCurrency(methods[0]!.currency) ? methods[0]!.currency : currency;
+  // The same rule as the case on the page: the first method with a currency Funda knows.
+  const local = (methods.find((m) => isCurrency(m.currency))?.currency ?? currency) as CurrencyCode;
   const table = await getRates(db, now);
   const amountUsd = convertMinor(input.amount, currency, "USD", table.rates);
   const amountLocal = convertMinor(input.amount, currency, local, table.rates);
@@ -145,7 +148,7 @@ export async function createTip(db: Db, input: z.infer<typeof tipInput>, deviceH
   if (amountUsd > MAX_TIP_USD) throw new PublicActionError(400, "too_much");
 
   const viaVenue = show?.payout_mode === "via_venue" && show.payout_venue_id;
-  const [row] = await db
+  await db
     .insert(tip)
     .values({
       performanceId: show?.id ?? null,
@@ -161,9 +164,9 @@ export async function createTip(db: Db, input: z.infer<typeof tipInput>, deviceH
       comment: input.comment || null,
       contact: input.contact || null,
       deviceHash,
-    })
-    .returning({ id: tip.id });
-  return { tipId: row!.id };
+    });
+  // Nothing about the row goes back: the page only needs to know it was taken.
+  return { ok: true };
 }
 
 export type { PublicLiveState };

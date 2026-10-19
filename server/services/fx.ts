@@ -66,17 +66,44 @@ function toTable(rows: Awaited<ReturnType<typeof latest>>): RateTable {
   return { rates, fetchedAt: oldest };
 }
 
-/** Today's rates, fetching first when the newest stored one is a day old. */
+/** After a failed or started refresh, wait this long before trying again (per server instance). */
+const RETRY_AFTER_MS = 10 * 60 * 1000;
+const refresh = { at: 0, running: null as Promise<void> | null };
+
+async function refreshRates(db: Db, now: Date, fetcher: RateFetcher) {
+  const fetched = await fetcher();
+  await storeRates(db, fetched, now);
+}
+
+/**
+ * Today's rates. A page never waits for the rate APIs while stored rates exist: stale ones are served
+ * and refreshed in the background, at most once per ten minutes per instance. Only an empty table is
+ * filled before answering.
+ */
 export async function getRates(db: Db, now: Date, fetcher: RateFetcher = fetchRates): Promise<RateTable> {
   const rows = await latest(db);
   const newest = rows.reduce<Date | null>((max, r) => (!max || r.fetchedAt > max ? r.fetchedAt : max), null);
-  if (newest && now.getTime() - newest.getTime() < MAX_AGE_MS) return toTable(rows);
-  const fetched = await fetcher();
-  if (fetched.length > 0) {
-    await storeRates(db, fetched, now);
+  const fresh = newest !== null && now.getTime() - newest.getTime() < MAX_AGE_MS;
+  if (fresh) return toTable(rows);
+  if (rows.length === 0) {
+    await refreshRates(db, now, fetcher).catch(() => {});
     return toTable(await latest(db));
   }
+  if (!refresh.running && now.getTime() - refresh.at >= RETRY_AFTER_MS) {
+    refresh.at = now.getTime();
+    refresh.running = refreshRates(db, now, fetcher)
+      .catch(() => {})
+      .finally(() => {
+        refresh.running = null;
+      });
+  }
   return toTable(rows);
+}
+
+/** For tests: forget the background refresh state. */
+export function resetRateRefresh() {
+  refresh.at = 0;
+  refresh.running = null;
 }
 
 /** For tests and the seed: rates that need no network. */

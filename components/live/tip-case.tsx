@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { formatMoney, isCurrency, parseAmount, type CurrencyCode } from "@/lib/domain/currency";
-import { convertMinor, formatApprox, type Rates } from "@/lib/domain/fx";
+import { formatMoney, isCurrency, minorDigits, parseAmount, type CurrencyCode } from "@/lib/domain/currency";
+import { convertMinor, formatApprox, MAX_TIP_USD, presetIn, type Rates } from "@/lib/domain/fx";
 import type { PublicPayoutMethod } from "@/server/services/listener";
+import { PayoutList } from "./payout-list";
 import { turnstileToken, warmTurnstile } from "./turnstile";
 
 /** Presets in USD minor units (docs/05): $1, $3, $5. */
@@ -13,10 +14,23 @@ const PRESETS_USD = [100, 300, 500];
 
 type Step = { kind: "choose" } | { kind: "pay"; amount: number; currency: CurrencyCode } | { kind: "thanks" };
 
-function paypalLink(base: string, amount: number, currency: CurrencyCode) {
-  // paypal.me/name/3USD fills the amount in (PayPal.me's own format).
-  const major = (amount / 100).toFixed(2).replace(/\.00$/, "");
-  return currency === "USD" || currency === "EUR" ? `${base.replace(/\/$/, "")}/${major}${currency}` : base;
+/**
+ * The chosen amount lives in the address ("#tip=300-USD"). A preset is a plain link, so a tap made
+ * while the page is still loading is not lost, and the payment screen survives a reload, a trip to
+ * the bank app and the end of the show.
+ */
+const HASH = /^#tip=(\d{1,12})-([A-Z]{3})$/;
+
+function stepFromHash(): Step | null {
+  const match = HASH.exec(window.location.hash);
+  if (!match || !isCurrency(match[2]!)) return null;
+  return { kind: "pay", amount: Number(match[1]), currency: match[2] };
+}
+
+const hashOf = (amount: number, currency: string) => `#tip=${amount}-${currency}`;
+
+function setHash(hash: string) {
+  window.history.replaceState(null, "", hash ? hash : window.location.pathname + window.location.search);
 }
 
 /**
@@ -25,14 +39,12 @@ function paypalLink(base: string, amount: number, currency: CurrencyCode) {
  */
 export function TipCase({
   artistSlug,
-  performanceId,
   methods,
   rates: rateStrings,
   locale,
   siteKey,
 }: {
   artistSlug: string;
-  performanceId: string | null;
   methods: PublicPayoutMethod[];
   rates: Partial<Record<CurrencyCode, string>>;
   locale: string;
@@ -49,19 +61,30 @@ export function TipCase({
   const [contact, setContact] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copiedAmount, setCopiedAmount] = useState(false);
 
-  const presets = PRESETS_USD.map((usd) => (currency === "USD" ? usd : convertMinor(usd, "USD", currency, rates))).filter((v): v is number => v !== null);
-  // A preset in pesos rounds to whole hundreds, the way people tip.
-  const shown = currency === "USD" ? presets : presets.map((v) => Math.max(10_000, Math.round(v / 10_000) * 10_000));
-  const approx = (amount: number, from: CurrencyCode) => {
-    if (from === local) return null;
-    const value = convertMinor(amount, from, local, rates);
-    return value === null ? null : t("approx", { amount: formatApprox(value, local, locale) });
+  // A tap before the page was ready, or a reload on the payment screen, left the amount in the address.
+  useEffect(() => {
+    const restore = () => {
+      const fromHash = stepFromHash();
+      if (fromHash) setStep(fromHash);
+    };
+    restore();
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, []);
+
+  const go = (next: Step) => {
+    setError(null);
+    setStep(next);
+    setHash(next.kind === "pay" ? hashOf(next.amount, next.currency) : "");
   };
 
-  async function sent() {
-    if (step.kind !== "pay") return;
+  const shown = [...new Set(PRESETS_USD.map((usd) => presetIn(usd, currency, rates)).filter((v): v is number => v !== null))];
+  const inLocal = (amount: number, from: CurrencyCode) => (from === local ? amount : convertMinor(amount, from, local, rates));
+  const usdOf = (amount: number, from: CurrencyCode) => convertMinor(amount, from, "USD", rates);
+
+  async function send(amount: number, from: CurrencyCode) {
     setSending(true);
     setError(null);
     try {
@@ -71,16 +94,15 @@ export function TipCase({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           artistSlug,
-          ...(performanceId ? { performanceId } : {}),
-          amount: step.amount,
-          currency: step.currency,
+          amount,
+          currency: from,
           ...(comment.trim() ? { comment: comment.trim() } : {}),
           ...(contact.trim() ? { contact: contact.trim() } : {}),
           turnstileToken: token,
         }),
       });
       if (response.ok) {
-        setStep({ kind: "thanks" });
+        go({ kind: "thanks" });
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
         setError(t.has(`errors.${body.error}`) ? t(`errors.${body.error}`) : t("errors.generic"));
@@ -92,21 +114,28 @@ export function TipCase({
     }
   }
 
-  async function copy(method: PublicPayoutMethod) {
+  async function copyAmount(minor: number) {
     try {
-      await navigator.clipboard.writeText(method.value);
-      setCopied(method.id);
+      const major = minor / 10 ** minorDigits(local);
+      await navigator.clipboard.writeText(String(Math.round(major)));
+      setCopiedAmount(true);
     } catch {
-      setCopied(null);
+      setCopiedAmount(false);
     }
   }
+
+  const errorBox = error ? (
+    <p role="alert" className="border-destructive text-destructive rounded-md border px-3 py-2 text-base">
+      {error}
+    </p>
+  ) : null;
 
   if (step.kind === "thanks") {
     return (
       <section className="bg-secondary space-y-3 rounded-xl p-5" aria-live="polite">
         <h2 className="text-2xl font-semibold">{t("thanks")}</h2>
         <p className="text-base">{t("thanksHint")}</p>
-        <button type="button" className="min-h-11 text-base underline" onClick={() => setStep({ kind: "choose" })}>
+        <button type="button" className="min-h-11 text-base underline" onClick={() => go({ kind: "choose" })}>
           {t("again")}
         </button>
       </section>
@@ -114,48 +143,30 @@ export function TipCase({
   }
 
   if (step.kind === "pay") {
-    const inLocal = step.currency === local ? step.amount : convertMinor(step.amount, step.currency, local, rates);
+    const target = inLocal(step.amount, step.currency);
+    const converted = step.currency !== local && target !== null;
     return (
       <section className="space-y-4 rounded-xl border-2 p-4" aria-live="polite">
-        <h2 className="text-xl font-semibold">{step.amount > 0 ? t("payTitle", { amount: formatMoney(step.amount, step.currency, locale) }) : t("messageTitle")}</h2>
-        {step.amount > 0 && inLocal !== null && step.currency !== local ? <p className="text-base">{t("sendAbout", { amount: formatApprox(inLocal, local, locale) })}</p> : null}
-        {step.amount > 0 ? (
-        <ul className="space-y-3">
-          {methods.map((method) => {
-            const name = method.label || t(`types.${method.type}`);
-            const link = method.type === "paypal" ? paypalLink(method.value, step.amount, step.currency) : method.value;
-            return (
-              <li key={method.id} className="space-y-2 rounded-lg border p-3">
-                <p className="text-base font-medium">{name}</p>
-                {method.type === "mp_link" || method.type === "paypal" ? (
-                  <a href={link} target="_blank" rel="noopener noreferrer" className="bg-primary text-primary-foreground flex min-h-12 items-center justify-center rounded-md px-4 text-lg font-semibold">
-                    {t(method.type === "mp_link" ? "openMp" : "openPaypal")}
-                  </a>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <code className="min-w-0 flex-1 text-lg break-all">{method.value}</code>
-                    {method.type === "alias_cvu" ? (
-                      <button type="button" onClick={() => copy(method)} className="border-input min-h-11 rounded-md border px-3 text-base font-medium">
-                        {copied === method.id ? t("copied") : t("copy")}
-                      </button>
-                    ) : null}
-                  </div>
-                )}
-                {method.holderName ? <p className="text-muted-foreground text-sm">{t("holder", { name: method.holderName })}</p> : null}
-              </li>
-            );
-          })}
-        </ul>
+        {/* The number to type in the bank app is the big one: in the account's own currency. */}
+        <h2 className="text-2xl font-semibold">
+          {converted
+            ? t(local === "ARS" ? "payTitlePesos" : "payTitle", { amount: formatApprox(target, local, locale) })
+            : t("payTitle", { amount: formatMoney(step.amount, step.currency, locale) })}
+        </h2>
+        {converted ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-muted-foreground flex-1 text-base">{t("converted", { amount: formatMoney(step.amount, step.currency, locale) })}</p>
+            <button type="button" onClick={() => copyAmount(target)} className="border-input min-h-11 rounded-md border px-3 text-base font-medium">
+              {copiedAmount ? t("copied") : t("copyAmount")}
+            </button>
+          </div>
         ) : null}
-        {error ? (
-          <p role="alert" className="border-destructive text-destructive rounded-md border px-3 py-2 text-base">
-            {error}
-          </p>
-        ) : null}
-        <button type="button" disabled={sending} onClick={sent} className="bg-primary text-primary-foreground min-h-14 w-full rounded-lg text-lg font-semibold disabled:opacity-60">
-          {sending ? t("sending") : step.amount > 0 ? t("sent") : t("sendMessage")}
+        <PayoutList methods={methods} amount={step.amount} currency={step.currency} />
+        {errorBox}
+        <button type="button" disabled={sending} onClick={() => send(step.amount, step.currency)} className="bg-primary text-primary-foreground min-h-14 w-full rounded-lg text-lg font-semibold disabled:opacity-60">
+          {sending ? t("sending") : t("sent")}
         </button>
-        <button type="button" className="text-muted-foreground min-h-11 w-full text-base underline" onClick={() => setStep({ kind: "choose" })}>
+        <button type="button" className="text-muted-foreground min-h-11 w-full text-base underline" onClick={() => go({ kind: "choose" })}>
           {t("back")}
         </button>
       </section>
@@ -163,6 +174,9 @@ export function TipCase({
   }
 
   const customMinor = custom.trim() ? parseAmount(custom, currency) : null;
+  const customUsd = customMinor ? usdOf(customMinor, currency) : null;
+  const tooMuch = customUsd !== null && customUsd > MAX_TIP_USD;
+  const customLocal = customMinor && currency !== local ? inLocal(customMinor, currency) : null;
   return (
     <section className="space-y-4 rounded-xl border-2 p-4" onPointerDown={warmTurnstile}>
       <div className="flex items-center justify-between gap-3">
@@ -175,7 +189,7 @@ export function TipCase({
                 type="button"
                 aria-pressed={currency === code}
                 onClick={() => setCurrency(code)}
-                className={`min-h-11 min-w-14 px-2 text-sm font-medium ${currency === code ? "bg-primary text-primary-foreground" : ""}`}
+                className={`min-h-11 min-w-14 px-2 text-base font-medium ${currency === code ? "bg-primary text-primary-foreground" : ""}`}
               >
                 {code}
               </button>
@@ -184,17 +198,23 @@ export function TipCase({
         ) : null}
       </div>
       <div className="grid grid-cols-3 gap-2">
-        {shown.map((amount) => (
-          <button
-            key={amount}
-            type="button"
-            onClick={() => setStep({ kind: "pay", amount, currency })}
-            className="bg-primary text-primary-foreground flex min-h-16 flex-col items-center justify-center rounded-lg px-1 text-xl font-semibold"
-          >
-            {formatMoney(amount, currency, locale)}
-            {approx(amount, currency) ? <span className="text-xs font-normal opacity-80">{approx(amount, currency)}</span> : null}
-          </button>
-        ))}
+        {shown.map((amount) => {
+          const approx = currency !== local ? inLocal(amount, currency) : null;
+          return (
+            <a
+              key={`${currency}-${amount}`}
+              href={hashOf(amount, currency)}
+              onClick={(event) => {
+                event.preventDefault();
+                go({ kind: "pay", amount, currency });
+              }}
+              className="border-primary bg-background flex min-h-16 flex-col items-center justify-center rounded-lg border-2 px-1 text-xl font-semibold"
+            >
+              {formatMoney(amount, currency, locale)}
+              {approx !== null ? <span className="text-base font-normal">{t("approx", { amount: formatApprox(approx, local, locale) })}</span> : null}
+            </a>
+          );
+        })}
       </div>
       <details className="rounded-lg border px-3">
         <summary className="min-h-11 cursor-pointer py-2.5 text-base">{t("more")}</summary>
@@ -202,6 +222,8 @@ export function TipCase({
           <label className="block space-y-1">
             <span className="text-base font-medium">{t("otherAmount", { currency })}</span>
             <input value={custom} onChange={(e) => setCustom(e.target.value)} inputMode="decimal" className="border-input bg-background h-11 w-full rounded-md border px-3 text-base" />
+            {customLocal !== null ? <span className="text-muted-foreground block text-base">{t("approx", { amount: formatApprox(customLocal, local, locale) })}</span> : null}
+            {tooMuch ? <span className="text-destructive block text-base">{t("errors.too_much")}</span> : null}
           </label>
           <label className="block space-y-1">
             <span className="text-base font-medium">{t("comment")}</span>
@@ -212,14 +234,17 @@ export function TipCase({
             <input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} className="border-input bg-background h-11 w-full rounded-md border px-3 text-base" />
             <span className="text-muted-foreground block text-sm">{t("contactHint")}</span>
           </label>
-          <button
-            type="button"
-            disabled={customMinor === null && !comment.trim()}
-            onClick={() => setStep({ kind: "pay", amount: customMinor ?? 0, currency })}
-            className="border-input min-h-11 w-full rounded-md border text-base font-medium disabled:opacity-50"
-          >
-            {customMinor ? t("continueWith", { amount: formatMoney(customMinor, currency, locale) }) : t("sendMessage")}
-          </button>
+          {errorBox}
+          {customMinor ? (
+            <button type="button" disabled={tooMuch} onClick={() => go({ kind: "pay", amount: customMinor, currency })} className="bg-primary text-primary-foreground min-h-12 w-full rounded-lg text-lg font-semibold disabled:opacity-50">
+              {t("continueWith", { amount: formatMoney(customMinor, currency, locale) })}
+            </button>
+          ) : (
+            // A message without money needs no payment screen: it goes straight to the artist.
+            <button type="button" disabled={!comment.trim() || sending} onClick={() => send(0, currency)} className="bg-primary text-primary-foreground min-h-12 w-full rounded-lg text-lg font-semibold disabled:opacity-50">
+              {sending ? t("sending") : t("sendMessage")}
+            </button>
+          )}
         </div>
       </details>
     </section>

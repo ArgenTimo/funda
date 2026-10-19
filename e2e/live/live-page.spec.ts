@@ -5,6 +5,8 @@ import { expect, test } from "@playwright/test";
 import postgres from "postgres";
 
 import es from "../../messages/es.json" with { type: "json" };
+import { createDb } from "../../db/client";
+import { storeRates } from "../../server/services/fx";
 import { createTestArtist, deleteTestArtist, type TestArtist } from "../helpers/accounts";
 import { env } from "../helpers/env";
 import { setUpLiveArtist, startLiveShow } from "../helpers/live-show";
@@ -24,10 +26,15 @@ test.beforeAll(async () => {
   artist = await createTestArtist(sql, "live");
   await setUpLiveArtist(sql, artist, { titles: TITLES, lyrics: (title) => `[Am] ${title} ${MARKER}` });
   show = await startLiveShow(artist);
+  // The rate the assertions below expect, newer than whatever the database already holds.
+  const handle = createDb(env.databaseUrl, { max: 1 });
+  await storeRates(handle.db, [{ currency: "ARS", rateType: "mep", rate: "1542.50000000", source: "e2e-live" }], new Date());
+  await handle.close();
 });
 
 test.afterAll(async () => {
   await show?.close();
+  await sql`delete from fx_rate where source = 'e2e-live'`;
   if (artist) await deleteTestArtist(sql, artist);
   await sql?.end();
 });
@@ -59,14 +66,17 @@ test("a tip in three taps with no typing: preset, copy the alias, I sent it", as
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto(url());
   // Tap 1: three dollars.
-  await page.getByRole("button", { name: /US\$\s?3/ }).click();
+  await page.getByRole("link", { name: /US\$\s?3/ }).click();
   await expect(page.getByText("ana.guitarra")).toBeVisible();
   await expect(page.getByText(l.case.holder.replace("{name}", "Ana Pérez"))).toBeVisible();
   // The peso equivalent at the seeded MEP rate (1542.5): about $ 4.628.
   await expect(page.getByText(/4\.62[78]/)).toBeVisible();
+  // A reload (the phone dropping the tab while the bank app is open) keeps the payment screen.
+  await page.reload();
+  await expect(page.getByText("ana.guitarra")).toBeVisible();
   // Tap 2: copy.
-  await page.getByRole("button", { name: l.case.copy }).click();
-  await expect(page.getByRole("button", { name: l.case.copied })).toBeVisible();
+  await page.getByRole("button", { name: l.case.copy, exact: true }).click();
+  await expect(page.getByRole("button", { name: l.case.copied }).first()).toBeVisible();
   // Tap 3: I sent it.
   await page.getByRole("button", { name: l.case.sent }).click();
   await expect(page.getByRole("heading", { name: l.case.thanks })).toBeVisible({ timeout: 15_000 });

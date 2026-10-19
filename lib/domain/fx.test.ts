@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { convertMinor, formatApprox, scaledRate, type Rates } from "./fx";
+import { convertMinor, formatApprox, presetIn, scaledRate, type Rates } from "./fx";
 
 const rates: Rates = { ARS: scaledRate("1542.5")!, CLP: scaledRate("981.666438")!, EUR: scaledRate("0.890861")! };
 
@@ -58,5 +58,21 @@ describe("convertMinor", () => {
   it("gives nothing rather than a wrong number when a rate is missing", () => {
     expect(convertMinor(300, "USD", "BRL", rates)).toBeNull();
     expect(convertMinor(-1, "USD", "ARS", rates)).toBeNull();
+  });
+});
+
+describe("presetIn", () => {
+  it("rounds pesos to whole hundreds", () => {
+    expect([100, 300, 500].map((usd) => presetIn(usd, "ARS", rates))).toEqual([150_000, 460_000, 770_000]);
+  });
+
+  it("rounds other currencies to whole units, keeping the three presets apart", () => {
+    expect([100, 300, 500].map((usd) => presetIn(usd, "EUR", rates))).toEqual([100, 300, 400]);
+    expect([100, 300, 500].map((usd) => presetIn(usd, "CLP", rates))).toEqual([982, 2945, 4908]);
+  });
+
+  it("leaves dollars alone and gives nothing without a rate", () => {
+    expect(presetIn(300, "USD", rates)).toBe(300);
+    expect(presetIn(300, "BRL", rates)).toBeNull();
   });
 });

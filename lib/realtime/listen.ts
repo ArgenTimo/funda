@@ -57,6 +57,10 @@ export function listen(options: {
         const ok = (message.payload as { status?: string })?.status === "ok";
         if (ok) attempts = 0;
         options.onStatus?.(ok);
+      } else if (message.event === "phx_error" || message.event === "phx_close") {
+        // The channel dropped while the socket stayed open: say so, so the page polls, and rejoin.
+        options.onStatus?.(false);
+        socket?.close();
       } else if (message.event === "broadcast") {
         const inner = message.payload as { event?: string; payload?: unknown };
         if (inner?.event === options.event) options.onMessage(inner.payload);

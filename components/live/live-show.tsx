@@ -71,7 +71,9 @@ export function LiveShow({
       ...realtime,
       channel: `performance:${showId}`,
       event: "state",
-      onMessage: (payload) => setState(payload as PublicLiveState),
+      // Anyone holding the public key can send on a public channel, so a message only says "something
+      // changed"; the state itself always comes from the server (docs/08).
+      onMessage: () => void poll(),
       onStatus: (ok) => {
         // A socket that just came back may have missed a change.
         if (ok && !joined) void poll();
@@ -109,61 +111,65 @@ export function LiveShow({
     }
   }
 
-  if (state.status !== "live") {
-    return (
-      <section className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("ended")}</h1>
-        <p className="text-muted-foreground text-base">{t("endedHint")}</p>
-        {children}
-      </section>
-    );
-  }
+  const live = state.status === "live";
+  // The repertoire's own order, so a list does not jump under the thumb; the song playing now is not
+  // offered (docs/01: votes are advice for what comes later).
+  const votable = songs.filter((song) => song.id !== state.current?.songId);
 
-  const popular = [...songs].sort((a, b) => (state.votes[b.id] ?? 0) - (state.votes[a.id] ?? 0));
-
+  // One tree for every state: the case below keeps its place (and a half-done tip) when the show ends.
   return (
     <>
       <section aria-live="polite" className="space-y-1">
-        <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{t("nowPlaying")}</p>
-        {state.current ? (
+        {live ? (
           <>
-            <h1 className="text-3xl leading-tight font-semibold">{state.current.title}</h1>
-            {state.current.originalArtist ? <p className="text-muted-foreground text-lg">{state.current.originalArtist}</p> : null}
+            <p className="text-muted-foreground text-base font-medium">{t("nowPlaying")}</p>
+            {state.current ? (
+              <>
+                <h1 className="text-3xl leading-tight font-semibold">{state.current.title}</h1>
+                {state.current.originalArtist ? <p className="text-muted-foreground text-lg">{state.current.originalArtist}</p> : null}
+              </>
+            ) : (
+              <h1 className="text-2xl font-semibold">{t("betweenSongs")}</h1>
+            )}
+            {state.queue.length > 0 ? (
+              <p className="text-muted-foreground pt-1 text-base">{t("upNext", { titles: state.queue.slice(0, 3).map((q) => q.title).join(" · ") })}</p>
+            ) : null}
           </>
         ) : (
-          <h1 className="text-2xl font-semibold">{t("betweenSongs")}</h1>
+          <>
+            <h1 className="text-2xl font-semibold">{t("ended")}</h1>
+            <p className="text-muted-foreground text-base">{t("endedHint")}</p>
+          </>
         )}
-        {state.queue.length > 0 ? (
-          <p className="text-muted-foreground pt-1 text-base">{t("upNext", { titles: state.queue.slice(0, 3).map((q) => q.title).join(" · ") })}</p>
-        ) : null}
       </section>
 
       {children}
 
-      {songs.length > 0 ? (
+      {live && votable.length > 0 ? (
         <section className="space-y-3" onPointerDown={warmTurnstile}>
           <h2 className="text-xl font-semibold">{t("vote.title")}</h2>
-          <p className="text-muted-foreground text-sm">{t("vote.hint")}</p>
+          <p className="text-muted-foreground text-base">{t("vote.hint")}</p>
           {error ? (
             <p role="alert" className="border-destructive text-destructive rounded-md border px-3 py-2 text-base">
               {error}
             </p>
           ) : null}
           <ul className="divide-y rounded-lg border">
-            {popular.map((song) => {
+            {votable.map((song) => {
               const count = state.votes[song.id] ?? 0;
               const mine = voted.includes(song.id);
               return (
                 <li key={song.id} className="flex items-center gap-3 py-1.5 ps-3 pe-1.5">
                   <div className="min-w-0 flex-1">
                     <span className="block text-base font-medium">{song.title}</span>
-                    {count > 0 ? <span className="text-muted-foreground block text-sm">{t("vote.count", { count })}</span> : null}
+                    {count > 0 ? <span className="text-muted-foreground block text-base">{t("vote.count", { count })}</span> : null}
                   </div>
                   <button
                     type="button"
                     disabled={mine || pendingVote !== null}
                     onClick={() => voteFor(song.id)}
                     aria-label={mine ? t("vote.votedLabel", { title: song.title }) : t("vote.buttonLabel", { title: song.title })}
+                    title={song.title}
                     className="border-input min-h-11 min-w-24 rounded-md border px-3 text-base font-medium disabled:opacity-60"
                   >
                     {mine ? t("vote.voted") : pendingVote === song.id ? t("vote.sending") : t("vote.button")}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { DEVICE_COOKIE } from "./device";
+import { DEVICE_COOKIE, hashIp } from "./device";
 import { runPublicAction, PublicActionError, type PipelineDeps } from "./public-action";
 
 const SALT = "s".repeat(32);
@@ -24,7 +24,7 @@ function fakeDeps(overrides: Partial<PipelineDeps> = {}) {
 }
 
 const request = (body: unknown, headers: Record<string, string> = {}) =>
-  new Request("http://localhost/api/x", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { cookie: `${DEVICE_COOKIE}=${DEVICE}`, "x-forwarded-for": "203.0.113.7, 10.0.0.1", ...headers } });
+  new Request("http://localhost/api/x", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { cookie: `${DEVICE_COOKIE}=${DEVICE}`, "x-forwarded-for": "198.51.100.1, 203.0.113.7", ...headers } });
 
 const spec = { kind: "vote", schema, limits: { perDeviceHour: 2, perIpHour: 3 } };
 const ok = async () => ({ body: { ok: true } });
@@ -44,6 +44,7 @@ describe("runPublicAction", () => {
     expect(caller).not.toContain(DEVICE);
     expect(log).toHaveLength(1);
     expect(log[0]!.ip).not.toContain("203.0.113.7");
+    expect(log[0]!.ip).toBe(hashIp("203.0.113.7", SALT));
     expect(res.headers.get("set-cookie")).toBeNull();
   });
 
@@ -83,6 +84,24 @@ describe("runPublicAction", () => {
     // Another device from the same address: one more fits under the IP limit, then it is refused.
     expect((await send(`${DEVICE_COOKIE}=7a1c2a4e-0b7d-4c1e-9a3f-2d5b8e7c1a02`)).status).toBe(200);
     expect((await send(`${DEVICE_COOKIE}=8b1c2a4e-0b7d-4c1e-9a3f-2d5b8e7c1a03`)).status).toBe(429);
+  });
+
+  it("takes the address the platform appended, not one the client wrote first", async () => {
+    const { deps, log } = fakeDeps();
+    const spoofed = (n: number) => request({ songId: SONG, turnstileToken: "pass" }, { cookie: "", "x-forwarded-for": `10.0.0.${n}, 203.0.113.7` });
+    for (let n = 0; n < 3; n++) expect((await runPublicAction(spoofed(n), spec, deps, ok)).status).toBe(200);
+    // A new device and a new first entry every time: the IP limit still applies.
+    expect((await runPublicAction(spoofed(9), spec, deps, ok)).status).toBe(429);
+    expect(new Set(log.map((r) => r.ip)).size).toBe(1);
+  });
+
+  it("refuses a body over 8 kB by its declared length or as it streams", async () => {
+    const { deps } = fakeDeps();
+    const big = new Request("http://localhost/api/x", { method: "POST", body: "x".repeat(9000), headers: { "content-length": "9000" } });
+    expect((await runPublicAction(big, spec, deps, ok)).status).toBe(413);
+    // Multi-byte text: 3000 characters, 9000 bytes.
+    const wide = new Request("http://localhost/api/x", { method: "POST", body: JSON.stringify({ songId: "€".repeat(3000) }) });
+    expect((await runPublicAction(wide, spec, deps, ok)).status).toBe(413);
   });
 
   it("5. turns a handler refusal into its status and message key", async () => {
