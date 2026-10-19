@@ -13,6 +13,8 @@ export type PublicLiveState = {
   payoutMode: string;
   current: PublicQueueEntry | null;
   queue: PublicQueueEntry[];
+  /** Votes per song id tonight ("popular tonight"). */
+  votes: Record<string, number>;
 };
 
 export async function getPublicLiveState(db: Db, performanceId: string): Promise<PublicLiveState | null> {
@@ -26,6 +28,7 @@ export async function getPublicLiveState(db: Db, performanceId: string): Promise
     join public_song s on s.id = q.song_id
     where q.performance_id = ${performanceId} and q.state in ('queued', 'playing')
     order by q.position`);
+  const counts = await db.execute<{ song_id: string; votes: number }>(sql`select song_id, votes from public_vote_count where performance_id = ${performanceId}`);
   const entries = [...rows].map((r) => ({ id: r.id, songId: r.song_id, title: r.title, originalArtist: r.original_artist, origin: r.origin, state: r.state }));
   const live = show.status === "live";
   return {
@@ -34,5 +37,6 @@ export async function getPublicLiveState(db: Db, performanceId: string): Promise
     payoutMode: show.payout_mode,
     current: live ? (entries.find((e) => e.state === "playing") ?? null) : null,
     queue: live ? entries.filter((e) => e.state === "queued") : [],
+    votes: live ? Object.fromEntries([...counts].map((c) => [c.song_id, c.votes])) : {},
   };
 }

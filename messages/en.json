@@ -401,5 +401,80 @@
       "artist_direct": "Money: my details",
       "via_venue": "Money: through the venue"
     }
+  },
+  "live": {
+    "metaTitle": "{name} · live",
+    "notPlaying": "Not playing right now",
+    "nextShow": "Next show: {when} · {venue}",
+    "noVenue": "place to be announced",
+    "ended": "The show has ended",
+    "endedHint": "Thanks for listening. You can still leave a tip.",
+    "nowPlaying": "Now playing",
+    "betweenSongs": "Between songs",
+    "upNext": "Next: {titles}",
+    "vote": {
+      "title": "What would you like to hear?",
+      "hint": "Tap the songs you would like to hear. The artist decides what comes next.",
+      "count": "{count, plural, one {# person wants it} other {# people want it}}",
+      "button": "I want this",
+      "voted": "Voted ✓",
+      "sending": "…",
+      "buttonLabel": "I want this: {title}",
+      "votedLabel": "Voted: {title}"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "offline": "No connection. Check the signal and tap again.",
+      "rate_limited": "Too many in a short time. Try again in a while.",
+      "turnstile": "We could not check you are a person. Tap again.",
+      "not_found": "This show is not on any more.",
+      "invalid": "Something in the form is not right.",
+      "already_voted": "You already asked for this one."
+    },
+    "case": {
+      "title": "Leave a tip",
+      "currency": "Currency",
+      "approx": "≈ {amount}",
+      "more": "Other amount or a message",
+      "otherAmount": "Amount in {currency}",
+      "comment": "Message (optional)",
+      "contact": "Your contact (optional)",
+      "contactHint": "Instagram, WhatsApp or email — only the artist sees it.",
+      "continueWith": "Continue with {amount}",
+      "sendMessage": "Send the message",
+      "payTitle": "Send {amount}",
+      "types": {
+        "mp_link": "Mercado Pago",
+        "alias_cvu": "Alias / CBU / CVU",
+        "paypal": "PayPal",
+        "other": "Other"
+      },
+      "openMp": "Open Mercado Pago",
+      "openPaypal": "Open PayPal",
+      "copy": "Copy",
+      "copied": "Copied ✓",
+      "holder": "Account holder: {name}",
+      "sent": "I sent it",
+      "sending": "Sending…",
+      "back": "Change the amount",
+      "thanks": "Thank you!",
+      "thanksHint": "The artist will see it.",
+      "again": "Leave another tip",
+      "errors": {
+        "generic": "Something went wrong. Try again.",
+        "offline": "No connection. Check the signal and tap again.",
+        "rate_limited": "Too many in a short time. Try again in a while.",
+        "turnstile": "We could not check you are a person. Tap again.",
+        "not_found": "This show is not on any more.",
+        "invalid": "Something in the form is not right.",
+        "no_payout": "The artist has no payout details right now.",
+        "fx_unavailable": "Exchange rates are not available right now. Try in dollars.",
+        "too_much": "That amount looks like a typo. Check it.",
+        "empty_message": "Write a message or choose an amount."
+      },
+      "converted": "That is {amount} at today's rate.",
+      "copyAmount": "Copy the amount",
+      "payTitlePesos": "Send {amount} in pesos"
+    }
   }
 }

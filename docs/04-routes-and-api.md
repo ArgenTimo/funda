@@ -28,11 +28,12 @@ Every POST requires `turnstileToken` and a device id; the server computes `devic
 | POST | `/api/p/[performanceId]/request` | songId, amount, currency, comment?, contact? | `song_request` in `pending`; returns request id + status token |
 | GET | `/api/request/[id]?token=` | — | Request status for the listener's device |
 | POST | `/api/request/[id]/paid` | token | `paid_claimed` |
-| POST | `/api/tip` | artistSlug? / venueSlug?, performanceId?, amount, currency, comment?, contact? | `tip` in `claimed` + payout methods to show (artist's or venue's depending on `payout_mode`) |
+| POST | `/api/tip` | artistSlug (venueSlug in step 8), amount, currency, comment?, contact? | `{ ok }`: a `tip` in `claimed`, for the show playing now if any. The payout details are already in the page (artist's or venue's depending on `payout_mode`) |
 | POST | `/api/review` | performanceId, rating, text? | Accepted or `window_closed` |
 | POST | `/api/booking-request` | artistSlug, venueName, contact, startsAt, endsAt, message? | Booking request created |
 | POST | `/api/event-request` | artistSlug, eventType, startsAt, durationMin, city, place?, guests?, budget?, currency?, contact, message? | Event request created |
-| GET | `/api/fx?to=ARS` | — | Cached rate |
+| GET | `/api/p/[performanceId]/state` | — | The show's public state (the Broadcast payload): the live page's polling fallback |
+| GET | `/api/fx?to=ARS` | — | Cached rate (not built: the live page gets its rates in the HTML) |
 
 ## Server actions (auth, owner checks)
 

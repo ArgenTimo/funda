@@ -20,6 +20,7 @@ const PUBLIC_VIEWS = [
   "public_reviews",
   "public_venue",
   "public_payout_methods",
+  "public_vote_count",
 ];
 
 // Column names that must never reach an anonymous reader.

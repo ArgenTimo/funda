@@ -401,5 +401,80 @@
       "artist_direct": "Plata: mis datos",
       "via_venue": "Plata: a través del bar"
     }
+  },
+  "live": {
+    "metaTitle": "{name} · en vivo",
+    "notPlaying": "Ahora no está tocando",
+    "nextShow": "Próximo show: {when} · {venue}",
+    "noVenue": "lugar a confirmar",
+    "ended": "El show terminó",
+    "endedHint": "Gracias por escuchar. Todavía podés dejar una propina.",
+    "nowPlaying": "Está sonando",
+    "betweenSongs": "Entre temas",
+    "upNext": "Después: {titles}",
+    "vote": {
+      "title": "¿Qué querés escuchar?",
+      "hint": "Tocá los temas que te gustaría escuchar. El artista decide qué sigue.",
+      "count": "{count, plural, one {# persona lo quiere} other {# personas lo quieren}}",
+      "button": "Lo quiero",
+      "voted": "Votado ✓",
+      "sending": "…",
+      "buttonLabel": "Lo quiero: {title}",
+      "votedLabel": "Votado: {title}"
+    },
+    "errors": {
+      "generic": "Algo salió mal. Probá de nuevo.",
+      "offline": "Sin conexión. Revisá la señal y tocá de nuevo.",
+      "rate_limited": "Demasiados en poco tiempo. Probá de nuevo en un rato.",
+      "turnstile": "No pudimos comprobar que sos una persona. Tocá de nuevo.",
+      "not_found": "Este show ya no está en vivo.",
+      "invalid": "Algo del formulario no está bien.",
+      "already_voted": "Ya pediste este tema."
+    },
+    "case": {
+      "title": "Dejá una propina",
+      "currency": "Moneda",
+      "approx": "≈ {amount}",
+      "more": "Otro monto o un mensaje",
+      "otherAmount": "Monto en {currency}",
+      "comment": "Mensaje (opcional)",
+      "contact": "Tu contacto (opcional)",
+      "contactHint": "Instagram, WhatsApp o email — solo lo ve el artista.",
+      "continueWith": "Seguir con {amount}",
+      "sendMessage": "Mandar el mensaje",
+      "payTitle": "Mandá {amount}",
+      "types": {
+        "mp_link": "Mercado Pago",
+        "alias_cvu": "Alias / CBU / CVU",
+        "paypal": "PayPal",
+        "other": "Otro"
+      },
+      "openMp": "Abrir Mercado Pago",
+      "openPaypal": "Abrir PayPal",
+      "copy": "Copiar",
+      "copied": "Copiado ✓",
+      "holder": "Titular: {name}",
+      "sent": "Ya lo mandé",
+      "sending": "Enviando…",
+      "back": "Cambiar el monto",
+      "thanks": "¡Gracias!",
+      "thanksHint": "El artista lo va a ver.",
+      "again": "Dejar otra propina",
+      "errors": {
+        "generic": "Algo salió mal. Probá de nuevo.",
+        "offline": "Sin conexión. Revisá la señal y tocá de nuevo.",
+        "rate_limited": "Demasiados en poco tiempo. Probá de nuevo en un rato.",
+        "turnstile": "No pudimos comprobar que sos una persona. Tocá de nuevo.",
+        "not_found": "Este show ya no está en vivo.",
+        "invalid": "Algo del formulario no está bien.",
+        "no_payout": "El artista no tiene datos de cobro en este momento.",
+        "fx_unavailable": "Ahora no hay cotización. Probá en dólares.",
+        "too_much": "Ese monto parece un error. Revisalo.",
+        "empty_message": "Escribí un mensaje o elegí un monto."
+      },
+      "converted": "Equivale a {amount} al cambio de hoy.",
+      "copyAmount": "Copiar el monto",
+      "payTitlePesos": "Mandá {amount} en pesos"
+    }
   }
 }
