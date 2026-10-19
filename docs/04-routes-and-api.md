@@ -37,7 +37,7 @@ Every POST requires `turnstileToken` and a device id; the server computes `devic
 ## Server actions (auth, owner checks)
 
 Artist:
-`startPerformance`, `endPerformance`, `nextSong`, `skipSong`, `reorderQueue`, `acceptRequest`, `declineRequest`, `markRequestPlayed`, `confirmTip`, `rejectTip`, `hideReview`, `respondBookingRequest`, `respondEventRequest`, `setPayoutMode`, `confirmSettlement`, `disputeSettlement`, `setModules`, CRUD for `artist`, `song`, `payout_method`, `availability_slot`, `performance`, `artist_venue_note`.
+`startPerformance`, `endPerformance`, `nextSong`, `skipSong`, `reorderQueue`, `acceptRequest`, `declineRequest`, `markRequestPlayed`, `confirmTip`, `rejectTip`, `hideReview`, `respondBookingRequest`, `respondEventRequest`, `setPayoutMode`, `confirmSettlement`, `disputeSettlement`, `saveSettings` (language, theme and module flags), CRUD for `artist`, `song`, `payout_method`, `availability_slot`, `performance`, `artist_venue_note`.
 
 Venue admin:
 `claimVenue`, `confirmTipForArtist`, `markSettlementPaidOut`, `disputeSettlement`, CRUD for `venue`, `payout_method` (venue), invitations and learn requests (v0.2).

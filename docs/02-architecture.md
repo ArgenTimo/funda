@@ -48,7 +48,8 @@ app/[locale]/(auth)/venue/...           venue dashboard (v0.2)
 app/[locale]/(auth)/admin/...           admin
 app/api/...                             public route handlers
 app/q/[code]/route.ts                   short QR redirects
-server/actions/...                      authenticated server actions
+server/actions/...                      authenticated server actions (thin: session, then a service)
+server/services/...                     the work behind them: (db, actor, input), ownership checked here
 db/schema/...                           Drizzle tables, enums, views
 lib/domain/...                          pure domain logic + unit tests
 lib/...                                 shared helpers (fx, device hash, rate limit, modules)

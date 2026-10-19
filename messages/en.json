@@ -21,5 +21,253 @@
     "title": "Page not found",
     "lead": "The link may be old or mistyped.",
     "home": "Go to the home page"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "lead": "For artists and venues. We send a sign-in link to your email; no password.",
+    "email": "Email",
+    "submit": "Send me a link",
+    "sent": "If this email has an account, a sign-in link is on its way. Open it on this device.",
+    "errors": {
+      "email": "That does not look like an email address.",
+      "rate_limited": "Too many links in a short time. Wait a few minutes and try again.",
+      "link": "That link has expired, was already used, or was opened in a different browser. Ask for a new one here.",
+      "no_access": "This account has no artist profile yet."
+    }
+  },
+  "dashboard": {
+    "signOut": "Sign out",
+    "navLabel": "Dashboard sections",
+    "sections": {
+      "profile": "Profile",
+      "rates": "Rates",
+      "repertoire": "Repertoire",
+      "payouts": "Payout methods",
+      "schedule": "Schedule",
+      "availability": "Availability",
+      "settings": "Settings"
+    },
+    "home": {
+      "title": "Your dashboard",
+      "hints": {
+        "profile": "Name, photo, bio, socials",
+        "rates": "Bar gigs and private events",
+        "repertoire": "Songs, lyrics and chords",
+        "payouts": "Where listeners send money",
+        "schedule": "Upcoming shows",
+        "availability": "Free slots for venues",
+        "settings": "Language, theme, modules"
+      }
+    },
+    "feedback": {
+      "saved": "Saved.",
+      "errors": {
+        "generic": "Something in the form is not right. Check it and try again.",
+        "not_found": "That item no longer exists.",
+        "displayName": "Enter a name, up to 80 characters.",
+        "photoUrl": "The photo link must start with https://",
+        "videoUrl": "The video link must start with https://",
+        "spotifyUrl": "The Spotify link must start with https://",
+        "accentColor": "Pick a colour.",
+        "currency": "Pick a currency from the list.",
+        "barGig": "For a fixed fee, enter the amount, for example 50.",
+        "privateEventPerHour": "Enter the hourly rate as a number, for example 80.",
+        "minRequestAmountUsd": "Enter the minimum in dollars, for example 3 or 3.50.",
+        "title": "Enter the song title.",
+        "duration": "Write the duration as minutes:seconds, for example 3:45.",
+        "label": "Enter a name for this method.",
+        "value": "Enter the details; links must start with https://",
+        "venueId": "Pick a venue from the list.",
+        "startsAt": "Enter a start date and time.",
+        "endsAt": "The end must be after the start.",
+        "status": "Only a show that has not started can be changed.",
+        "startsInPast": "That date has already passed. Pick a time in the future.",
+        "weekday": "Pick a day of the week.",
+        "date": "Pick a date that has not passed.",
+        "from": "Enter the start time, for example 21:00.",
+        "to": "Enter an end time different from the start, for example 02:00.",
+        "social_website": "The website must start with https://"
+      }
+    },
+    "profile": {
+      "title": "Profile",
+      "displayName": "Stage name",
+      "tagline": "Genre in one line",
+      "taglineHint": "What a bar owner reads first.",
+      "bio": "Bio",
+      "kind": "Where you play",
+      "kinds": {
+        "bar": "In bars and venues",
+        "street": "On the street",
+        "both": "Both"
+      },
+      "photoUrl": "Photo link",
+      "videoUrl": "Live video link (30–60 s)",
+      "urlHint": "A link that starts with https://",
+      "accentColor": "Accent colour",
+      "termsText": "Your terms",
+      "termsHint": "For example: I play for the love of it; food, drinks and tips are welcome.",
+      "socials": "Socials",
+      "social": {
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "youtube": "YouTube",
+        "spotify": "Spotify",
+        "facebook": "Facebook",
+        "whatsapp": "WhatsApp",
+        "website": "Website"
+      },
+      "save": "Save profile",
+      "useAccent": "Use my own accent colour"
+    },
+    "rates": {
+      "title": "Rates",
+      "lead": "Shown on your public pages wherever you set them. Leave a field empty to hide it.",
+      "currency": "Currency",
+      "barGigMode": "Bar gig",
+      "modes": {
+        "fixed": "Fixed fee",
+        "for_tips": "For tips",
+        "free": "Free"
+      },
+      "barGig": "Fixed fee per gig",
+      "barGigHint": "Only used with a fixed fee.",
+      "privateEventPerHour": "Private events, from (per hour)",
+      "note": "Note",
+      "visibleToVenues": "List me in the catalogue for registered venues",
+      "visibleToVenuesHint": "Bars with an account will be able to find you in a catalogue; this list is coming soon.",
+      "save": "Save rates"
+    },
+    "repertoire": {
+      "title": "{count, plural, =0 {Repertoire} one {Repertoire · # song} other {Repertoire · # songs}}",
+      "songTitle": "Title",
+      "originalArtist": "Original artist",
+      "key": "Key",
+      "duration": "Duration",
+      "durationHint": "minutes:seconds",
+      "lyricsChords": "Lyrics and chords",
+      "lyricsHint": "Private: only you see them, on this page and on stage.",
+      "spotifyUrl": "Spotify link",
+      "requestable": "Listeners can request it",
+      "minRequestAmountUsd": "Minimum for a request (USD)",
+      "moveUp": "Move {title} up",
+      "moveDown": "Move {title} down",
+      "archive": "Remove",
+      "add": "Add a song",
+      "addSubmit": "Add song",
+      "archived": "Removed songs",
+      "restore": "Bring back",
+      "back": "← Repertoire",
+      "save": "Save song",
+      "archiveLabel": "Remove {title}",
+      "restoreLabel": "Bring back {title}",
+      "minRequestHint": "In US dollars; listeners see it in their own currency."
+    },
+    "payouts": {
+      "title": "Payout methods",
+      "lead": "Listeners see these after choosing a tip. Funda never handles the money.",
+      "type": "Type",
+      "types": {
+        "mp_link": "Mercado Pago link",
+        "alias_cvu": "Alias or CVU",
+        "paypal": "PayPal.me",
+        "other": "Other"
+      },
+      "label": "Name",
+      "labelHint": "What listeners see, for example “Mercado Pago (a friend's account)”.",
+      "value": "Details",
+      "valueHint": "The link, alias or account number.",
+      "currency": "Currency",
+      "off": "(off)",
+      "save": "Save",
+      "disable": "Turn off",
+      "enable": "Turn on",
+      "delete": "Delete",
+      "add": "Add a payout method",
+      "addSubmit": "Add",
+      "disableLabel": "Turn off {label}",
+      "enableLabel": "Turn on {label}",
+      "deleteLabel": "Delete {label}",
+      "deleteConfirm": "Tap again to delete",
+      "deleteConfirmLabel": "Tap again to delete {label}"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "timeZoneNote": "Times are in Salta time (UTC−3).",
+      "venue": "Venue",
+      "noVenue": "No venue (street or private)",
+      "startsAt": "Starts",
+      "endsAt": "Ends (optional)",
+      "showLine": "{when} · {venue}",
+      "pastLine": "{when} · {venue} · {status}",
+      "edit": "Change",
+      "save": "Save",
+      "cancel": "Cancel show",
+      "status": {
+        "scheduled": "Scheduled",
+        "live": "Playing now",
+        "ended": "Ended",
+        "cancelled": "Cancelled"
+      },
+      "add": "Add a show",
+      "addSubmit": "Add show",
+      "past": "Past and cancelled",
+      "cancelConfirm": "Tap again to cancel the show",
+      "cancelLabel": "Cancel {show}",
+      "cancelConfirmLabel": "Tap again to cancel {show}"
+    },
+    "availability": {
+      "title": "Availability",
+      "lead": "Free slots venues can pick on your booking page. Times are in Salta time (UTC−3).",
+      "weeklySlot": "Every {day}, {from}–{to}",
+      "oneOffSlot": "{from}–{to}",
+      "delete": "Delete",
+      "add": "Add a free slot",
+      "addSubmit": "Add slot",
+      "deleteConfirm": "Tap again to delete",
+      "deleteLabel": "Delete {slot}",
+      "mode": "How often",
+      "modes": {
+        "weekly": "Every week",
+        "once": "Once, on a date"
+      },
+      "weekday": "Day of the week",
+      "weekdayHint": "For “every week”.",
+      "date": "Date",
+      "dateHint": "For “once”.",
+      "from": "From",
+      "to": "Until",
+      "toHint": "Past midnight is fine: 21:00 until 02:00.",
+      "deleteConfirmLabel": "Tap again to delete {slot}"
+    },
+    "settings": {
+      "title": "Settings",
+      "language": "Language",
+      "modules": "Modules",
+      "modulesHint": "Use only the parts you need; a module that is off disappears from your pages.",
+      "moduleNames": {
+        "artist_profile": "Public profile",
+        "live": "Live page",
+        "tips": "Tips",
+        "requests": "Song requests",
+        "booking": "Venue booking",
+        "events": "Private events",
+        "venue_tips": "Venue tip QR",
+        "venue_calendar": "Venue calendar",
+        "map": "Map"
+      },
+      "moduleHints": {
+        "artist_profile": "Your page with rates, schedule and reviews",
+        "live": "What is playing now, the queue and votes",
+        "tips": "The virtual guitar case",
+        "requests": "Paid requests you accept first",
+        "booking": "The page you hand to bar owners",
+        "events": "The “Invite to your event” form",
+        "venue_tips": "For venues: tips for the staff",
+        "venue_calendar": "For venues: the live-music calendar",
+        "map": "The live-music map, coming soon"
+      },
+      "save": "Save settings"
+    }
   }
 }

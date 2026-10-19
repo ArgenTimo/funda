@@ -1,0 +1,60 @@
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+
+import type { Db } from "@/db/client";
+import { defaultLocale, enabledLocales, type AppLocale } from "@/lib/i18n/locales";
+import { IllegalTransitionError } from "@/lib/domain/status-machine";
+import { requireArtist } from "../auth";
+import { getDb } from "../db";
+import { NotFoundError, type ArtistActor } from "../services/actor";
+import { FormError } from "../services/forms";
+
+/** What a form gets back when it was sent by the ActionForm component (JavaScript on). */
+export type ActionResult = { error: string; field: string };
+
+/** Set by ActionForm: the answer to an invalid form is data, so the page keeps what was typed. */
+export const JS_FIELD = "_js";
+
+export function formLocale(form: FormData): AppLocale {
+  const value = form.get("locale");
+  return enabledLocales.find((l) => l === value) ?? defaultLocale;
+}
+
+function errorKey(error: unknown): string | null {
+  if (error instanceof FormError) return error.field;
+  if (error instanceof NotFoundError) return "not_found";
+  // A repeated tap on a slow network re-sends a transition that already happened.
+  if (error instanceof IllegalTransitionError) return "status";
+  return null;
+}
+
+export async function errorMessage(locale: string, key: string): Promise<string> {
+  const t = await getTranslations({ locale, namespace: "dashboard.feedback" });
+  const path = `errors.${key}`;
+  return t.has(path) ? t(path) : t("errors.generic");
+}
+
+/**
+ * Run a dashboard write: sign-in and ownership first, then the service. Success goes back to `path`
+ * (or where `work` says) with `?status=saved`. An invalid form returns the message when JavaScript
+ * sent it, and otherwise goes back with `?error=` so the no-JS path still works.
+ */
+export async function runArtistAction(
+  form: FormData,
+  path: string,
+  work: (db: Db, actor: ArtistActor) => Promise<string | void>,
+): Promise<ActionResult> {
+  const locale = formLocale(form);
+  const actor = await requireArtist(locale);
+  let target: string;
+  try {
+    const next = await work(getDb(), actor);
+    target = `/${locale}${next ?? `${path}?status=saved`}`;
+  } catch (error) {
+    const key = errorKey(error);
+    if (key === null) throw error;
+    if (form.get(JS_FIELD) === "1") return { error: await errorMessage(locale, key), field: key };
+    target = `/${locale}${path}?error=${encodeURIComponent(key)}`;
+  }
+  redirect(target);
+}
