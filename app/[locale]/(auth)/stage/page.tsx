@@ -19,27 +19,15 @@ import { getStage, getStageHome } from "@/server/services/stage";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ error?: string }> };
 
-async function PayoutFields({ prefix, venues }: { prefix: string; venues: Array<{ id: string; name: string }> }) {
+async function PayoutField({ prefix }: { prefix: string }) {
   const t = await getTranslations("stage.start");
   return (
-    <>
-      <Field id={`${prefix}-payoutMode`} label={t("payoutMode")} hint={t("payoutModeHint")}>
-        <Select id={`${prefix}-payoutMode`} name="payoutMode" defaultValue="artist_direct">
-          <option value="artist_direct">{t("payoutModes.artist_direct")}</option>
-          <option value="via_venue">{t("payoutModes.via_venue")}</option>
-        </Select>
-      </Field>
-      <Field id={`${prefix}-payoutVenueId`} label={t("payoutVenue")}>
-        <Select id={`${prefix}-payoutVenueId`} name="payoutVenueId" defaultValue="">
-          <option value="">{t("payoutVenueNone")}</option>
-          {venues.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-    </>
+    <Field id={`${prefix}-payoutMode`} label={t("payoutMode")} hint={t("payoutModeHint")}>
+      <Select id={`${prefix}-payoutMode`} name="payoutMode" defaultValue="artist_direct">
+        <option value="artist_direct">{t("payoutModes.artist_direct")}</option>
+        <option value="via_venue">{t("payoutModes.via_venue")}</option>
+      </Select>
+    </Field>
   );
 }
 
@@ -65,10 +53,9 @@ export default async function StagePage({ params, searchParams }: Props) {
   const state = await getStage(db, actor);
   if (state) {
     const all = await getMessages();
-    const venues = await listVenues(db);
     return (
       <NextIntlClientProvider messages={{ stage: all.stage }}>
-        <StageScreen initial={state} locale={locale} venues={venues.map(({ id, name }) => ({ id, name }))} />
+        <StageScreen initial={state} locale={locale} />
       </NextIntlClientProvider>
     );
   }
@@ -92,7 +79,7 @@ export default async function StagePage({ params, searchParams }: Props) {
           <ActionForm action={startShowAction} className="space-y-4">
             <LocaleInput locale={locale} />
             <input type="hidden" name="performanceId" value={show.id} />
-            <PayoutFields prefix={show.id} venues={venues} />
+            {show.venueId ? <PayoutField prefix={show.id} /> : null}
             <Button type="submit" size="lg" className="w-full">
               {t("start.startScheduled")}
             </Button>
@@ -114,7 +101,7 @@ export default async function StagePage({ params, searchParams }: Props) {
               ))}
             </Select>
           </Field>
-          <PayoutFields prefix="now" venues={venues} />
+          <PayoutField prefix="now" />
           <Button type="submit" size="lg" className="w-full">
             {t("start.startNow")}
           </Button>

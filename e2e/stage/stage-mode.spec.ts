@@ -26,7 +26,9 @@ test.describe.configure({ mode: "serial" });
 test.beforeAll(async ({ browser }) => {
   sql = postgres(env.databaseUrl, { max: 1, onnotice: () => {} });
   artist = await createTestArtist(sql, "stage-ui");
-  songs = await insertSongs(sql, artist.artistId, ["First Song", "Second Song", "Third Song"], (title) => `[Am] ${title} line one\n[G] line two ${MARKER}`);
+  // Long enough to scroll on a phone.
+  const verses = Array.from({ length: 60 }, (_, i) => `[C] verse line ${i + 1}`).join("\n");
+  songs = await insertSongs(sql, artist.artistId, ["First Song", "Second Song", "Third Song"], (title) => `[Am] ${title} line one\n[G] line two ${MARKER}\n${verses}`);
   context = await browser.newContext();
   page = await context.newPage();
   await signIn(page, artist.email);
@@ -75,6 +77,15 @@ test("start a show now and play the first song: lyrics fill the screen, listener
   await expect(page.getByText(`line two ${MARKER}`)).toBeVisible();
   await expect(page.getByText("0:0", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: fill(s.nextWith, { title: "Second Song" }) })).toBeVisible();
+});
+
+test("auto-scroll moves the lyrics by itself, and a touch stops it", async () => {
+  const box = page.locator("pre").locator("..");
+  expect(await box.evaluate((el) => el.scrollTop)).toBe(0);
+  await page.getByLabel(s.autoScroll).check();
+  await expect.poll(() => box.evaluate((el) => el.scrollTop), { timeout: 5000 }).toBeGreaterThan(0);
+  await box.dispatchEvent("wheel");
+  await expect(page.getByLabel(s.autoScroll)).not.toBeChecked();
 });
 
 test("the queue is the artist's: play a song next, then Next plays it", async () => {

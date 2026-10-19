@@ -66,7 +66,7 @@ function money(amount: number, currency: string, locale: string) {
   return isCurrency(currency) ? formatMoney(amount, currency, locale) : `${amount} ${currency}`;
 }
 
-export function StageScreen({ initial, locale, venues }: { initial: StageState; locale: string; venues: Array<{ id: string; name: string }> }) {
+export function StageScreen({ initial, locale }: { initial: StageState; locale: string }) {
   const t = useTranslations("stage");
   const router = useRouter();
   const [state, setState] = useState<StageState>(initial);
@@ -78,6 +78,8 @@ export function StageScreen({ initial, locale, venues }: { initial: StageState; 
   const [payoutOpen, setPayoutOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const busy = useRef(false);
+  // Every tap bumps this; a poll that started before the latest tap is dropped when it returns.
+  const generation = useRef(0);
   const now = useNow(1000);
   useWakeLock();
 
@@ -89,6 +91,7 @@ export function StageScreen({ initial, locale, venues }: { initial: StageState; 
   };
   const act = (work: () => Promise<StageResult>) => {
     busy.current = true;
+    generation.current += 1;
     startTransition(async () => {
       try {
         apply(await work());
@@ -104,9 +107,10 @@ export function StageScreen({ initial, locale, venues }: { initial: StageState; 
   useEffect(() => {
     const id = setInterval(async () => {
       if (busy.current || document.visibilityState !== "visible") return;
+      const started = generation.current;
       try {
         const result = await refreshStage(locale);
-        if (!busy.current) apply(result);
+        if (!busy.current && generation.current === started) apply(result);
       } catch {
         // Bar Wi-Fi drops; the next poll tries again.
       }
@@ -152,7 +156,7 @@ export function StageScreen({ initial, locale, venues }: { initial: StageState; 
           onSubmit={(event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
-            act(() => setPayoutModeAction(locale, show.id, String(data.get("payoutMode")), String(data.get("payoutVenueId") ?? "")));
+            act(() => setPayoutModeAction(locale, show.id, String(data.get("payoutMode"))));
             setPayoutOpen(false);
           }}
         >
@@ -163,17 +167,7 @@ export function StageScreen({ initial, locale, venues }: { initial: StageState; 
             <option value="artist_direct">{t("payout.artist_direct")}</option>
             <option value="via_venue">{t("payout.via_venue")}</option>
           </select>
-          <label className="block text-sm font-medium" htmlFor="stage-payoutVenueId">
-            {t("payout.venue")}
-          </label>
-          <select id="stage-payoutVenueId" name="payoutVenueId" defaultValue={show.payoutVenueId ?? ""} className="border-input bg-background h-11 w-full rounded-md border px-3 text-base">
-            <option value="">{t("payout.noVenue")}</option>
-            {venues.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
+          <p className="text-muted-foreground text-sm">{show.venueName ? t("payout.viaVenueHint", { venue: show.venueName }) : t("payout.noVenueHint")}</p>
           <Button type="submit" className="w-full">
             {t("payout.save")}
           </Button>
@@ -259,10 +253,10 @@ export function StageScreen({ initial, locale, venues }: { initial: StageState; 
                         .join(SEP)}
                     </span>
                   </div>
-                  <Button type="button" variant="ghost" size="icon" disabled={i === 0} aria-label={t("playNext", { title: item.title })} onClick={() => act(() => moveQueueItemAction(locale, show.id, item.itemId, "next"))}>
+                  <Button type="button" variant="ghost" size="icon" disabled={i === 0} aria-label={t("playNext", { title: item.title })} onClick={() => act(() => moveQueueItemAction(locale, item.itemId, "next"))}>
                     <ChevronsUp aria-hidden />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon" disabled={i === 0} aria-label={t("moveUp", { title: item.title })} onClick={() => act(() => moveQueueItemAction(locale, show.id, item.itemId, "up"))}>
+                  <Button type="button" variant="ghost" size="icon" disabled={i === 0} aria-label={t("moveUp", { title: item.title })} onClick={() => act(() => moveQueueItemAction(locale, item.itemId, "up"))}>
                     <ArrowUp aria-hidden />
                   </Button>
                   <Button
@@ -271,11 +265,11 @@ export function StageScreen({ initial, locale, venues }: { initial: StageState; 
                     size="icon"
                     disabled={i === state.queue.length - 1}
                     aria-label={t("moveDown", { title: item.title })}
-                    onClick={() => act(() => moveQueueItemAction(locale, show.id, item.itemId, "down"))}
+                    onClick={() => act(() => moveQueueItemAction(locale, item.itemId, "down"))}
                   >
                     <ArrowDown aria-hidden />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon" aria-label={t("remove", { title: item.title })} onClick={() => act(() => removeQueueItemAction(locale, show.id, item.itemId))}>
+                  <Button type="button" variant="ghost" size="icon" aria-label={t("remove", { title: item.title })} onClick={() => act(() => removeQueueItemAction(locale, item.itemId))}>
                     <X aria-hidden />
                   </Button>
                 </li>
@@ -312,7 +306,7 @@ export function StageScreen({ initial, locale, venues }: { initial: StageState; 
                 {r.contact ? <p className="text-muted-foreground text-sm break-all">{r.contact}</p> : null}
                 {r.status === "pending" ? (
                   <div className="flex gap-2">
-                    <Button type="button" className="flex-1" onClick={() => act(() => acceptRequestAction(locale, show.id, r.id))}>
+                    <Button type="button" className="flex-1" onClick={() => act(() => acceptRequestAction(locale, r.id))}>
                       {t("feed.accept")}
                     </Button>
                     <Button type="button" variant="outline" className="flex-1" onClick={() => act(() => declineRequestAction(locale, r.id))}>

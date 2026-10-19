@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import type { Db } from "@/db/client";
 import { enabledLocales, defaultLocale } from "@/lib/i18n/locales";
+import { hasModule } from "@/lib/modules";
 import { IllegalTransitionError } from "@/lib/domain/status-machine";
 import { requireArtist } from "../auth";
 import { getDb } from "../db";
@@ -25,6 +26,7 @@ async function run(locale: string, work: (db: Db, actor: ArtistActor) => Promise
   const lang = localeOf(locale);
   const actor = await requireArtist(lang);
   const db = getDb();
+  if (!hasModule(actor, "live")) return { state: null, error: await errorMessage(lang, "liveOff") };
   let error: string | undefined;
   try {
     const publish = await work(db, actor);
@@ -54,6 +56,7 @@ export async function startShowAction(form: FormData): Promise<{ error: string; 
   const lang = localeOf(String(form.get("locale") ?? ""));
   const actor = await requireArtist(lang);
   const db = getDb();
+  if (!hasModule(actor, "live")) redirect(`/${lang}/stage`);
   try {
     const id = await stage.startShow(db, actor, form, new Date());
     await broadcastLiveState(db, id);
@@ -81,17 +84,17 @@ export async function skipSongAction(locale: string, performanceId: string) {
   });
 }
 
-export async function moveQueueItemAction(locale: string, performanceId: string, itemId: string, direction: "up" | "down" | "next") {
+export async function moveQueueItemAction(locale: string, itemId: string, direction: "up" | "down" | "next") {
   return run(locale, async (db, actor) => {
-    await stage.moveQueueItem(db, actor, itemId, direction === "up" || direction === "down" ? direction : "next");
-    return performanceId;
+    // The show the service found the row in, not the id the client sent.
+    return stage.moveQueueItem(db, actor, itemId, direction === "up" || direction === "down" ? direction : "next");
   });
 }
 
-export async function removeQueueItemAction(locale: string, performanceId: string, itemId: string) {
+export async function removeQueueItemAction(locale: string, itemId: string) {
   return run(locale, async (db, actor) => {
-    await stage.removeQueueItem(db, actor, itemId);
-    return performanceId;
+    // The show the service found the row in, not the id the client sent.
+    return stage.removeQueueItem(db, actor, itemId);
   });
 }
 
@@ -102,10 +105,10 @@ export async function addToQueueAction(locale: string, performanceId: string, so
   });
 }
 
-export async function acceptRequestAction(locale: string, performanceId: string, requestId: string) {
+export async function acceptRequestAction(locale: string, requestId: string) {
   return run(locale, async (db, actor) => {
-    await stage.acceptRequest(db, actor, requestId);
-    return performanceId;
+    // The show the service found the row in, not the id the client sent.
+    return stage.acceptRequest(db, actor, requestId);
   });
 }
 
@@ -129,10 +132,9 @@ export async function hideReviewAction(locale: string, reviewId: string) {
   return run(locale, (db, actor) => stage.hideReview(db, actor, reviewId));
 }
 
-export async function setPayoutModeAction(locale: string, performanceId: string, payoutMode: string, payoutVenueId: string) {
+export async function setPayoutModeAction(locale: string, performanceId: string, payoutMode: string) {
   const form = new FormData();
   form.set("payoutMode", payoutMode);
-  form.set("payoutVenueId", payoutVenueId);
   return run(locale, async (db, actor) => {
     await stage.setPayoutMode(db, actor, performanceId, form);
     return performanceId;

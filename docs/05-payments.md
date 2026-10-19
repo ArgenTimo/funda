@@ -36,7 +36,7 @@ v0.3 option: pay-first with automatic refund on decline, and queue ordered by am
 
 Used when the artist has no account to receive money (for example, no local ID).
 
-1. Artist sets `payout_mode = via_venue` for the show and picks the venue.
+1. Artist sets `payout_mode = via_venue` for a show at a venue; the money goes to that show's own venue, never to another one (docs/08).
 2. Tips and paid requests show the venue's payout methods with a "for the artist" note; `tip.receiver_kind = venue_for_artist`.
 3. Each confirmed amount goes into the show's ledger: time, amount, currency, local equivalent at the moment of the claim.
 4. On `endPerformance` a `settlement` is created with `status = open` and `total_local` = sum of confirmed `venue_for_artist` tips + `paid_confirmed` requests of the show.

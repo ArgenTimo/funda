@@ -97,7 +97,8 @@
         "paypalLink": "That is not a PayPal link: it should look like paypal.me/yourname.",
         "alreadyLive": "A show is already live. End it before starting another.",
         "notLive": "This show is not live any more.",
-        "payoutVenueId": "For “through the venue”, pick the venue that receives the money."
+        "viaVenueNeedsVenue": "“Through the venue” needs a show at a venue. Pick where you play, or keep your own details.",
+        "liveOff": "Live mode is off for your account. Turn it on in Settings."
       }
     },
     "profile": {
@@ -319,13 +320,11 @@
       "venue": "Where",
       "startNow": "Start now",
       "payoutMode": "Where listeners send money tonight",
-      "payoutModeHint": "Through the venue: listeners see the venue's details and the venue pays you after the show.",
+      "payoutModeHint": "Through the venue: listeners see the details of the venue you play at, and the venue pays you after the show. Needs a venue.",
       "payoutModes": {
         "artist_direct": "My own payout details",
         "via_venue": "Through the venue"
-      },
-      "payoutVenue": "Venue that receives the money",
-      "payoutVenueNone": "— pick one for “through the venue” —"
+      }
     },
     "street": "Street or private show",
     "end": "End show",
@@ -334,9 +333,9 @@
       "label": "Where listeners send money",
       "artist_direct": "Money: my details",
       "via_venue": "Money: through the venue",
-      "venue": "Venue",
-      "noVenue": "No venue",
-      "save": "Save"
+      "save": "Save",
+      "viaVenueHint": "Through the venue means {venue}'s details.",
+      "noVenueHint": "This show has no venue, so the money goes to your own details."
     },
     "tabs": {
       "label": "Stage sections",
@@ -362,7 +361,7 @@
     "moveUp": "Move {title} up",
     "moveDown": "Move {title} down",
     "remove": "Take {title} out of tonight's queue",
-    "addBack": "{count, plural, one {Add a song back (#)} other {Add a song back (#)}}",
+    "addBack": "Add a song back ({count})",
     "add": "Add",
     "addLabel": "Add {title} to the queue",
     "feed": {

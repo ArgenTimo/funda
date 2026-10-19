@@ -47,22 +47,17 @@ export async function liveShowId(db: Db | Tx, actor: ArtistActor): Promise<strin
   return row?.id ?? null;
 }
 
-const payoutSchema = z.object({
-  payoutMode: z.enum(["artist_direct", "via_venue"]),
-  payoutVenueId: z
-    .string()
-    .optional()
-    .transform((v) => (v === undefined || v === "" ? null : v))
-    .refine((v) => v === null || uuid.safeParse(v).success, "venue"),
-});
+const payoutSchema = z.object({ payoutMode: z.enum(["artist_direct", "via_venue"]) });
 
-async function parsePayout(db: Db | Tx, form: FormData) {
+/**
+ * "Through the venue" sends listeners' money to the venue of this very show and nowhere else: an
+ * artist cannot route payments to a bar they are not playing at (docs/05, docs/08).
+ */
+function parsePayout(form: FormData, showVenueId: string | null) {
   const input = parseForm(payoutSchema, form);
   if (input.payoutMode === "artist_direct") return { payoutMode: input.payoutMode, payoutVenueId: null };
-  if (!input.payoutVenueId) throw new FormError("payoutVenueId");
-  const [known] = await db.select({ id: venue.id }).from(venue).where(eq(venue.id, input.payoutVenueId));
-  if (!known) throw new FormError("payoutVenueId");
-  return input;
+  if (!showVenueId) throw new FormError("payoutMode", "viaVenueNeedsVenue");
+  return { payoutMode: input.payoutMode, payoutVenueId: showVenueId };
 }
 
 const startSchema = z.object({
@@ -83,17 +78,30 @@ const startSchema = z.object({
  */
 export async function startShow(db: Db, actor: ArtistActor, form: FormData, now: Date): Promise<string> {
   const input = parseForm(startSchema, form);
+  return startInTransaction(db, actor, form, input, now).catch((error: unknown) => {
+    // Two taps at once both pass the check; the database's one-live-show index stops the second.
+    if (isUniqueViolation(error)) throw new FormError("alreadyLive");
+    throw error;
+  });
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  for (let e: unknown = error; e; e = (e as { cause?: unknown }).cause) if ((e as { code?: string }).code === "23505") return true;
+  return false;
+}
+
+async function startInTransaction(db: Db, actor: ArtistActor, form: FormData, input: z.infer<typeof startSchema>, now: Date): Promise<string> {
   return db.transaction(async (tx) => {
     if (await liveShowId(tx, actor)) throw new FormError("alreadyLive");
-    const payout = await parsePayout(tx, form);
     let id: string;
     if (input.performanceId) {
       if (!uuid.safeParse(input.performanceId).success) throw new NotFoundError("show");
       const [show] = await tx
-        .select({ id: performance.id, status: performance.status, startsAt: performance.startsAt })
+        .select({ id: performance.id, status: performance.status, startsAt: performance.startsAt, venueId: performance.venueId })
         .from(performance)
         .where(and(eq(performance.id, input.performanceId), eq(performance.artistId, actor.artistId)));
       if (!show) throw new NotFoundError("show");
+      const payout = parsePayout(form, show.venueId);
       const to = performanceMachine.transition(show.status, "live");
       const started = await tx
         .update(performance)
@@ -107,6 +115,7 @@ export async function startShow(db: Db, actor: ArtistActor, form: FormData, now:
         const [known] = await tx.select({ id: venue.id }).from(venue).where(eq(venue.id, input.venueId));
         if (!known) throw new FormError("venueId");
       }
+      const payout = parsePayout(form, input.venueId);
       const [created] = await tx
         .insert(performance)
         .values({ artistId: actor.artistId, venueId: input.venueId, startsAt: now, status: "live", source: "manual", ...payout })
@@ -130,7 +139,7 @@ export async function startShow(db: Db, actor: ArtistActor, form: FormData, now:
 async function lockLiveShow(tx: Tx, actor: ArtistActor, performanceId: string) {
   if (!uuid.safeParse(performanceId).success) throw new NotFoundError("show");
   const [show] = await tx
-    .select({ id: performance.id, status: performance.status })
+    .select({ id: performance.id, status: performance.status, venueId: performance.venueId })
     .from(performance)
     .where(and(eq(performance.id, performanceId), eq(performance.artistId, actor.artistId)))
     .for("update");
@@ -148,9 +157,8 @@ async function queueOf(tx: Tx, performanceId: string) {
 
 export async function setPayoutMode(db: Db, actor: ArtistActor, performanceId: string, form: FormData) {
   await db.transaction(async (tx) => {
-    await lockLiveShow(tx, actor, performanceId);
-    const payout = await parsePayout(tx, form);
-    await tx.update(performance).set(payout).where(eq(performance.id, performanceId));
+    const show = await lockLiveShow(tx, actor, performanceId);
+    await tx.update(performance).set(parsePayout(form, show.venueId)).where(eq(performance.id, performanceId));
   });
 }
 
@@ -163,7 +171,10 @@ export async function advance(db: Db, actor: ArtistActor, performanceId: string,
     if (plan.finish) {
       await tx.update(queueItem).set({ state: plan.finish.state }).where(eq(queueItem.id, plan.finish.id));
       const finished = items.find((item) => item.id === plan.finish!.id);
-      if (finished?.requestId && plan.finish.state === "played") await markRequestPlayed(tx, finished.requestId);
+      if (finished?.requestId) {
+        if (plan.finish.state === "played") await markRequestPlayed(tx, finished.requestId);
+        else await settleUnplayed(tx, finished.requestId);
+      }
     }
     let currentSongId: string | null = null;
     if (plan.start) {
@@ -174,7 +185,10 @@ export async function advance(db: Db, actor: ArtistActor, performanceId: string,
   });
 }
 
-/** A paid request that was played moves to `played`; one not paid for stays where it is. */
+/**
+ * A request whose song was played becomes `played` — paid or still only accepted. One whose payment
+ * claim waits for the artist stays as it is; confirming the payment later finishes it (docs/08).
+ */
 async function markRequestPlayed(tx: Tx, requestId: string) {
   const [request] = await tx.select({ status: songRequest.status }).from(songRequest).where(eq(songRequest.id, requestId));
   if (!request || !songRequestMachine.canTransition(request.status, "played")) return;
@@ -182,6 +196,16 @@ async function markRequestPlayed(tx: Tx, requestId: string) {
     .update(songRequest)
     .set({ status: "played" })
     .where(and(eq(songRequest.id, requestId), eq(songRequest.status, request.status)));
+}
+
+/** Whether a request's song was already played tonight. */
+async function wasPlayed(tx: Tx, requestId: string): Promise<boolean> {
+  const [item] = await tx
+    .select({ id: queueItem.id })
+    .from(queueItem)
+    .where(and(eq(queueItem.requestId, requestId), eq(queueItem.state, "played")))
+    .limit(1);
+  return Boolean(item);
 }
 
 async function lockItem(tx: Tx, actor: ArtistActor, itemId: string) {
@@ -196,24 +220,38 @@ async function lockItem(tx: Tx, actor: ArtistActor, itemId: string) {
   return item;
 }
 
-export async function moveQueueItem(db: Db, actor: ArtistActor, itemId: string, direction: "up" | "down" | "next") {
-  await db.transaction(async (tx) => {
+export async function moveQueueItem(db: Db, actor: ArtistActor, itemId: string, direction: "up" | "down" | "next"): Promise<string> {
+  return db.transaction(async (tx) => {
     const item = await lockItem(tx, actor, itemId);
     const items = await queueOf(tx, item.performanceId);
     const plan = direction === "next" ? planPlayNext(items, itemId) : planMove(items, itemId, direction);
     for (const change of plan ?? []) await tx.update(queueItem).set({ position: change.position }).where(eq(queueItem.id, change.id));
+    return item.performanceId;
   });
 }
 
-/** Take a song out of tonight's queue (it stays in the repertoire). */
-export async function removeQueueItem(db: Db, actor: ArtistActor, itemId: string) {
-  await db.transaction(async (tx) => {
-    await lockItem(tx, actor, itemId);
-    await tx
+/**
+ * Take a song out of tonight's queue (it stays in the repertoire). An accepted request taken out
+ * will not be played, so its listener stops being asked to pay.
+ */
+export async function removeQueueItem(db: Db, actor: ArtistActor, itemId: string): Promise<string> {
+  return db.transaction(async (tx) => {
+    const item = await lockItem(tx, actor, itemId);
+    const removed = await tx
       .update(queueItem)
       .set({ state: "skipped" })
-      .where(and(eq(queueItem.id, itemId), eq(queueItem.state, "queued")));
+      .where(and(eq(queueItem.id, itemId), eq(queueItem.state, "queued")))
+      .returning({ requestId: queueItem.requestId });
+    const requestId = removed[0]?.requestId;
+    if (requestId) await settleUnplayed(tx, requestId);
+    return item.performanceId;
   });
+}
+
+/** An accepted request that will not be played tonight. A payment claim stays for the artist to check. */
+async function settleUnplayed(tx: Tx, requestId: string) {
+  const [request] = await tx.select({ id: songRequest.id, status: songRequest.status }).from(songRequest).where(eq(songRequest.id, requestId));
+  if (request?.status === "accepted") await moveRequest(tx, request, "not_played");
 }
 
 /** Put a repertoire song back at the end of tonight's queue. */
@@ -230,6 +268,18 @@ export async function addToQueue(db: Db, actor: ArtistActor, performanceId: stri
     if (items.some((item) => item.songId === songId && (item.state === "queued" || item.state === "playing"))) return;
     await tx.insert(queueItem).values({ performanceId, songId, position: nextPosition(items), origin: "setlist" });
   });
+}
+
+/** The show a request belongs to, if the request is the artist's (no lock: the show is locked first). */
+async function requestShow(tx: Tx, actor: ArtistActor, requestId: string): Promise<string> {
+  if (!uuid.safeParse(requestId).success) throw new NotFoundError("request");
+  const [row] = await tx
+    .select({ performanceId: songRequest.performanceId })
+    .from(songRequest)
+    .innerJoin(performance, eq(performance.id, songRequest.performanceId))
+    .where(and(eq(songRequest.id, requestId), eq(performance.artistId, actor.artistId)));
+  if (!row) throw new NotFoundError("request");
+  return row.performanceId;
 }
 
 async function lockRequest(tx: Tx, actor: ArtistActor, requestId: string) {
@@ -253,10 +303,11 @@ async function moveRequest(tx: Tx, request: { id: string; status: SongRequestSta
 }
 
 /** Accept first, pay after (docs/05): the accepted song joins the end of tonight's queue. */
-export async function acceptRequest(db: Db, actor: ArtistActor, requestId: string) {
-  await db.transaction(async (tx) => {
+export async function acceptRequest(db: Db, actor: ArtistActor, requestId: string): Promise<string> {
+  return db.transaction(async (tx) => {
+    // Show first, then the request: the same order as endShow, so the two cannot deadlock.
+    await lockLiveShow(tx, actor, await requestShow(tx, actor, requestId));
     const request = await lockRequest(tx, actor, requestId);
-    await lockLiveShow(tx, actor, request.performanceId);
     await moveRequest(tx, request, "accepted");
     const items = await queueOf(tx, request.performanceId);
     await tx.insert(queueItem).values({
@@ -266,6 +317,7 @@ export async function acceptRequest(db: Db, actor: ArtistActor, requestId: strin
       origin: "request",
       requestId: request.id,
     });
+    return request.performanceId;
   });
 }
 
@@ -275,7 +327,12 @@ export async function declineRequest(db: Db, actor: ArtistActor, requestId: stri
 
 /** The listener said "I sent it"; the artist saw the money arrive. */
 export async function confirmRequestPayment(db: Db, actor: ArtistActor, requestId: string) {
-  await db.transaction(async (tx) => moveRequest(tx, await lockRequest(tx, actor, requestId), "paid_confirmed"));
+  await db.transaction(async (tx) => {
+    const request = await lockRequest(tx, actor, requestId);
+    await moveRequest(tx, request, "paid_confirmed");
+    // Paid for a song that was already played: the request is done.
+    if (await wasPlayed(tx, requestId)) await moveRequest(tx, { id: requestId, status: "paid_confirmed" }, "played");
+  });
 }
 
 /** Tips the artist may confirm: to the artist, or through a venue for the artist (docs/05). */
@@ -327,7 +384,10 @@ export async function endShow(db: Db, actor: ArtistActor, performanceId: string,
       .select({ id: songRequest.id, status: songRequest.status })
       .from(songRequest)
       .where(and(eq(songRequest.performanceId, performanceId), inArray(songRequest.status, ["pending", "accepted", "paid_confirmed"])));
-    for (const request of open) await moveRequest(tx, request, request.status === "pending" ? "declined" : "not_played");
+    for (const request of open) {
+      const to = request.status === "pending" ? "declined" : (await wasPlayed(tx, request.id)) ? "played" : "not_played";
+      await moveRequest(tx, request, to);
+    }
     await tx
       .update(performance)
       .set({ status: performanceMachine.transition(show.status, "ended"), endsAt: now, currentSongId: null })
@@ -347,7 +407,7 @@ export type StageQueueItem = {
 };
 
 export type StageState = {
-  show: { id: string; startsAt: string; venueName: string | null; payoutMode: "artist_direct" | "via_venue"; payoutVenueId: string | null };
+  show: { id: string; startsAt: string; venueName: string | null; payoutMode: "artist_direct" | "via_venue" };
   current: (StageQueueItem & { lyricsChords: string | null; startedAt: string | null }) | null;
   queue: StageQueueItem[];
   /** Repertoire songs not in tonight's queue, so the artist can put one back. */
@@ -376,7 +436,6 @@ export async function getStage(db: Db, actor: ArtistActor): Promise<StageState |
       startsAt: performance.startsAt,
       venueName: venue.name,
       payoutMode: performance.payoutMode,
-      payoutVenueId: performance.payoutVenueId,
     })
     .from(performance)
     .leftJoin(venue, eq(venue.id, performance.venueId))

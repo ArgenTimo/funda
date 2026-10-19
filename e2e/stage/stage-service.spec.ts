@@ -205,6 +205,67 @@ test("the public payload comes from the public views and never carries lyrics", 
   expect(JSON.stringify(payload)).not.toMatch(/lyrics/i);
 });
 
+test("requests follow what happened to their song: played unpaid, paid after playing, taken out", async () => {
+  const db = handle.db;
+  const me = actorOf(owner);
+  const status = async (id: string) => (await sql`select status from song_request where id = ${id}`)[0]!.status as string;
+  const unpaid = await insertRequest(sql, showId, songs[3]!);
+  const claimed = await insertRequest(sql, showId, songs[1]!);
+  const dropped = await insertRequest(sql, showId, songs[2]!);
+  for (const id of [unpaid, claimed, dropped]) await stage.acceptRequest(db, me, id);
+  const item = async (title: string) => (await stage.getStage(db, me))!.queue.find((q) => q.origin === "request" && q.title === title)!;
+
+  // Taken out: its listener is no longer asked to pay.
+  await stage.removeQueueItem(db, me, (await item("Charlie")).itemId);
+  expect(await status(dropped)).toBe("not_played");
+
+  // Played before anyone paid: still played.
+  await stage.moveQueueItem(db, me, (await item("Delta")).itemId, "next");
+  await stage.advance(db, me, showId, "next", new Date());
+  await stage.advance(db, me, showId, "next", new Date());
+  expect(await status(unpaid)).toBe("played");
+
+  // Paid while playing, confirmed afterwards: finished as played.
+  await stage.moveQueueItem(db, me, (await item("Bravo")).itemId, "next");
+  await stage.advance(db, me, showId, "next", new Date());
+  await sql`update song_request set status = 'paid_claimed' where id = ${claimed}`;
+  await stage.advance(db, me, showId, "next", new Date());
+  expect(await status(claimed)).toBe("paid_claimed");
+  await stage.confirmRequestPayment(db, me, claimed);
+  expect(await status(claimed)).toBe("played");
+});
+
+test("two Start taps at once make one show, and the second gets a reason", async () => {
+  const db = handle.db;
+  const me = actorOf(intruder);
+  const results = await Promise.allSettled([
+    stage.startShow(db, me, form({ payoutMode: "artist_direct" }), new Date()),
+    stage.startShow(db, me, form({ payoutMode: "artist_direct" }), new Date()),
+  ]);
+  expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+  const refused = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+  expect(refused.reason).toMatchObject({ field: "alreadyLive" });
+  const live = await sql`select id from performance where artist_id = ${intruder.artistId} and status = 'live'`;
+  expect(live).toHaveLength(1);
+  await stage.endShow(db, me, live[0]!.id, new Date());
+});
+
+test("money goes through a venue only to the venue of that show", async () => {
+  const db = handle.db;
+  const me = actorOf(intruder);
+  const [venue] = await sql`select id from venue order by name limit 1`;
+  const [show] = await sql`insert into performance (artist_id, venue_id, starts_at, status) values (${intruder.artistId}, ${venue!.id}, now(), 'scheduled') returning id`;
+  await stage.startShow(db, me, form({ performanceId: show!.id, payoutMode: "via_venue" }), new Date());
+  expect((await sql`select payout_mode, payout_venue_id from performance where id = ${show!.id}`)[0]).toEqual({ payout_mode: "via_venue", payout_venue_id: venue!.id });
+  // A form cannot point the money at another venue: the field does not exist any more.
+  const [other] = await sql`select id from venue where id <> ${venue!.id} limit 1`;
+  await stage.setPayoutMode(db, me, show!.id, form({ payoutMode: "via_venue", payoutVenueId: other!.id }));
+  expect((await sql`select payout_venue_id from performance where id = ${show!.id}`)[0]!.payout_venue_id).toBe(venue!.id);
+  await stage.setPayoutMode(db, me, show!.id, form({ payoutMode: "artist_direct" }));
+  expect((await sql`select payout_venue_id from performance where id = ${show!.id}`)[0]!.payout_venue_id).toBeNull();
+  await stage.endShow(db, me, show!.id, new Date());
+});
+
 test("ending the show settles what was left: pending declined, accepted not played", async () => {
   const db = handle.db;
   const me = actorOf(owner);

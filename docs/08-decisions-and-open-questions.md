@@ -80,6 +80,8 @@
 | 2026-10-19 — Stage mode needs JavaScript (timer, auto-scroll, one-tap Next); the start forms work without it. The screen asks the browser to stay awake (Wake Lock) where supported | The artist's own phone on a stand; a screen going dark mid-song is the worst failure |
 | 2026-10-19 — Stage text reaches the browser through a provider on the stage page only (`SCOPED_CLIENT_NAMESPACES`), never through the root layout | Listener pages keep only the theme and footer strings in their payload |
 | 2026-10-19 — The 2026-10-18 gap is closed: the proxy refreshes the session before routing, so the page rendered for the same request sees the renewed cookie (`withFreshSession`, unit-tested) | Sessions last a whole show on the stage |
+| 2026-10-19 — "Through the venue" always means the venue of that show (`payout_venue_id` = the show's `venue_id`); a show without a venue can only use the artist's own details | An artist must not be able to send listeners' money to a bar they are not playing at (security review of step 4) |
+| 2026-10-19 — A request whose song was played becomes `played` even before it was paid (`accepted` → `played`, added to the machine); paying later for a played song finishes it as `played`; an accepted request taken out of the queue or skipped becomes `not_played` at once, so its listener stops being asked to pay | The queue item is the truth of what was played; a listener must not be asked to pay for a song that will not come |
 
 ## Open questions
 

@@ -31,7 +31,7 @@ Money: integer minor units. Every money row stores `amount` + `currency` as ente
 
 ## Status machines (implemented in `lib/domain/`)
 
-- `song_request`: `pending` → `accepted` | `declined`; `accepted` → `paid_claimed` → `paid_confirmed` → `played`; `accepted` / `paid_confirmed` → `not_played` (show ended without playing it).
+- `song_request`: `pending` → `accepted` | `declined`; `accepted` → `paid_claimed` → `paid_confirmed` → `played`; `accepted` → `played` (played before it was paid); `accepted` / `paid_confirmed` → `not_played` (show ended without playing it).
 - `tip`: `claimed` → `confirmed` | `rejected`.
 - `settlement`: `open` → `paid_out` → `confirmed`; `open` / `paid_out` → `disputed`; `disputed` → `paid_out` | `confirmed`.
 - `performance`: `scheduled` → `live` → `ended`; `scheduled` → `cancelled`.

@@ -97,7 +97,8 @@
         "paypalLink": "Eso no es un link de PayPal: tiene que ser como paypal.me/tunombre.",
         "alreadyLive": "Ya hay un show en vivo. Terminalo antes de empezar otro.",
         "notLive": "Este show ya no está en vivo.",
-        "payoutVenueId": "Para “a través del bar”, elegí el bar que recibe la plata."
+        "viaVenueNeedsVenue": "“A través del bar” necesita un show en un bar. Elegí dónde tocás o dejá tus propios datos.",
+        "liveOff": "El modo en vivo está apagado en tu cuenta. Prendelo en Ajustes."
       }
     },
     "profile": {
@@ -319,13 +320,11 @@
       "venue": "Dónde",
       "startNow": "Empezar ahora",
       "payoutMode": "A dónde manda la plata el público esta noche",
-      "payoutModeHint": "A través del bar: el público ve los datos del bar y el bar te paga después del show.",
+      "payoutModeHint": "A través del bar: el público ve los datos del bar donde tocás, y el bar te paga después del show. Necesita un bar.",
       "payoutModes": {
         "artist_direct": "Mis propios datos de cobro",
         "via_venue": "A través del bar"
-      },
-      "payoutVenue": "Bar que recibe la plata",
-      "payoutVenueNone": "— elegí uno para “a través del bar” —"
+      }
     },
     "street": "Show en la calle o privado",
     "end": "Terminar show",
@@ -334,9 +333,9 @@
       "label": "A dónde manda la plata el público",
       "artist_direct": "Plata: mis datos",
       "via_venue": "Plata: a través del bar",
-      "venue": "Bar",
-      "noVenue": "Sin bar",
-      "save": "Guardar"
+      "save": "Guardar",
+      "viaVenueHint": "A través del bar quiere decir los datos de {venue}.",
+      "noVenueHint": "Este show no tiene bar, así que la plata va a tus propios datos."
     },
     "tabs": {
       "label": "Secciones del escenario",
@@ -362,7 +361,7 @@
     "moveUp": "Subir {title}",
     "moveDown": "Bajar {title}",
     "remove": "Sacar {title} de la lista de hoy",
-    "addBack": "{count, plural, one {Volver a agregar un tema (#)} other {Volver a agregar un tema (#)}}",
+    "addBack": "Volver a agregar un tema ({count})",
     "add": "Agregar",
     "addLabel": "Agregar {title} a la lista",
     "feed": {

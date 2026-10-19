@@ -15,7 +15,8 @@ export type SongRequestStatus = (typeof songRequestStatuses)[number];
 
 export const songRequestMachine = defineMachine("song_request", songRequestStatuses, {
   pending: ["accepted", "declined"],
-  accepted: ["paid_claimed", "not_played"],
+  // Played before the listener paid: the artist chose to play it anyway (docs/08).
+  accepted: ["paid_claimed", "played", "not_played"],
   declined: [],
   paid_claimed: ["paid_confirmed"],
   paid_confirmed: ["played", "not_played"],
