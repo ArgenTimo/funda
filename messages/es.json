@@ -389,7 +389,8 @@
       "hide": "Ocultar esta reseña",
       "declineConfirm": "Tocá de nuevo: hoy no",
       "rejectTipConfirm": "Tocá de nuevo: no llegó",
-      "earlier": "De un show anterior · {when}"
+      "earlier": "De un show anterior · {when}",
+      "tipConverted": "Propina: {amount} ({original})"
     },
     "skip": "Saltear este tema",
     "nextWith": "Siguiente: {title}",
@@ -400,7 +401,8 @@
     "payoutLine": {
       "artist_direct": "Plata: mis datos",
       "via_venue": "Plata: a través del bar"
-    }
+    },
+    "forDedication": "Pedido: {text}"
   },
   "live": {
     "metaTitle": "{name} · en vivo",
@@ -474,7 +476,78 @@
       },
       "converted": "Equivale a {amount} al cambio de hoy.",
       "copyAmount": "Copiar el monto",
-      "payTitlePesos": "Mandá {amount} en pesos"
-    }
+      "payTitlePesos": "Mandá {amount} en pesos",
+      "leaveTip": "Dejar una propina",
+      "messageHint": "El artista va a leer tu mensaje."
+    },
+    "request": {
+      "title": "Pedí un tema",
+      "hint": "El artista acepta primero; recién ahí te pedimos el pago.",
+      "song": "Tema",
+      "pick": "Elegí un tema",
+      "amount": "Tu oferta en {currency}",
+      "minimum": "Mínimo unos {amount} ({usd})",
+      "noMinimum": "Sin mínimo: ofrecé lo que quieras, o nada.",
+      "comment": "Dedicatoria (opcional)",
+      "commentExample": "Para María, feliz cumple",
+      "contact": "Tu contacto (opcional)",
+      "send": "Mandar el pedido",
+      "sending": "Enviando…",
+      "acceptFirst": "Ahora no se cobra nada.",
+      "status": {
+        "pending": "Esperando al artista…",
+        "accepted": "{position, plural, =0 {¡Está sonando tu tema!} other {¡Aceptado! Sos el número # en la lista}}",
+        "declined": "Hoy no. No se cobró nada.",
+        "paid_claimed": "¡Gracias! El artista va a confirmar el pago. {position, plural, =0 {¡Está sonando tu tema!} other {Sos el número # en la lista}}",
+        "paid_confirmed": "{position, plural, =0 {¡Está sonando tu tema!} other {Pagado ✓ — sos el número # en la lista}}",
+        "played": "Ya sonó tu tema. ¡Gracias!",
+        "not_played": "Esta noche no se tocó."
+      },
+      "payNow": "Ahora mandá {amount}:",
+      "sent": "Ya lo mandé",
+      "another": "Pedir otro tema",
+      "errors": {
+        "generic": "Algo salió mal. Probá de nuevo.",
+        "offline": "Sin conexión. Revisá la señal y tocá de nuevo.",
+        "rate_limited": "Ya mandaste varios. Probá de nuevo en un rato.",
+        "turnstile": "No pudimos comprobar que sos una persona. Tocá de nuevo.",
+        "not_found": "Este show ya no está en vivo.",
+        "invalid": "Elegí un tema y revisá el monto.",
+        "not_requestable": "Ese tema no se puede pedir esta noche.",
+        "no_payout": "Por ahora el artista toma solo pedidos sin pago.",
+        "below_minimum": "Es menos que el mínimo para este tema.",
+        "too_much": "Ese monto parece un error. Revisalo.",
+        "fx_unavailable": "Ahora no hay cotización.",
+        "not_accepted": "El artista no aceptó este pedido (o lo sacó de la lista)."
+      },
+      "statusOut": {
+        "accepted": "¡Aceptado!",
+        "paid_claimed": "¡Gracias! El artista va a confirmar el pago.",
+        "paid_confirmed": "Pagado ✓"
+      },
+      "songLine": "Tu pedido: {title}",
+      "payNowPesos": "Ahora mandá {amount} en pesos:",
+      "copyAmount": "Copiar el monto",
+      "copied": "Copiado ✓"
+    },
+    "review": {
+      "title": "¿Qué te pareció el show?",
+      "stars": "Puntaje",
+      "starLabel": "{n, plural, one {# estrella} other {# estrellas}}",
+      "text": "Unas palabras (opcional)",
+      "send": "Mandar la reseña",
+      "thanks": "¡Gracias por la reseña!",
+      "errors": {
+        "generic": "Algo salió mal. Probá de nuevo.",
+        "offline": "Sin conexión. Revisá la señal y tocá de nuevo.",
+        "rate_limited": "Ya mandaste varios. Probá de nuevo en un rato.",
+        "turnstile": "No pudimos comprobar que sos una persona. Tocá de nuevo.",
+        "not_found": "Este show ya no está en vivo.",
+        "window_closed": "Las reseñas se cierran 12 horas después del show.",
+        "already_reviewed": "Ya dejaste una reseña de este show."
+      }
+    },
+    "endedThanks": "Gracias por escuchar.",
+    "showStarted": "Empezó el show"
   }
 }

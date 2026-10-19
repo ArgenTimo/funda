@@ -236,6 +236,16 @@ test("requests follow what happened to their song: played unpaid, paid after pla
   expect(await status(claimed)).toBe("played");
 });
 
+test("an accepted request takes the place of the same song in the setlist", async () => {
+  const db = handle.db;
+  const me = actorOf(owner);
+  await stage.addToQueue(db, me, showId, songs[2]!);
+  const requestId = await insertRequest(sql, showId, songs[2]!);
+  await stage.acceptRequest(db, me, requestId);
+  const charlie = (await stage.getStage(db, me))!.queue.filter((q) => q.title === "Charlie");
+  expect(charlie).toEqual([expect.objectContaining({ origin: "request" })]);
+});
+
 test("two Start taps at once make one show, and the second gets a reason", async () => {
   const db = handle.db;
   const me = actorOf(intruder);

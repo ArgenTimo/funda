@@ -119,7 +119,8 @@ test("without payout details there is no tip option at all", async ({ page }) =>
 test("after the show: a quiet page that still takes tips; with live off, no page", async ({ page }) => {
   await show.end();
   await page.goto(url());
-  await expect(page.getByRole("heading", { level: 1, name: l.notPlaying })).toBeVisible();
+  // Just after the show it says so (and still takes tips and reviews).
+  await expect(page.getByRole("heading", { level: 1, name: l.ended })).toBeVisible();
   await expect(page.getByRole("heading", { name: l.case.title })).toBeVisible();
   await sql`update account set modules = ${sql.json({ tips: true })} where id = ${artist.accountId}`;
   const response = await page.goto(url());

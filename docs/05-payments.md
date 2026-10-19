@@ -21,7 +21,7 @@ Accept first, pay after — no refunds ever needed in v0.1.
 4. Listener presses "I sent it" → `paid_claimed`; artist confirms → `paid_confirmed`.
 5. Played → listener sees "Your song is playing".
 
-The listener's browser keeps the request id + token in local storage (wrapped in try/catch) to follow the status; it falls back to the request link if storage is unavailable.
+The listener's browser keeps the request id + token in local storage (wrapped in try/catch) to follow the status. If storage is unavailable, the status stays on screen until the page is closed (docs/08).
 
 v0.3 option: pay-first with automatic refund on decline, and queue ordered by amount.
 

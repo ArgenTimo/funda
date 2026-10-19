@@ -12,7 +12,7 @@ import { turnstileToken, warmTurnstile } from "./turnstile";
 /** Presets in USD minor units (docs/05): $1, $3, $5. */
 const PRESETS_USD = [100, 300, 500];
 
-type Step = { kind: "choose" } | { kind: "pay"; amount: number; currency: CurrencyCode } | { kind: "thanks" };
+type Step = { kind: "choose" } | { kind: "pay"; amount: number; currency: CurrencyCode } | { kind: "thanks"; message: boolean };
 
 /**
  * The chosen amount lives in the address ("#tip=300-USD"). A preset is a plain link, so a tap made
@@ -21,10 +21,14 @@ type Step = { kind: "choose" } | { kind: "pay"; amount: number; currency: Curren
  */
 const HASH = /^#tip=(\d{1,12})-([A-Z]{3})$/;
 
-function stepFromHash(): Step | null {
+function stepFromHash(allowed: readonly CurrencyCode[], rates: Rates): Step | null {
   const match = HASH.exec(window.location.hash);
-  if (!match || !isCurrency(match[2]!)) return null;
-  return { kind: "pay", amount: Number(match[1]), currency: match[2] };
+  if (!match || !isCurrency(match[2]!) || !allowed.includes(match[2])) return null;
+  const amount = Number(match[1]);
+  // A shared or edited link must not put an absurd amount next to the artist's real details.
+  const usd = convertMinor(amount, match[2], "USD", rates);
+  if (amount <= 0 || usd === null || usd > MAX_TIP_USD) return null;
+  return { kind: "pay", amount, currency: match[2] };
 }
 
 const hashOf = (amount: number, currency: string) => `#tip=${amount}-${currency}`;
@@ -66,12 +70,14 @@ export function TipCase({
   // A tap before the page was ready, or a reload on the payment screen, left the amount in the address.
   useEffect(() => {
     const restore = () => {
-      const fromHash = stepFromHash();
+      const fromHash = stepFromHash(choices, rates);
       if (fromHash) setStep(fromHash);
     };
     restore();
     window.addEventListener("hashchange", restore);
     return () => window.removeEventListener("hashchange", restore);
+    // Read once on mount and on every hash change; the allowed currencies do not change on a page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const go = (next: Step) => {
@@ -102,7 +108,7 @@ export function TipCase({
         }),
       });
       if (response.ok) {
-        go({ kind: "thanks" });
+        go({ kind: "thanks", message: amount === 0 });
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
         setError(t.has(`errors.${body.error}`) ? t(`errors.${body.error}`) : t("errors.generic"));
@@ -134,9 +140,9 @@ export function TipCase({
     return (
       <section className="bg-secondary space-y-3 rounded-xl p-5" aria-live="polite">
         <h2 className="text-2xl font-semibold">{t("thanks")}</h2>
-        <p className="text-base">{t("thanksHint")}</p>
+        <p className="text-base">{step.message ? t("messageHint") : t("thanksHint")}</p>
         <button type="button" className="min-h-11 text-base underline" onClick={() => go({ kind: "choose" })}>
-          {t("again")}
+          {step.message ? t("leaveTip") : t("again")}
         </button>
       </section>
     );
@@ -232,7 +238,7 @@ export function TipCase({
           <label className="block space-y-1">
             <span className="text-base font-medium">{t("contact")}</span>
             <input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} className="border-input bg-background h-11 w-full rounded-md border px-3 text-base" />
-            <span className="text-muted-foreground block text-sm">{t("contactHint")}</span>
+            <span className="text-muted-foreground block text-base">{t("contactHint")}</span>
           </label>
           {errorBox}
           {customMinor ? (

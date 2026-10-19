@@ -260,9 +260,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                       .join(SEP)}
                   </p>
                   {current.request ? (
-                    <p className="text-primary text-base font-medium">
-                      {[t("origin.request"), current.request.comment, current.request.amount > 0 ? money(current.request.amount, current.request.currency, locale) : null].filter(Boolean).join(SEP)}
-                    </p>
+                    <p className="text-primary text-xl font-semibold">{current.request.comment ? t("forDedication", { text: current.request.comment }) : t("origin.request")}</p>
                   ) : null}
                 </div>
                 <Button type="button" variant="ghost" size="icon" aria-label={t("smaller")} onClick={() => changeFont(-2)}>
@@ -385,7 +383,11 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
             ))}
             {state.feed.tips.map((tip) => (
               <article key={tip.id} className="space-y-2 rounded-lg border p-3">
-                <p className="text-base font-medium">{tip.amount > 0 ? t("feed.tip", { amount: money(tip.amount, tip.currency, locale) }) : t("feed.message")}</p>
+                <p className="text-base font-medium">{tip.amount > 0
+                    ? tip.localCurrency !== tip.currency
+                      ? t("feed.tipConverted", { amount: money(tip.amountLocal, tip.localCurrency, locale), original: money(tip.amount, tip.currency, locale) })
+                      : t("feed.tip", { amount: money(tip.amount, tip.currency, locale) })
+                    : t("feed.message")}</p>
                 {tip.earlier ? <p className="text-muted-foreground text-sm">{t("feed.earlier", { when: new Date(tip.createdAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) })}</p> : null}
                 {tip.comment ? <p className="text-base">{tip.comment}</p> : null}
                 {tip.contact ? <p className="text-muted-foreground text-sm break-all">{tip.contact}</p> : null}
