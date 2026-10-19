@@ -30,6 +30,12 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">{t("home.title")}</h1>
+      {toConfirm > 0 ? (
+        // Money a bar says it handed over: on the first screen, not six cards down.
+        <Link href="/dashboard/settlements" className="bg-secondary flex min-h-11 items-center rounded-lg px-4 py-3 text-base font-medium underline-offset-4 hover:underline">
+          {t("home.toConfirmBanner", { count: toConfirm })}
+        </Link>
+      ) : null}
       {hasModule(actor, "live") ? (
         <Link href="/stage" className="bg-primary text-primary-foreground flex min-h-14 items-center justify-center rounded-lg px-4 text-lg font-semibold">
           {t("home.stage")}

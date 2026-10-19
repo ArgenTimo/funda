@@ -93,7 +93,7 @@ test("the artist sees what the venue paid, with every amount behind it, confirms
   await expect(card).toContainText(bar.name);
   await expect(card).toContainText("3,500");
   await expect(card).toContainText(t.explain.artist.paid_out);
-  await card.getByText("2 payments behind the total").click();
+  await card.getByText("See the 2 payments").click();
   await expect(card.getByRole("listitem")).toHaveCount(2);
   await card.getByRole("button", { name: t.confirm }).click();
   await expect(card).toContainText(t.status.confirmed);

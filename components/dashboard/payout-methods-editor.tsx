@@ -9,7 +9,7 @@ import { Input, Select } from "@/components/ui/input";
 import { currencies } from "@/lib/domain/currency";
 import type { ActionResult } from "@/server/actions/run";
 
-// The list of payout methods with add, edit, turn off and delete: the artist's own details and the
+// The list of payout methods (what is already set up first), then add; edit, turn off and delete: the artist's own details and the
 // venue's ones look and work the same (docs/05).
 
 const TYPES = ["mp_link", "alias_cvu", "paypal", "other"] as const;
@@ -64,14 +64,6 @@ export async function PayoutMethodsEditor({ locale, methods, actions, open }: { 
   const t = await getTranslations("dashboard.payouts");
   return (
     <>
-      <details className="rounded-lg border p-4" open={open}>
-        <summary className="min-h-11 cursor-pointer text-lg font-medium">{t("add")}</summary>
-        <ActionForm action={actions.add} className="mt-4 space-y-4">
-          <LocaleInput locale={locale} />
-          <MethodFields prefix="new" />
-          <Button type="submit">{t("addSubmit")}</Button>
-        </ActionForm>
-      </details>
       <ul className="space-y-3">
         {methods.map((method) => {
           const name = method.label || t(`types.${method.type}`);
@@ -116,6 +108,14 @@ export async function PayoutMethodsEditor({ locale, methods, actions, open }: { 
           );
         })}
       </ul>
+      <details className="rounded-lg border p-4" open={open}>
+        <summary className="min-h-11 cursor-pointer text-lg font-medium">{t("add")}</summary>
+        <ActionForm action={actions.add} className="mt-4 space-y-4">
+          <LocaleInput locale={locale} />
+          <MethodFields prefix="new" />
+          <Button type="submit">{t("addSubmit")}</Button>
+        </ActionForm>
+      </details>
     </>
   );
 }

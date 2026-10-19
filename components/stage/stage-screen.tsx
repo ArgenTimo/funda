@@ -189,7 +189,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
       <header className="flex items-center gap-2 border-b px-3 py-1.5">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{show.venueName ?? t("street")}</p>
-          <button type="button" className="text-muted-foreground min-h-8 text-sm underline" onClick={() => setPayoutOpen((v) => !v)} aria-expanded={payoutOpen}>
+          <button type="button" className="text-muted-foreground inline-flex min-h-11 items-center text-sm underline" onClick={() => setPayoutOpen((v) => !v)} aria-expanded={payoutOpen}>
             {t(`payoutLine.${show.payoutMode}`)}
           </button>
         </div>
@@ -202,6 +202,12 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
           {endArmed ? t("endConfirm") : t("end")}
         </Button>
       </header>
+      {show.payoutMode === "via_venue" && !show.venueCanReceive ? (
+        // The venue took its details down mid-show: tonight nobody can pay until the artist switches.
+        <button type="button" onClick={() => setPayoutOpen(true)} className="bg-destructive dark:bg-destructive/60 block text-white min-h-11 w-full px-3 py-2 text-start text-sm font-medium">
+          {t("payout.venueNoDetails", { venue: show.venueName ?? "" })}
+        </button>
+      ) : null}
 
       {payoutOpen ? (
         // Over the screen, not above it: opening it mid-song must not move the lyrics.

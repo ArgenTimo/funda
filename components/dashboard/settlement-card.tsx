@@ -15,7 +15,8 @@ export function money(minor: number, currency: string, locale: string): string {
 
 export async function SettlementCard({ item, locale, side, children }: { item: SettlementView; locale: string; side: "artist" | "venue"; children?: React.ReactNode }) {
   const t = await getTranslations("dashboard.settlements");
-  const day = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE });
+  // With the start time: two shows at one bar on one night must read apart.
+  const day = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
   const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
   const stamp = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
   const other = side === "artist" ? item.venueName : item.artistName;

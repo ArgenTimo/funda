@@ -50,12 +50,17 @@ const payoutSchema = z.object({ payoutMode: z.enum(["artist_direct", "via_venue"
 
 /**
  * "Through the venue" sends listeners' money to the venue of this very show and nowhere else: an
- * artist cannot route payments to a bar they are not playing at (docs/05, docs/08).
+ * artist cannot route payments to a bar they are not playing at (docs/05, docs/08). A venue with no
+ * details listeners can see would leave the night without tips or paid requests: refused.
  */
-function parsePayout(form: FormData, showVenueId: string | null) {
+async function parsePayout(tx: Tx, form: FormData, showVenueId: string | null) {
   const input = parseForm(payoutSchema, form);
   if (input.payoutMode === "artist_direct") return { payoutMode: input.payoutMode, payoutVenueId: null };
   if (!showVenueId) throw new FormError("payoutMode", "viaVenueNeedsVenue");
+  const [venueDetails] = await tx.execute<{ any: boolean }>(
+    sql`select exists (select 1 from public_payout_methods where owner_kind = 'venue' and owner_id = ${showVenueId}) as any`,
+  );
+  if (!venueDetails?.any) throw new FormError("payoutMode", "venueNoDetails");
   return { payoutMode: input.payoutMode, payoutVenueId: showVenueId };
 }
 
@@ -100,7 +105,7 @@ async function startInTransaction(db: Db, actor: ArtistActor, form: FormData, in
         .from(performance)
         .where(and(eq(performance.id, input.performanceId), eq(performance.artistId, actor.artistId)));
       if (!show) throw new NotFoundError("show");
-      const payout = parsePayout(form, show.venueId);
+      const payout = await parsePayout(tx, form, show.venueId);
       const to = performanceMachine.transition(show.status, "live");
       const started = await tx
         .update(performance)
@@ -114,7 +119,7 @@ async function startInTransaction(db: Db, actor: ArtistActor, form: FormData, in
         const [known] = await tx.select({ id: venue.id }).from(venue).where(eq(venue.id, input.venueId));
         if (!known) throw new FormError("venueId");
       }
-      const payout = parsePayout(form, input.venueId);
+      const payout = await parsePayout(tx, form, input.venueId);
       const [created] = await tx
         .insert(performance)
         .values({ artistId: actor.artistId, venueId: input.venueId, startsAt: now, status: "live", source: "manual", ...payout })
@@ -165,7 +170,7 @@ export async function setPayoutMode(db: Db, actor: ArtistActor, performanceId: s
       select exists (select 1 from tip where performance_id = ${performanceId} and amount > 0 and status <> 'rejected')
           or exists (select 1 from song_request where performance_id = ${performanceId} and amount > 0 and status not in ('pending', 'declined')) as any`);
     if (money?.any) throw new FormError("payoutMode", "moneyAlready");
-    await tx.update(performance).set(parsePayout(form, show.venueId)).where(eq(performance.id, performanceId));
+    await tx.update(performance).set(await parsePayout(tx, form, show.venueId)).where(eq(performance.id, performanceId));
   });
 }
 

@@ -67,7 +67,8 @@
       "profileLink": "Perfil público",
       "liveLink": "Página en vivo (el QR del escenario)",
       "newCount": "{count, plural, one {# pedido nuevo} other {# pedidos nuevos}}",
-      "toConfirmCount": "{count, plural, one {# por confirmar} other {# por confirmar}}"
+      "toConfirmCount": "{count, plural, one {# por confirmar} other {# por confirmar}}",
+      "toConfirmBanner": "{count, plural, one {Un bar dice que te pagó: confirmalo} other {# bares dicen que te pagaron: confirmalos}}"
     },
     "feedback": {
       "saved": "Guardado.",
@@ -111,7 +112,8 @@
         "claimsPending": "Todavía hay pagos de ese show sin revisar. Confirmalos o rechazalos primero.",
         "disputeNote": "Escribí qué está mal, hasta 500 caracteres.",
         "moneyAlready": "La plata de esta noche ya fue a estos datos. Cambialo antes de la primera propina o pedido pago.",
-        "venueChecks": "Esto lo confirma el bar: llegó a la cuenta del bar."
+        "venueChecks": "Esto lo confirma el bar: llegó a la cuenta del bar.",
+        "venueNoDetails": "Ese bar todavía no cargó medios de cobro, así que el público no podría pagar. Usá tus propios datos esta noche."
       }
     },
     "profile": {
@@ -391,7 +393,7 @@
           "open": "El bar todavía no te pagó.",
           "paid_out": "El bar dice que te pagó. Confirmá cuando tengas el efectivo.",
           "confirmed": "Listo: confirmaste que lo recibiste.",
-          "disputed": "Dijiste que algo no está bien. El bar puede volver a pagar."
+          "disputed": "Dijiste que algo no está bien. El bar lo arregla con vos y lo vuelve a marcar pagado."
         },
         "venue": {
           "open": "Esto se lo debés al artista. Marcalo cuando le entregues el efectivo.",
@@ -402,8 +404,8 @@
       },
       "paidOutAt": "Pagada el {when}",
       "confirmedAt": "Confirmada el {when}",
-      "note": "Nota",
-      "ledger": "{count, plural, one {# pago} other {# pagos}} detrás del total",
+      "note": "Reclamo del artista",
+      "ledger": "Ver {count, plural, one {el pago} other {los # pagos}}",
       "kind": {
         "tip": "Propina",
         "request": "Pedido de canción"
@@ -439,7 +441,7 @@
       "save": "Guardar",
       "viaVenueHint": "A través del bar quiere decir los datos de {venue}.",
       "noVenueHint": "Este show no tiene bar, así que la plata va a tus propios datos.",
-      "venueNoDetails": "{venue} todavía no cargó medios de cobro: a través del bar, el público no vería cómo pagar. Tus propios datos sí funcionan."
+      "venueNoDetails": "{venue} todavía no cargó medios de cobro: a través del bar, esta noche el público no puede dejar propina ni pagar un tema. Pasá a tus propios datos."
     },
     "tabs": {
       "label": "Secciones del escenario",
@@ -583,7 +585,8 @@
       "copyAmount": "Copiar el monto",
       "payTitlePesos": "Mandá {amount} en pesos",
       "leaveTip": "Dejar una propina",
-      "messageHint": "El artista va a leer tu mensaje."
+      "messageHint": "El artista va a leer tu mensaje.",
+      "throughVenue": "Es la cuenta del bar: esta noche el bar le entrega la plata al artista."
     },
     "request": {
       "title": "Pedí un tema",
@@ -794,7 +797,7 @@
       "arrived": "Llegó",
       "notArrived": "No llegó",
       "notArrivedConfirm": "Tocá otra vez: no llegó",
-      "settlements": "Deuda con artistas",
+      "settlements": "Cuentas con artistas",
       "settlementsEmpty": "Nada todavía. Un show a través de tu bar termina con su total acá."
     }
   }

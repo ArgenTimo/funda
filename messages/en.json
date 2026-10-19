@@ -67,7 +67,8 @@
       "profileLink": "Public profile",
       "liveLink": "Live page (the stage QR)",
       "newCount": "{count, plural, one {# new request} other {# new requests}}",
-      "toConfirmCount": "{count, plural, one {# to confirm} other {# to confirm}}"
+      "toConfirmCount": "{count, plural, one {# to confirm} other {# to confirm}}",
+      "toConfirmBanner": "{count, plural, one {A venue says it paid you: confirm it} other {# venues say they paid you: confirm them}}"
     },
     "feedback": {
       "saved": "Saved.",
@@ -111,7 +112,8 @@
         "claimsPending": "Some payments of that show are still unchecked. Confirm or reject them first.",
         "disputeNote": "Write what is wrong, up to 500 characters.",
         "moneyAlready": "Tonight's money already went to these details. Change it before the first tip or paid request.",
-        "venueChecks": "The venue confirms this one: it arrived in the venue's account."
+        "venueChecks": "The venue confirms this one: it arrived in the venue's account.",
+        "venueNoDetails": "That venue has no payout details yet, so listeners could not pay. Use your own details tonight."
       }
     },
     "profile": {
@@ -391,7 +393,7 @@
           "open": "The venue has not paid you yet.",
           "paid_out": "The venue says it paid you. Confirm once you have the cash.",
           "confirmed": "Done: you confirmed you got it.",
-          "disputed": "You said something is wrong. The venue can pay out again."
+          "disputed": "You said something is wrong. The venue sorts it out with you and marks it paid again."
         },
         "venue": {
           "open": "You owe this to the artist. Mark it once you hand over the cash.",
@@ -402,8 +404,8 @@
       },
       "paidOutAt": "Paid out {when}",
       "confirmedAt": "Confirmed {when}",
-      "note": "Note",
-      "ledger": "{count, plural, one {# payment} other {# payments}} behind the total",
+      "note": "The artist's complaint",
+      "ledger": "See the {count, plural, one {# payment} other {# payments}}",
       "kind": {
         "tip": "Tip",
         "request": "Song request"
@@ -439,7 +441,7 @@
       "save": "Save",
       "viaVenueHint": "Through the venue means {venue}'s details.",
       "noVenueHint": "This show has no venue, so the money goes to your own details.",
-      "venueNoDetails": "{venue} has no payout details yet: through the venue, listeners would see no way to pay. Your own details work."
+      "venueNoDetails": "{venue} has no payout details yet: through the venue, listeners cannot tip or pay for a song tonight. Switch to your own details."
     },
     "tabs": {
       "label": "Stage sections",
@@ -583,7 +585,8 @@
       "copyAmount": "Copy the amount",
       "payTitlePesos": "Send {amount} in pesos",
       "leaveTip": "Leave a tip",
-      "messageHint": "The artist will read your message."
+      "messageHint": "The artist will read your message.",
+      "throughVenue": "It is the venue's account: tonight the venue hands the money to the artist."
     },
     "request": {
       "title": "Request a song",
@@ -794,7 +797,7 @@
       "arrived": "It arrived",
       "notArrived": "It did not arrive",
       "notArrivedConfirm": "Tap again: it did not arrive",
-      "settlements": "Owed to artists",
+      "settlements": "Accounts with artists",
       "settlementsEmpty": "Nothing yet. A show through your venue ends with its total here."
     }
   }

@@ -40,7 +40,7 @@ async function methodsOf(db: Db, show: { artist_id: string; payout_mode: string;
       ? sql`select id, type, label, value, currency, holder_name from public_payout_methods where owner_kind = 'venue' and owner_id = ${show.payout_venue_id} order by sort`
       : sql`select id, type, label, value, currency, holder_name from public_payout_methods where owner_kind = 'artist' and owner_id = ${show.artist_id} order by sort`,
   );
-  return [...rows].map((r) => ({ id: r.id, type: r.type, label: r.label, value: r.value, currency: r.currency, holderName: r.holder_name }));
+  return [...rows].map((r) => ({ id: r.id, type: r.type, label: r.label, value: r.value, currency: r.currency, holderName: r.holder_name, throughVenue: Boolean(viaVenue) }));
 }
 
 export const requestInput = z
