@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import { bookingRequest, eventRequest } from "@/db/schema";
 import { isCurrency, MAX_MAJOR_AMOUNT, minorDigits } from "@/lib/domain/currency";
-import { isRateKind, type RateItem } from "@/lib/domain/rates";
+import { isRateKind, rateNeedsAmount, type RateItem } from "@/lib/domain/rates";
 import { freeSlots } from "@/lib/domain/slots";
 import { hasModule, normalizeModules } from "@/lib/modules";
 import { PublicActionError } from "@/lib/public-action";
@@ -44,7 +44,9 @@ function rateLines(rates: ArtistRow["rates"]): { items: RateItem[]; note: string
   if (!rates) return null;
   const items = (Array.isArray(rates.items) ? rates.items : []).filter((item): item is RateItem => {
     const i = item as Partial<RateItem>;
-    return typeof i?.id === "string" && typeof i.label === "string" && typeof i.kind === "string" && isRateKind(i.kind);
+    if (typeof i?.id !== "string" || typeof i.label !== "string" || typeof i.kind !== "string" || !isRateKind(i.kind)) return false;
+    // A priced line without a usable amount would read as something else: leave it out.
+    return !rateNeedsAmount(i.kind) || (typeof i.amount === "number" && typeof i.currency === "string" && isCurrency(i.currency));
   });
   const note = typeof rates.note === "string" && rates.note.trim() ? rates.note : null;
   return items.length > 0 || note ? { items, note } : null;
@@ -102,12 +104,12 @@ export async function getBookingPage(db: Db, slug: string, now: Date): Promise<B
 
 export const getBookingPageCached = cache((slug: string, db: Db) => getBookingPage(db, slug, new Date()));
 
-export type EventPage = { artist: { slug: string; displayName: string; photoUrl: string | null } };
+export type EventPage = { artist: { slug: string; displayName: string; photoUrl: string | null }; profile: boolean };
 
 export async function getEventPage(db: Db, slug: string): Promise<EventPage | null> {
   const artist = await publicArtist(db, slug);
   if (!artist || !hasModule(artist, "events")) return null;
-  return { artist: { slug: artist.slug, displayName: artist.display_name, photoUrl: httpsOnly(artist.photo_url) } };
+  return { artist: { slug: artist.slug, displayName: artist.display_name, photoUrl: httpsOnly(artist.photo_url) }, profile: hasModule(artist, "artist_profile") };
 }
 
 export const getEventPageCached = cache((slug: string, db: Db) => getEventPage(db, slug));
@@ -117,9 +119,9 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 
-/** Not in the past, not absurdly far ahead. */
-function checkWhen(startsAt: Date, now: Date) {
-  if (startsAt.getTime() < now.getTime()) throw new PublicActionError(400, "in_past");
+/** Not over yet, not absurdly far ahead. A night already on (a free slot offered right now) still counts. */
+function checkWhen(startsAt: Date, now: Date, endsAt: Date | null = null) {
+  if ((endsAt ?? startsAt).getTime() < now.getTime()) throw new PublicActionError(400, "in_past");
   if (startsAt.getTime() > now.getTime() + MAX_DAYS_AHEAD * 24 * 60 * 60 * 1000) throw new PublicActionError(400, "too_far");
 }
 
@@ -141,9 +143,11 @@ export async function createBookingRequest(db: Db, input: z.infer<typeof booking
   if (!artist || !hasModule(artist, "booking")) throw new PublicActionError(404, "not_found");
   // "21:00"–"02:00" is one night, as in the artist's own slots.
   const span = input.to ? zonedSpan(input.date, input.from, input.to, DEFAULT_TIME_ZONE) : null;
+  // An end time that makes no span ("21:00"–"21:00") is refused, not silently dropped.
+  if (input.to && !span) throw new PublicActionError(400, "invalid");
   const startsAt = span?.startsAt ?? zonedLocalToUtc(`${input.date}T${input.from}`, DEFAULT_TIME_ZONE);
   if (!startsAt) throw new PublicActionError(400, "invalid");
-  checkWhen(startsAt, now);
+  checkWhen(startsAt, now, span?.endsAt ?? null);
   await db.insert(bookingRequest).values({
     artistId: artist.id,
     venueName: input.venueName,

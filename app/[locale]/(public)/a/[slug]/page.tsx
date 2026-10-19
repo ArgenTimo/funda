@@ -19,7 +19,6 @@ export const dynamic = "force-dynamic";
 
 const SEP = " · ";
 
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const page = await getProfilePageCached(slug, getDb());
@@ -100,7 +99,7 @@ export default async function ProfilePage({ params }: Props) {
       </section>
 
       {page.events ? (
-        <Link href={`/a/${artist.slug}/event`} className="border-input flex min-h-12 items-center justify-center rounded-md border px-4 text-lg font-semibold">
+        <Link href={`/a/${artist.slug}/event`} className="border-input flex min-h-12 items-center justify-center rounded-md border px-4 py-3 text-center text-lg font-semibold">
           {t("invite", { name: artist.displayName })}
         </Link>
       ) : null}

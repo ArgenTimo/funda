@@ -31,7 +31,7 @@ test.beforeAll(async () => {
   await sql`
     update artist set tagline = 'Folklore y rock', video_url = 'https://youtu.be/abc123', terms_text = 'Toco por amor al arte; comida y propinas bienvenidas.',
       visible_to_venues = true,
-      rates = ${sql.json({ items: [{ id: "r1", label: "Noche de bar", kind: "tips" }, { id: "r2", label: "Casamiento", kind: "from", amount: 20000000, currency: "ARS" }], note: "Sonido incluido" })}
+      rates = ${sql.json({ items: [{ id: "r1", label: "Noche de bar", kind: "tips" }, { id: "r2", label: "Casamiento", kind: "from", amount: 20000000, currency: "ARS" }, { id: "r3", label: "Dos sets", kind: "per_set", amount: 5000000, currency: "ARS" }, { id: "r4", label: "Broken line", kind: "fixed" }], note: "Sonido incluido" })}
     where id = ${artist.artistId}`;
   // Two one-off free nights; a show already planned on the second one.
   const one = zonedSpan(dayFromNow(3), "21:00", "23:30")!;
@@ -55,6 +55,9 @@ test("a bar owner sees songs, terms, rates and free dates, then books one in a f
   await expect(page.getByText("Toco por amor al arte")).toBeVisible();
   await expect(page.getByText("A la gorra")).toBeVisible();
   await expect(page.getByText(/desde \$\s?200\.000/)).toBeVisible();
+  await expect(page.getByText(/\$\s?50\.000 por set/)).toBeVisible();
+  // A priced line without an amount is not shown as something it is not.
+  await expect(page.getByText("Broken line")).toHaveCount(0);
   await expect(page.getByText("Sonido incluido")).toBeVisible();
   await expect(page.getByText("Llenó el bar")).toBeVisible();
   expect(await page.content()).not.toContain(MARKER);
@@ -144,4 +147,60 @@ test("the routes refuse unknown fields, a budget without a currency and an artis
   expect((await page.goto(`/es/a/${artist.slug}/event`))?.status()).toBe(404);
   await page.goto(`/es/a/${artist.slug}`);
   await expect(page.getByRole("link", { name: es.profile.invite.replace("{name}", "E2E booking") })).toHaveCount(0);
+});
+
+test("each page stands on its own with its neighbours off, and the live page invites too", async ({ page }) => {
+  const modules = (m: Record<string, boolean>) => sql`update account set modules = ${sql.json(m)} where id = ${artist.accountId}`;
+  // Booking alone: no link to an event form or a profile that are off.
+  await modules({ booking: true });
+  await page.goto(`/es/a/${artist.slug}/venues`);
+  await expect(page.getByRole("heading", { level: 1, name: "E2E booking" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 }).getByRole("link")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: b.eventLink })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: b.form.send })).toBeVisible();
+
+  // Events alone: the form works without a profile or a booking page.
+  await modules({ events: true });
+  expect((await page.goto(`/es/a/${artist.slug}/event`))?.status()).toBe(200);
+  await expect(page.getByRole("button", { name: ev.send })).toBeVisible();
+
+  // The live page links the event form while events is on, and not otherwise.
+  await modules({ live: true, events: true });
+  await page.goto(`/es/a/${artist.slug}/live`);
+  await page.getByRole("link", { name: es.live.invite.replace("{name}", "E2E booking") }).click();
+  await expect(page).toHaveURL(new RegExp(`/es/a/${artist.slug}/event$`));
+  await modules({ live: true });
+  await page.goto(`/es/a/${artist.slug}/live`);
+  await expect(page.getByRole("link", { name: es.live.invite.replace("{name}", "E2E booking") })).toHaveCount(0);
+  await modules({ artist_profile: true, booking: true, events: true });
+});
+
+test("dates: a night already on can be asked for; a past one, an empty span or one too far ahead cannot", async ({ page }) => {
+  const hour = 60 * 60 * 1000;
+  const start = utcToZonedLocal(new Date(Date.now() - hour));
+  const end = utcToZonedLocal(new Date(Date.now() + hour));
+  await page.goto(`/es/a/${artist.slug}/venues`);
+  const answers = await page.evaluate(
+    async ([slug, challenge, date, from, to, yesterday, far]) => {
+      const post = async (path: string, body: object) => {
+        const response = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, turnstileToken: challenge }) });
+        return [response.status, ((await response.json()) as { error?: string }).error ?? "ok"];
+      };
+      const bar = { artistSlug: slug, venueName: "Bar Now", contact: "+5493875550102" };
+      return [
+        await post("/api/booking-request", { ...bar, date, from, to }),
+        await post("/api/booking-request", { ...bar, date: yesterday, from: "21:00", to: "23:00" }),
+        await post("/api/booking-request", { ...bar, date: far, from: "21:00", to: "21:00" }),
+        await post("/api/event-request", { artistSlug: slug, eventType: "other", date: far, time: "20:00", durationMin: 60, city: "Salta", contact: "+5493875550102" }),
+      ];
+    },
+    [artist.slug, PASSING_CHALLENGE, start.slice(0, 10), start.slice(11), end.slice(11), dayFromNow(-1), dayFromNow(500)],
+  );
+  expect(answers).toEqual([
+    [201, "ok"],
+    [400, "in_past"],
+    [400, "invalid"],
+    [400, "too_far"],
+  ]);
+  expect(await sql`select venue_name from booking_request where artist_id = ${artist.artistId} and venue_name = 'Bar Now'`).toHaveLength(1);
 });

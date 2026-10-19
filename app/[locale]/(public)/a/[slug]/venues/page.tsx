@@ -7,7 +7,7 @@ import { BookingForm } from "@/components/booking/booking-form";
 import { ArtistPhoto } from "@/components/profile/artist-photo";
 import { Reviews } from "@/components/profile/reviews";
 import { formatMoney, isCurrency } from "@/lib/domain/currency";
-import type { RateItem } from "@/lib/domain/rates";
+import { rateNeedsAmount, type RateItem } from "@/lib/domain/rates";
 import { Link } from "@/lib/i18n/navigation";
 import { getDb } from "@/server/db";
 import { getBookingPageCached } from "@/server/services/booking";
@@ -38,10 +38,11 @@ export default async function BookingPage({ params }: Props) {
   const t = await getTranslations("booking");
   const all = await getMessages();
   const { artist, rates } = page;
+  // rateLines() keeps a priced line only with a usable amount and currency.
   const rateText = (item: RateItem) =>
-    item.amount !== undefined && item.currency && isCurrency(item.currency) && item.kind !== "thanks" && item.kind !== "tips"
+    item.amount !== undefined && item.currency && isCurrency(item.currency) && rateNeedsAmount(item.kind)
       ? t(`rateLine.${item.kind}`, { amount: formatMoney(item.amount, item.currency, locale) })
-      : t(`rateLine.${item.kind === "thanks" || item.kind === "tips" ? item.kind : "thanks"}`);
+      : t(`rateLine.${item.kind}`, { amount: "" });
 
   return (
     <div className="space-y-10">

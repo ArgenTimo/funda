@@ -12,7 +12,7 @@ describe("freeSlots", () => {
 
   it("unrolls a weekly slot into the next dates, a night past midnight ending the next day", () => {
     const friday = { startsAt: at("2026-09-04T21:00"), endsAt: at("2026-09-05T02:00"), recurringRule: "FREQ=WEEKLY" };
-    const slots = freeSlots([friday], [], now, { limit: 3 });
+    const slots = freeSlots([friday], [], now);
     expect(slots.map((s) => [local(s.startsAt), local(s.endsAt), s.weekly])).toEqual([
       ["2026-10-23T21:00", "2026-10-24T02:00", true],
       ["2026-10-30T21:00", "2026-10-31T02:00", true],
@@ -39,6 +39,9 @@ describe("freeSlots", () => {
     const once = { startsAt: at("2026-10-21T20:00"), endsAt: at("2026-10-21T22:00"), recurringRule: null };
     const daily = { startsAt: at("2026-10-20T20:00"), endsAt: at("2026-10-20T22:00"), recurringRule: "FREQ=DAILY" };
     expect(freeSlots([weekly, once, daily], [], now, { weeks: 2 }).map((s) => local(s.startsAt))).toEqual(["2026-10-21T20:00", "2026-10-28T20:00"]);
-    expect(freeSlots([weekly], [], now, { limit: 8 })).toHaveLength(8);
+    // One weekly slot shows its next three free dates, not a page of the same weekday.
+    expect(freeSlots([weekly], [], now)).toHaveLength(3);
+    const day = (n: number) => ({ startsAt: at(`2026-10-2${n}T20:00`), endsAt: at(`2026-10-2${n}T22:00`), recurringRule: "FREQ=WEEKLY" });
+    expect(freeSlots([day(1), day(2), day(3)], [], now)).toHaveLength(8);
   });
 });

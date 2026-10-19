@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { warmTurnstile } from "@/components/live/turnstile";
+import { Link } from "@/lib/i18n/navigation";
 import { currencies, isCurrency, parseAmount } from "@/lib/domain/currency";
 import { filled, sendPublic } from "./send-public";
 
@@ -11,7 +12,7 @@ const TYPES = ["birthday", "wedding", "corporate", "other"] as const;
 const DURATIONS = [60, 90, 120, 180, 240, 300];
 
 /** "Invite to your event" (docs/01): one short form, no account; the answer goes to the contact. */
-export function EventForm({ artistSlug, siteKey }: { artistSlug: string; siteKey: string }) {
+export function EventForm({ artistSlug, artistName, profile, siteKey }: { artistSlug: string; artistName: string; profile: boolean; siteKey: string }) {
   const t = useTranslations("event");
   const [eventType, setEventType] = useState<(typeof TYPES)[number]>("birthday");
   const [fields, setFields] = useState({ date: "", time: "", city: "", place: "", guests: "", budget: "", contact: "", message: "" });
@@ -53,8 +54,13 @@ export function EventForm({ artistSlug, siteKey }: { artistSlug: string; siteKey
 
   if (state === "sent") {
     return (
-      <section className="bg-secondary rounded-xl p-4" aria-live="polite">
+      <section className="bg-secondary space-y-3 rounded-xl p-4" aria-live="polite">
         <p className="text-lg font-medium">{t("sent", { contact: fields.contact.trim() })}</p>
+        {profile ? (
+          <Link href={`/a/${artistSlug}`} className="inline-flex min-h-11 items-center text-base font-medium underline underline-offset-4">
+            {t("back", { name: artistName })}
+          </Link>
+        ) : null}
       </section>
     );
   }
@@ -103,7 +109,7 @@ export function EventForm({ artistSlug, siteKey }: { artistSlug: string; siteKey
       </label>
       <label className="block space-y-1">
         <span className="text-base font-medium">{t("guests")}</span>
-        <input inputMode="numeric" pattern="[0-9]*" maxLength={6} value={fields.guests} onChange={set("guests")} className={input} />
+        <input inputMode="numeric" pattern="[1-9][0-9]*" maxLength={6} value={fields.guests} onChange={set("guests")} className={input} />
       </label>
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <label className="block space-y-1">

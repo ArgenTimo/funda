@@ -22,7 +22,11 @@ export function BookingForm({ artistSlug, slots, locale, siteKey }: { artistSlug
 
   const day = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE });
   const hour = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
-  const set = (name: keyof typeof fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setFields((f) => ({ ...f, [name]: e.target.value }));
+  const set = (name: keyof typeof fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFields((f) => ({ ...f, [name]: e.target.value }));
+    // A date or time changed by hand is no longer the free date that was tapped.
+    if (name === "date" || name === "from" || name === "to") setPicked(null);
+  };
 
   function pick(slot: Slot) {
     const start = utcToZonedLocal(new Date(slot.startsAt));
@@ -72,7 +76,7 @@ export function BookingForm({ artistSlug, slots, locale, siteKey }: { artistSlug
           <ul className="space-y-2">
             {slots.map((slot) => {
               const chosen = picked === slot.startsAt;
-              const when = `${day.format(new Date(slot.startsAt))}${SEP}${hour.format(new Date(slot.startsAt))}${DASH}${hour.format(new Date(slot.endsAt))}`;
+              const hours = `${hour.format(new Date(slot.startsAt))}${DASH}${hour.format(new Date(slot.endsAt))}`;
               return (
                 <li key={slot.startsAt}>
                   <button
@@ -82,8 +86,8 @@ export function BookingForm({ artistSlug, slots, locale, siteKey }: { artistSlug
                     className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-start text-base ${chosen ? "border-primary bg-secondary" : ""}`}
                   >
                     <span>
-                      <span className="block font-medium first-letter:uppercase">{when}</span>
-                      {slot.weekly ? <span className="text-muted-foreground block">{t("weekly")}</span> : null}
+                      <span className="block font-medium first-letter:uppercase">{day.format(new Date(slot.startsAt))}</span>
+                      <span className="text-muted-foreground block">{slot.weekly ? `${hours}${SEP}${t("weekly")}` : hours}</span>
                     </span>
                     <span className="text-muted-foreground shrink-0">{chosen ? t("picked") : t("pick")}</span>
                   </button>

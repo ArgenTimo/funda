@@ -552,7 +552,8 @@
     },
     "endedThanks": "Gracias por escuchar.",
     "showStarted": "Empezó el show",
-    "about": "Sobre {name}"
+    "about": "Sobre {name}",
+    "invite": "Invitá a {name} a tu evento"
   },
   "profile": {
     "metaTitle": "{name} · música en vivo",
@@ -597,7 +598,7 @@
       "per_set": "{amount} por set"
     },
     "slots": "Fechas libres",
-    "weekly": "todas las semanas",
+    "weekly": "se repite cada semana",
     "pick": "Pedir esta fecha",
     "picked": "Elegida",
     "form": {
@@ -663,6 +664,7 @@
       "invalid": "Algo del formulario no está bien.",
       "in_past": "Esa fecha ya pasó.",
       "too_far": "Esa fecha está demasiado lejos."
-    }
+    },
+    "back": "Volver a {name}"
   }
 }

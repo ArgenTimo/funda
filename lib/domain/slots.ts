@@ -10,6 +10,8 @@ export type FreeSlot = Span & { weekly: boolean };
 export const FREE_SLOT_LIMIT = 8;
 /** How far ahead weekly slots are unrolled. */
 export const FREE_SLOT_WEEKS = 8;
+/** One weekly slot fills at most this many cards: a list of seven Thursdays hides the form. */
+export const WEEKLY_SHOWN = 3;
 
 const overlaps = (a: Span, b: Span) => a.startsAt < b.endsAt && b.startsAt < a.endsAt;
 
@@ -36,8 +38,11 @@ function occurrences(slot: StoredSlot, now: Date, weeks: number, timeZone: strin
 export function freeSlots(slots: StoredSlot[], busy: Span[], now: Date, options: { limit?: number; weeks?: number; timeZone?: string } = {}): FreeSlot[] {
   const { limit = FREE_SLOT_LIMIT, weeks = FREE_SLOT_WEEKS, timeZone = DEFAULT_TIME_ZONE } = options;
   const all = slots
-    .flatMap((slot) => occurrences(slot, now, weeks, timeZone))
-    .filter((s) => s.endsAt > now && !busy.some((b) => overlaps(s, b)))
+    .flatMap((slot) =>
+      occurrences(slot, now, weeks, timeZone)
+        .filter((s) => s.endsAt > now && !busy.some((b) => overlaps(s, b)))
+        .slice(0, slot.recurringRule === null ? undefined : WEEKLY_SHOWN),
+    )
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
   // Two slots the artist entered for the same time are one free time.
   const unique = all.filter((s, i) => i === 0 || s.startsAt.getTime() !== all[i - 1]!.startsAt.getTime());

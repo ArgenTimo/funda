@@ -37,7 +37,7 @@ export default async function EventPage({ params }: Props) {
         <p className="text-muted-foreground text-base">{t("lead")}</p>
       </header>
       <NextIntlClientProvider messages={{ event: all.event }}>
-        <EventForm artistSlug={page.artist.slug} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""} />
+        <EventForm artistSlug={page.artist.slug} artistName={page.artist.displayName} profile={page.profile} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""} />
       </NextIntlClientProvider>
     </div>
   );
