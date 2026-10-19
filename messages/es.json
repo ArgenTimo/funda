@@ -73,8 +73,8 @@
         "minRequestAmountUsd": "Escribí el mínimo en dólares, por ejemplo 3 o 3,50.",
         "title": "Escribí el título de la canción.",
         "duration": "Escribí la duración como minutos:segundos, por ejemplo 3:45.",
-        "label": "Escribí para qué es esta tarifa, hasta 60 caracteres.",
-        "value": "Ingresá los datos; los links tienen que abrir con https://",
+        "label": "El nombre tiene que tener menos de 80 caracteres.",
+        "value": "Ingresá los datos; los links tienen que empezar con https://",
         "venueId": "Elegí un lugar de la lista.",
         "startsAt": "Escribí la fecha y hora de inicio.",
         "endsAt": "El final tiene que ser después del inicio.",
@@ -88,9 +88,10 @@
         "amount": "Ingresá el monto, por ejemplo 50 o 1.500.",
         "tooManyRates": "Es el máximo de tarifas por página. Borrá una primero.",
         "kind": "Elegí de la lista cómo cobrás.",
-        "cbu": "Ese CBU/CVU no da: tiene que tener 22 dígitos. Copialo de nuevo desde la app del banco.",
+        "cbu": "Ese CBU/CVU no da: hay un dígito mal o no tiene 22 dígitos. Copialo de nuevo desde la app del banco.",
         "alias": "Un alias tiene de 6 a 20 letras, números, puntos o guiones, sin espacios.",
-        "holderName": "El nombre del titular tiene que tener menos de 80 caracteres."
+        "holderName": "El nombre del titular tiene que tener menos de 80 caracteres.",
+        "rateLabel": "Escribí para qué es esta tarifa, hasta 60 caracteres."
       }
     },
     "profile": {

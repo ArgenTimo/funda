@@ -213,6 +213,16 @@ test.describe("public views, as the anon role", () => {
     });
   });
 
+  test("the account holder's name reaches listeners with the payout details", async () => {
+    await inRollback(async (tx) => {
+      const f = await fixture(tx);
+      await tx`insert into payout_method (owner_kind, owner_id, type, label, value, holder_name, currency)
+               values ('artist', ${f.artistId}, 'alias_cvu', '', 'ana.guitarra', 'Ana Pérez', 'ARS')`;
+      const rows = await asAnon(tx, (sp) => sp`select value, holder_name from public_payout_methods where owner_id = ${f.artistId}`);
+      expect(rows).toContainEqual({ value: "ana.guitarra", holder_name: "Ana Pérez" });
+    });
+  });
+
   test("lyrics are not readable from any view, even by name", async () => {
     await inRollback(async (tx) => {
       const error = await asAnon(tx, (sp) => sp`select lyrics_chords from public_song`).then(

@@ -73,8 +73,8 @@
         "minRequestAmountUsd": "Enter the minimum in dollars, for example 3 or 3.50.",
         "title": "Enter the song title.",
         "duration": "Write the duration as minutes:seconds, for example 3:45.",
-        "label": "Enter what this rate is for, up to 60 characters.",
-        "value": "Enter the details; links must open with https://",
+        "label": "Keep the name under 80 characters.",
+        "value": "Enter the details; links must start with https://",
         "venueId": "Pick a venue from the list.",
         "startsAt": "Enter a start date and time.",
         "endsAt": "The end must be after the start.",
@@ -88,9 +88,10 @@
         "amount": "Enter the amount, for example 50 or 1.500.",
         "tooManyRates": "That is the most rates a page can list. Delete one first.",
         "kind": "Pick how you charge from the list.",
-        "cbu": "That CBU/CVU does not check out: it must have 22 digits. Copy it again from the bank app.",
+        "cbu": "That CBU/CVU does not check out: a digit is off, or it is not 22 digits. Copy it again from the bank app.",
         "alias": "An alias has 6 to 20 letters, numbers, dots or hyphens, with no spaces.",
-        "holderName": "Keep the holder's name under 80 characters."
+        "holderName": "Keep the holder's name under 80 characters.",
+        "rateLabel": "Enter what this rate is for, up to 60 characters."
       }
     },
     "profile": {

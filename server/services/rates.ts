@@ -34,7 +34,14 @@ const itemSchema = z.object({
 });
 
 function parseItem(form: FormData, id: string): RateItem {
-  const input = parseForm(itemSchema, form);
+  let input: z.infer<typeof itemSchema>;
+  try {
+    input = parseForm(itemSchema, form);
+  } catch (error) {
+    // The payout form has a "label" too; a rate's own message says what a rate label is.
+    if (error instanceof FormError && error.field === "label") throw new FormError("label", "rateLabel");
+    throw error;
+  }
   const item: RateItem = { id, label: input.label, kind: input.kind };
   if (rateNeedsAmount(input.kind)) {
     const currency = currencyCode.safeParse(input.currency ?? "");

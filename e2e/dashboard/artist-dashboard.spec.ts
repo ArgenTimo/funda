@@ -163,6 +163,17 @@ test("rates: a free list, from a thank-you to an Argentine amount; bars see it o
   const [shown] = await sql`select rates from public_artist where id = ${artist.artistId}`;
   expect(shown!.rates.items).toHaveLength(2);
 
+  // Edit in place: the line keeps its id and its place.
+  const before = (shown!.rates.items as { id: string; label: string }[]).find((i) => i.label === "Bar night")!;
+  await open(d.rates.editLabel.replace("{label}", "Bar night"));
+  const edit = page.locator("details").filter({ has: page.getByText(d.rates.editLabel.replace("{label}", "Bar night"), { exact: true }) });
+  await edit.getByLabel(d.rates.kind).selectOption("per_hour");
+  await edit.getByLabel(d.rates.amount).fill("2.000");
+  await submit(edit.getByRole("button", { name: d.rates.save }));
+  await saved();
+  const [edited] = await sql`select rates from artist where id = ${artist.artistId}`;
+  expect(edited!.rates.items[1]).toMatchObject({ id: before.id, label: "Bar night", kind: "per_hour", amount: 200000, currency: "ARS" });
+
   // Delete takes a second tap.
   await open(d.rates.editLabel.replace("{label}", "Bar night"));
   await page.getByRole("button", { name: d.rates.deleteLabel.replace("{label}", "Bar night") }).click();
