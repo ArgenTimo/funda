@@ -264,7 +264,12 @@ test("two Start taps at once make one show, and the second gets a reason", async
 test("money goes through a venue only to the venue of that show", async () => {
   const db = handle.db;
   const me = actorOf(intruder);
-  const [venue] = await sql`select id from venue order by name limit 1`;
+  // The seed's venue with payout details (scripts/lib/seed-data.ts SAMPLE_VENUE_ADMIN).
+  const [venue] = await sql`select id from venue where slug = 'sample-bar-north'`;
+  // A venue without details would leave the night with no way to pay: refused.
+  const [bare] = await sql`insert into venue (slug, name) values (${`e2e-bare-${Date.now()}`}, 'E2E Bare') returning id`;
+  await expect(stage.startShow(db, me, form({ venueId: bare!.id, payoutMode: "via_venue" }), new Date())).rejects.toMatchObject({ reason: "venueNoDetails" });
+  await sql`delete from venue where id = ${bare!.id}`;
   const [show] = await sql`insert into performance (artist_id, venue_id, starts_at, status) values (${intruder.artistId}, ${venue!.id}, now(), 'scheduled') returning id`;
   await stage.startShow(db, me, form({ performanceId: show!.id, payoutMode: "via_venue" }), new Date());
   expect((await sql`select payout_mode, payout_venue_id from performance where id = ${show!.id}`)[0]).toEqual({ payout_mode: "via_venue", payout_venue_id: venue!.id });

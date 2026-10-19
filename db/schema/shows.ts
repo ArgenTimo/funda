@@ -98,6 +98,8 @@ export const songRequest = pgTable(
     /** SHA-256 of the status token handed to the listener's device; the token itself is not stored. */
     statusTokenHash: text("status_token_hash").notNull(),
     status: songRequestStatus("status").notNull().default("pending"),
+    /** When the receiver saw the money arrive: a played request was paid only if this is set. */
+    paidConfirmedAt: timestamp("paid_confirmed_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [

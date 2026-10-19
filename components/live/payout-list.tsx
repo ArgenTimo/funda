@@ -52,6 +52,7 @@ export function PayoutList({ methods, amount, currency }: { methods: PublicPayou
               </div>
             )}
             {method.holderName ? <p className="text-muted-foreground text-base">{t("holder", { name: method.holderName })}</p> : null}
+            {method.throughVenue ? <p className="text-muted-foreground text-base">{t("throughVenue")}</p> : null}
           </li>
         );
       })}

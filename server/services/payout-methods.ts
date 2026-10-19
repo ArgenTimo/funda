@@ -4,14 +4,20 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import { payoutMethod } from "@/db/schema";
 import { PAYMENT_LINK_HOSTS, parseAccountDetails, parseLink } from "@/lib/domain/payout-details";
-import { NotFoundError, type ArtistActor } from "./actor";
+import { NotFoundError, type ArtistActor, type VenueActor } from "./actor";
 import { currencyCode, optionalText, parseForm, requiredText, uuid } from "./forms";
 
-// Where listeners send money to this artist (docs/05). The platform only shows these.
+// Where listeners send money to this artist, or to this venue (docs/05). The platform only shows these.
 
-const owned = (actor: ArtistActor) => and(eq(payoutMethod.ownerKind, "artist"), eq(payoutMethod.ownerId, actor.artistId));
+/** An artist edits their own details; a venue admin edits the venue's, never the artist's they also are. */
+type Owner = ArtistActor | VenueActor;
+const ownerOf = (actor: Owner) => ("venueId" in actor ? { kind: "venue" as const, id: actor.venueId } : { kind: "artist" as const, id: actor.artistId });
+const owned = (actor: Owner) => {
+  const owner = ownerOf(actor);
+  return and(eq(payoutMethod.ownerKind, owner.kind), eq(payoutMethod.ownerId, owner.id));
+};
 
-export async function listPayoutMethods(db: Db, actor: ArtistActor) {
+export async function listPayoutMethods(db: Db, actor: Owner) {
   return db.select().from(payoutMethod).where(owned(actor)).orderBy(asc(payoutMethod.sort), asc(payoutMethod.createdAt));
 }
 
@@ -43,13 +49,14 @@ const methodSchema = z
     return input;
   });
 
-export async function createPayoutMethod(db: Db, actor: ArtistActor, form: FormData) {
+export async function createPayoutMethod(db: Db, actor: Owner, form: FormData) {
   const input = parseForm(methodSchema, form);
   const [{ next } = { next: 1 }] = await db
     .select({ next: sql<number>`coalesce(max(${payoutMethod.sort}), 0)::int + 1` })
     .from(payoutMethod)
     .where(owned(actor));
-  await db.insert(payoutMethod).values({ ...input, ownerKind: "artist", ownerId: actor.artistId, sort: next });
+  const owner = ownerOf(actor);
+  await db.insert(payoutMethod).values({ ...input, ownerKind: owner.kind, ownerId: owner.id, sort: next });
 }
 
 async function ownedId(id: string) {
@@ -57,7 +64,7 @@ async function ownedId(id: string) {
   return id;
 }
 
-export async function updatePayoutMethod(db: Db, actor: ArtistActor, id: string, form: FormData) {
+export async function updatePayoutMethod(db: Db, actor: Owner, id: string, form: FormData) {
   const input = parseForm(methodSchema, form);
   const rows = await db
     .update(payoutMethod)
@@ -67,7 +74,7 @@ export async function updatePayoutMethod(db: Db, actor: ArtistActor, id: string,
   if (rows.length === 0) throw new NotFoundError("payout method");
 }
 
-export async function setPayoutMethodEnabled(db: Db, actor: ArtistActor, id: string, enabled: boolean) {
+export async function setPayoutMethodEnabled(db: Db, actor: Owner, id: string, enabled: boolean) {
   const rows = await db
     .update(payoutMethod)
     .set({ enabled })
@@ -77,7 +84,7 @@ export async function setPayoutMethodEnabled(db: Db, actor: ArtistActor, id: str
 }
 
 /** Nothing references a payout method, so it can be deleted outright. */
-export async function deletePayoutMethod(db: Db, actor: ArtistActor, id: string) {
+export async function deletePayoutMethod(db: Db, actor: Owner, id: string) {
   const rows = await db
     .delete(payoutMethod)
     .where(and(eq(payoutMethod.id, await ownedId(id)), owned(actor)))

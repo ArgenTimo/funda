@@ -25,7 +25,16 @@ export type PublicArtist = {
   modules: Record<string, boolean>;
 };
 
-export type PublicPayoutMethod = { id: string; type: "mp_link" | "alias_cvu" | "paypal" | "other"; label: string; value: string; currency: string; holderName: string | null };
+/** `throughVenue`: the venue's account, tonight's money for the artist goes through it (docs/05). */
+export type PublicPayoutMethod = {
+  id: string;
+  type: "mp_link" | "alias_cvu" | "paypal" | "other";
+  label: string;
+  value: string;
+  currency: string;
+  holderName: string | null;
+  throughVenue: boolean;
+};
 
 export type LivePage = {
   artist: PublicArtist;
@@ -73,7 +82,7 @@ async function payoutMethodsFor(db: Db, artistId: string, show: { payout_mode: s
       ? sql`select id, type, label, value, currency, holder_name from public_payout_methods where owner_kind = 'venue' and owner_id = ${show.payout_venue_id} order by sort`
       : sql`select id, type, label, value, currency, holder_name from public_payout_methods where owner_kind = 'artist' and owner_id = ${artistId} order by sort`,
   );
-  return [...rows].map((r) => ({ id: r.id, type: r.type, label: r.label, value: r.value, currency: r.currency, holderName: r.holder_name }));
+  return [...rows].map((r) => ({ id: r.id, type: r.type, label: r.label, value: r.value, currency: r.currency, holderName: r.holder_name, throughVenue: Boolean(viaVenue) }));
 }
 
 const ratesForPage = (rates: Rates) => Object.fromEntries(Object.entries(rates).map(([currency, rate]) => [currency, String(rate)])) as LivePage["rates"];

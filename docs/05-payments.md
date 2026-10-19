@@ -30,7 +30,7 @@ v0.3 option: pay-first with automatic refund on decline, and queue ordered by am
 | Mode | Listener sees | Who can confirm | Money ends up |
 | --- | --- | --- | --- |
 | `artist_direct` | Artist's payout methods | Artist | Artist's (or a friend's) account |
-| `via_venue` | Venue's payout methods marked "for the artist" | Artist or venue admin | Venue's account, then cash to the artist |
+| `via_venue` | Venue's payout methods (docs/08) | The venue admin; the artist only when nobody runs the venue (docs/08) | Venue's account, then cash to the artist |
 
 ### Venue payout mode and settlement
 

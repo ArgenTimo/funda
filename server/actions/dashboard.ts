@@ -8,6 +8,7 @@ import { archiveSong, createSong, moveSong, restoreSong, updateSong } from "../s
 import { createPayoutMethod, deletePayoutMethod, setPayoutMethodEnabled, updatePayoutMethod } from "../services/payout-methods";
 import { cancelShow, createShow, createSlot, deleteSlot, updateShow } from "../services/schedule";
 import { answerBooking, answerEvent, setReviewHidden, type InboxAnswer } from "../services/inbox";
+import { confirmSettlement, disputeSettlement } from "../services/settlements";
 
 // Authenticated writes for the artist dashboard (docs/04). Each one checks the session and the
 // ownership of every id it receives before touching a row. Form actions return the refusal as data
@@ -118,4 +119,12 @@ export async function answerEventAction(form: FormData): Promise<void> {
 
 export async function hideReviewAction(form: FormData): Promise<void> {
   await runArtistAction(form, "/dashboard/inbox", (db, actor) => setReviewHidden(db, actor, id(form), form.get("hidden") === "1"));
+}
+
+export async function confirmSettlementAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/settlements", (db, actor) => confirmSettlement(db, actor, id(form)));
+}
+
+export async function disputeSettlementAction(form: FormData) {
+  return runArtistAction(form, "/dashboard/settlements", (db, actor) => disputeSettlement(db, actor, id(form), form));
 }

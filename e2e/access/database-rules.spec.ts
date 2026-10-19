@@ -171,13 +171,16 @@ test.describe("public views, as the anon role", () => {
       await tx`insert into review (artist_id, performance_id, rating, device_hash) values (${f.artistId}, ${f.showId}, 5, 'device-a')`;
       await tx`insert into vote (performance_id, song_id, device_hash) values (${f.showId}, ${f.songA}, 'device-a')`;
       const views = ["public_artist", "public_song", "public_performance", "public_payout_methods", "public_queue", "public_reviews", "public_vote_count"];
+      // The seed's venue has payout methods of its own: count only the artist's.
+      const rowsOf = (view: string) =>
+        asAnon(tx, (sp) => (view === "public_payout_methods" ? sp`select 1 from ${sp(view)} where owner_kind = 'artist'` : sp`select 1 from ${sp(view)}`));
       for (const view of views) {
-        const rows = await asAnon(tx, (sp) => sp`select 1 from ${sp(view)}`);
+        const rows = await rowsOf(view);
         expect(rows.length, `${view} before disabling`).toBeGreaterThan(0);
       }
       await tx`update account set disabled_at = now() where id = ${f.accountId}`;
       for (const view of views) {
-        const rows = await asAnon(tx, (sp) => sp`select 1 from ${sp(view)}`);
+        const rows = await rowsOf(view);
         expect(rows.length, view).toBe(0);
       }
     });
@@ -190,7 +193,7 @@ test.describe("public views, as the anon role", () => {
       await tx`update venue set claimed_by_account_id = ${f.accountId} where id = ${f.venueId}`;
       const before = await asAnon(tx, (sp) => sp`select id from public_venue`);
       expect(before.map((v) => v.id)).toContain(f.venueId);
-      const venueMethods = async () => asAnon(tx, (sp) => sp`select id from public_payout_methods where owner_kind = 'venue'`);
+      const venueMethods = async () => asAnon(tx, (sp) => sp`select id from public_payout_methods where owner_kind = 'venue' and owner_id = ${f.venueId}`);
       expect((await venueMethods()).length).toBe(1);
 
       await tx`update account set disabled_at = now() where id = ${f.accountId}`;

@@ -7,6 +7,7 @@ import { requireArtist } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { countNew } from "@/server/services/inbox";
 import { getArtist } from "@/server/services/profile";
+import { countOpenSettlements } from "@/server/services/settlements";
 
 export default async function DashboardHome({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -15,7 +16,11 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
   const actor = await requireArtist(locale);
   const sections = visibleSections(actor);
   const db = getDb();
-  const [{ slug }, fresh] = await Promise.all([getArtist(db, actor), sections.includes("inbox") ? countNew(db, actor) : Promise.resolve(0)]);
+  const [{ slug }, fresh, toConfirm] = await Promise.all([
+    getArtist(db, actor),
+    sections.includes("inbox") ? countNew(db, actor) : Promise.resolve(0),
+    sections.includes("settlements") ? countOpenSettlements(db, actor) : Promise.resolve(0),
+  ]);
   // The pages strangers see, to open and check or to share.
   const pages = [
     hasModule(actor, "artist_profile") ? { href: `/a/${slug}`, label: t("home.profileLink") } : null,
@@ -25,6 +30,12 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">{t("home.title")}</h1>
+      {toConfirm > 0 ? (
+        // Money a bar says it handed over: on the first screen, not six cards down.
+        <Link href="/dashboard/settlements" className="bg-secondary flex min-h-11 items-center rounded-lg px-4 py-3 text-base font-medium underline-offset-4 hover:underline">
+          {t("home.toConfirmBanner", { count: toConfirm })}
+        </Link>
+      ) : null}
       {hasModule(actor, "live") ? (
         <Link href="/stage" className="bg-primary text-primary-foreground flex min-h-14 items-center justify-center rounded-lg px-4 text-lg font-semibold">
           {t("home.stage")}
@@ -51,6 +62,9 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
               <span className="block text-base font-medium">{t(`sections.${section}`)}</span>
               <span className="text-muted-foreground block text-sm">{t(`home.hints.${section}`)}</span>
               {section === "inbox" && fresh > 0 ? <span className="bg-primary text-primary-foreground mt-2 inline-block rounded-full px-2 py-0.5 text-sm font-medium">{t("home.newCount", { count: fresh })}</span> : null}
+              {section === "settlements" && toConfirm > 0 ? (
+                <span className="bg-primary text-primary-foreground mt-2 inline-block rounded-full px-2 py-0.5 text-sm font-medium">{t("home.toConfirmCount", { count: toConfirm })}</span>
+              ) : null}
             </Link>
           </li>
         ))}

@@ -173,7 +173,9 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
   const [nextUp] = state.queue;
   const elapsed = current?.startedAt ? Math.max(0, Math.floor((now - Date.parse(current.startedAt)) / 1000)) : 0;
   const duration = current?.durationSec ?? null;
-  const waiting = state.feed.requests.filter((r) => r.status === "pending" || r.status === "paid_claimed").length + state.feed.tips.length;
+  // What waits for the artist's tap; payments a venue confirms are only shown.
+  const waiting =
+    state.feed.requests.filter((r) => r.status === "pending" || (r.status === "paid_claimed" && !r.venueChecks)).length + state.feed.tips.filter((tip) => !tip.venueChecks).length;
 
   const tabs: Array<{ id: Tab; label: string }> = [
     { id: "song", label: t("tabs.song") },
@@ -187,7 +189,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
       <header className="flex items-center gap-2 border-b px-3 py-1.5">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{show.venueName ?? t("street")}</p>
-          <button type="button" className="text-muted-foreground min-h-8 text-sm underline" onClick={() => setPayoutOpen((v) => !v)} aria-expanded={payoutOpen}>
+          <button type="button" className="text-muted-foreground inline-flex min-h-11 items-center text-sm underline" onClick={() => setPayoutOpen((v) => !v)} aria-expanded={payoutOpen}>
             {t(`payoutLine.${show.payoutMode}`)}
           </button>
         </div>
@@ -200,6 +202,12 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
           {endArmed ? t("endConfirm") : t("end")}
         </Button>
       </header>
+      {show.payoutMode === "via_venue" && !show.venueCanReceive ? (
+        // The venue took its details down mid-show: tonight nobody can pay until the artist switches.
+        <button type="button" onClick={() => setPayoutOpen(true)} className="bg-destructive dark:bg-destructive/60 block text-white min-h-11 w-full px-3 py-2 text-start text-sm font-medium">
+          {t("payout.venueNoDetails", { venue: show.venueName ?? "" })}
+        </button>
+      ) : null}
 
       {payoutOpen ? (
         // Over the screen, not above it: opening it mid-song must not move the lyrics.
@@ -220,6 +228,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
             <option value="via_venue">{t("payout.via_venue")}</option>
           </select>
           <p className="text-muted-foreground text-sm">{show.venueName ? t("payout.viaVenueHint", { venue: show.venueName }) : t("payout.noVenueHint")}</p>
+          {show.venueName && !show.venueCanReceive ? <p className="text-sm font-medium">{t("payout.venueNoDetails", { venue: show.venueName })}</p> : null}
           <Button type="submit" className="w-full">
             {t("payout.save")}
           </Button>
@@ -374,7 +383,8 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                     <TwoTap className="flex-1" label={t("feed.decline")} confirmLabel={t("feed.declineConfirm")} onConfirm={() => act(() => declineRequestAction(locale, r.id))} />
                   </div>
                 ) : null}
-                {r.status === "paid_claimed" ? (
+                {r.status === "paid_claimed" && r.venueChecks ? <p className="text-muted-foreground text-sm">{t("feed.venueChecks")}</p> : null}
+                {r.status === "paid_claimed" && !r.venueChecks ? (
                   <Button type="button" className="w-full" onClick={() => act(() => confirmRequestPaymentAction(locale, r.id))}>
                     {t("feed.confirmPayment")}
                   </Button>
@@ -391,14 +401,18 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                 {tip.earlier ? <p className="text-muted-foreground text-sm">{t("feed.earlier", { when: new Date(tip.createdAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) })}</p> : null}
                 {tip.comment ? <p className="text-base">{tip.comment}</p> : null}
                 {tip.contact ? <p className="text-muted-foreground text-sm break-all">{tip.contact}</p> : null}
-                <div className="flex gap-2">
-                  <Button type="button" className="flex-1" onClick={() => act(() => confirmTipAction(locale, tip.id))}>
-                    {tip.amount > 0 ? t("feed.confirmTip") : t("feed.seen")}
-                  </Button>
-                  {tip.amount > 0 ? (
-                    <TwoTap className="flex-1" label={t("feed.rejectTip")} confirmLabel={t("feed.rejectTipConfirm")} onConfirm={() => act(() => rejectTipAction(locale, tip.id))} />
-                  ) : null}
-                </div>
+                {tip.venueChecks ? (
+                  <p className="text-muted-foreground text-sm">{t("feed.venueChecks")}</p>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button type="button" className="flex-1" onClick={() => act(() => confirmTipAction(locale, tip.id))}>
+                      {tip.amount > 0 ? t("feed.confirmTip") : t("feed.seen")}
+                    </Button>
+                    {tip.amount > 0 ? (
+                      <TwoTap className="flex-1" label={t("feed.rejectTip")} confirmLabel={t("feed.rejectTipConfirm")} onConfirm={() => act(() => rejectTipAction(locale, tip.id))} />
+                    ) : null}
+                  </div>
+                )}
               </article>
             ))}
             {state.feed.reviews.map((review) => (

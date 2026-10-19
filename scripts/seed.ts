@@ -1,5 +1,5 @@
 // `pnpm db:seed` — idempotent seed of the local database: a second run adds nothing.
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { createDb } from "../db/client";
 import { account, artist, fxRate, payoutMethod, song, venue } from "../db/schema";
@@ -11,6 +11,7 @@ import {
   PLACEHOLDER_PAYOUT_METHOD,
   SEED_FX_RATES,
   PLACEHOLDER_SONGS,
+  SAMPLE_VENUE_ADMIN,
 } from "./lib/seed-data";
 import { loadLocalEnv, requireEnv } from "./lib/load-env";
 
@@ -25,7 +26,7 @@ if (!process.env.SEED_ADMIN_EMAIL) console.log(`db:seed: SEED_ADMIN_EMAIL is not
 
 const { db, close } = createDb(databaseUrl, { max: 1 });
 
-async function ensureAuthUser(): Promise<string> {
+async function ensureAuthUser(email: string): Promise<string> {
   const found = await db.execute<{ id: string }>(sql`select id from auth.users where lower(email) = ${email} limit 1`);
   if (found[0]) return found[0].id;
   // The Auth admin API directly: supabase-js needs Node 22's native WebSocket even for this call.
@@ -42,7 +43,8 @@ async function ensureAuthUser(): Promise<string> {
 const added: string[] = [];
 
 try {
-  const userId = await ensureAuthUser();
+  const userId = await ensureAuthUser(email);
+  const venueUserId = await ensureAuthUser(SAMPLE_VENUE_ADMIN.email);
 
   await db.transaction(async (tx) => {
     const newAccount = await tx
@@ -99,6 +101,31 @@ try {
     if (existingMethod.length === 0) {
       await tx.insert(payoutMethod).values({ ownerKind: "artist", ownerId: owner.id, ...PLACEHOLDER_PAYOUT_METHOD });
       added.push("placeholder payout method");
+    }
+
+    const newVenueAccount = await tx
+      .insert(account)
+      .values({ id: venueUserId, email: SAMPLE_VENUE_ADMIN.email, role: "venue_admin", modules: { venue_tips: true } })
+      .onConflictDoNothing()
+      .returning({ id: account.id });
+    if (newVenueAccount.length) added.push(`venue admin ${SAMPLE_VENUE_ADMIN.email}`);
+    // Only a venue nobody runs yet: the seed never takes a venue away from its admin.
+    const claimed = await tx
+      .update(venue)
+      .set({ claimedByAccountId: venueUserId })
+      .where(and(eq(venue.slug, SAMPLE_VENUE_ADMIN.venueSlug), isNull(venue.claimedByAccountId)))
+      .returning({ id: venue.id });
+    if (claimed[0]) {
+      added.push(`${SAMPLE_VENUE_ADMIN.venueSlug} run by ${SAMPLE_VENUE_ADMIN.email}`);
+      const venueMethod = await tx
+        .select({ id: payoutMethod.id })
+        .from(payoutMethod)
+        .where(and(eq(payoutMethod.ownerKind, "venue"), eq(payoutMethod.ownerId, claimed[0].id)))
+        .limit(1);
+      if (venueMethod.length === 0) {
+        await tx.insert(payoutMethod).values({ ownerKind: "venue", ownerId: claimed[0].id, ...SAMPLE_VENUE_ADMIN.payoutMethod });
+        added.push("placeholder venue payout method");
+      }
     }
 
     const [{ rates } = { rates: 0 }] = await tx.select({ rates: sql<number>`count(*)::int` }).from(fxRate);
