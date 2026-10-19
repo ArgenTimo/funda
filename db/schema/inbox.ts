@@ -50,6 +50,8 @@ export const bookingRequest = pgTable(
     message: text("message"),
     deviceHash: text("device_hash"),
     status: inboxRequestStatus("status").notNull().default("new"),
+    /** The show added to the schedule when the artist accepted (step 7b); cancelled with it. */
+    performanceId: uuid("performance_id").references(() => performance.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
   (t) => [index("booking_request_artist_idx").on(t.artistId, t.status)],

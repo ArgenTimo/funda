@@ -6,6 +6,7 @@ import { addRate, deleteRate, moveRate, updateRate, updateRateSharing } from "..
 import { archiveSong, createSong, moveSong, restoreSong, updateSong } from "../services/songs";
 import { createPayoutMethod, deletePayoutMethod, setPayoutMethodEnabled, updatePayoutMethod } from "../services/payout-methods";
 import { cancelShow, createShow, createSlot, deleteSlot, updateShow } from "../services/schedule";
+import { answerBooking, answerEvent, setReviewHidden, type InboxAnswer } from "../services/inbox";
 
 // Authenticated writes for the artist dashboard (docs/04). Each one checks the session and the
 // ownership of every id it receives before touching a row. Form actions return the refusal as data
@@ -97,4 +98,21 @@ export async function cancelShowAction(form: FormData): Promise<void> {
 
 export async function removeSlot(form: FormData): Promise<void> {
   await runArtistAction(form, "/dashboard/availability", (db, actor) => deleteSlot(db, actor, id(form)));
+}
+
+const answer = (form: FormData): InboxAnswer => {
+  const to = String(form.get("to") ?? "");
+  return to === "accepted" || to === "declined" || to === "cancelled" ? to : "declined";
+};
+
+export async function answerBookingAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/inbox", (db, actor) => answerBooking(db, actor, id(form), answer(form), new Date()));
+}
+
+export async function answerEventAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/inbox", (db, actor) => answerEvent(db, actor, id(form), answer(form)));
+}
+
+export async function hideReviewAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/inbox", (db, actor) => setReviewHidden(db, actor, id(form), form.get("hidden") === "1"));
 }
