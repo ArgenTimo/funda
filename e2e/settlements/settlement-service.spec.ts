@@ -93,8 +93,15 @@ test("the total is the confirmed amounts to the cent, per currency; paying out w
     const paid = await request(live.showId, songs[1]!, 1_200, "paid_claimed");
     await request(live.showId, songs[2]!, 9_999, "accepted");
 
-    // Either side may check the account (docs/05 table).
-    await stage.confirmTip(handle.db, me, byArtist);
+    // Money that reached a venue somebody runs is the venue's to confirm: an artist confirming it
+    // would write a debt the venue never agreed to (docs/08).
+    await expect(stage.confirmTip(handle.db, me, byArtist)).rejects.toMatchObject({ reason: "venueChecks" });
+    await expect(stage.confirmRequestPayment(handle.db, me, paid)).rejects.toMatchObject({ reason: "venueChecks" });
+    const feed = (await stage.getStage(handle.db, me))!.feed;
+    expect(feed.tips.find((tip) => tip.id === byArtist)).toMatchObject({ venueChecks: true });
+    // A message of 0 through the venue is still the artist's to mark as seen.
+    expect(feed.tips.find((tip) => tip.id === message)).toMatchObject({ venueChecks: false });
+    await settlements.answerVenueTip(handle.db, venue, byArtist, "confirmed");
     await settlements.answerVenueTip(handle.db, venue, byVenue, "confirmed");
     await settlements.answerVenueTip(handle.db, venue, dollars, "confirmed");
     await settlements.answerVenueTip(handle.db, venue, rejected, "rejected");
@@ -151,7 +158,7 @@ test("a dispute carries a note; the venue pays out again and the artist confirms
   const me = actorOf(artist);
   const venue = venueActor(bar);
   try {
-    await stage.confirmTip(handle.db, me, await venueTip(live.showId, 25_000));
+    await settlements.answerVenueTip(handle.db, venue, await venueTip(live.showId, 25_000), "confirmed");
     await live.end();
     const [open] = await settlementsOf(live.showId);
     // The artist cannot confirm money the venue has not said it paid.
@@ -219,5 +226,42 @@ test("stage mode says when the show's venue has no payout details for listeners"
   } finally {
     await live.end();
     await live.close();
+  }
+});
+
+test("once money is on its way, tonight's payout mode stays as it is", async () => {
+  const live = await viaVenueShow();
+  const me = actorOf(artist);
+  try {
+    // A message is not money: switching is still fine.
+    await venueTip(live.showId, 0);
+    await stage.setPayoutMode(handle.db, me, live.showId, form({ payoutMode: "artist_direct" }));
+    await stage.setPayoutMode(handle.db, me, live.showId, form({ payoutMode: "via_venue" }));
+    await venueTip(live.showId, 1_000);
+    await expect(stage.setPayoutMode(handle.db, me, live.showId, form({ payoutMode: "artist_direct" }))).rejects.toMatchObject({ reason: "moneyAlready" });
+    expect((await sql`select payout_mode from performance where id = ${live.showId}`)[0]).toEqual({ payout_mode: "via_venue" });
+  } finally {
+    await live.end();
+    await live.close();
+  }
+});
+
+test("through a venue nobody runs, the artist confirms and keeps the ledger alone", async () => {
+  const [unrun] = await sql`insert into venue (slug, name, city, country) values (${`e2e-unrun-${randomUUID().slice(0, 8)}`}, 'E2E Unrun Bar', 'Salta', 'AR') returning id`;
+  const live = await startLiveShow(artist);
+  try {
+    await sql`update performance set venue_id = ${unrun!.id}, payout_mode = 'via_venue', payout_venue_id = ${unrun!.id} where id = ${live.showId}`;
+    const [row] = await sql`
+      insert into tip (performance_id, receiver_kind, artist_id, venue_id, amount, currency, amount_usd, amount_local, local_currency, device_hash)
+      values (${live.showId}, 'venue_for_artist', ${artist.artistId}, ${unrun!.id}, 4200, 'ARS', 1, 4200, 'ARS', ${`e2e-${randomUUID()}`}) returning id`;
+    await stage.confirmTip(handle.db, actorOf(artist), row!.id as string);
+    await live.end();
+    expect(await settlementsOf(live.showId)).toEqual([expect.objectContaining({ currency: "ARS", total_local: "4200", status: "open" })]);
+  } finally {
+    await live.close();
+    await sql`delete from settlement where venue_id = ${unrun!.id}`;
+    await sql`delete from tip where venue_id = ${unrun!.id}`;
+    await sql`update performance set venue_id = null, payout_venue_id = null where venue_id = ${unrun!.id}`;
+    await sql`delete from venue where id = ${unrun!.id}`;
   }
 });

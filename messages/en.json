@@ -109,7 +109,9 @@
         "viaVenueNeedsVenue": "“Through the venue” needs a show at a venue. Pick where you play, or keep your own details.",
         "liveOff": "Live mode is off for your account. Turn it on in Settings.",
         "claimsPending": "Some payments of that show are still unchecked. Confirm or reject them first.",
-        "disputeNote": "Write what is wrong, up to 500 characters."
+        "disputeNote": "Write what is wrong, up to 500 characters.",
+        "moneyAlready": "Tonight's money already went to these details. Change it before the first tip or paid request.",
+        "venueChecks": "The venue confirms this one: it arrived in the venue's account."
       }
     },
     "profile": {
@@ -492,7 +494,8 @@
       "declineConfirm": "Tap again: not tonight",
       "rejectTipConfirm": "Tap again: not received",
       "earlier": "From an earlier show · {when}",
-      "tipConverted": "Tip: {amount} ({original})"
+      "tipConverted": "Tip: {amount} ({original})",
+      "venueChecks": "The venue checks this in its account"
     },
     "skip": "Skip this song",
     "nextWith": "Next: {title}",

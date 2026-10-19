@@ -109,7 +109,9 @@
         "viaVenueNeedsVenue": "“A través del bar” necesita un show en un bar. Elegí dónde tocás o dejá tus propios datos.",
         "liveOff": "El modo en vivo está apagado en tu cuenta. Prendelo en Ajustes.",
         "claimsPending": "Todavía hay pagos de ese show sin revisar. Confirmalos o rechazalos primero.",
-        "disputeNote": "Escribí qué está mal, hasta 500 caracteres."
+        "disputeNote": "Escribí qué está mal, hasta 500 caracteres.",
+        "moneyAlready": "La plata de esta noche ya fue a estos datos. Cambialo antes de la primera propina o pedido pago.",
+        "venueChecks": "Esto lo confirma el bar: llegó a la cuenta del bar."
       }
     },
     "profile": {
@@ -492,7 +494,8 @@
       "declineConfirm": "Tocá de nuevo: hoy no",
       "rejectTipConfirm": "Tocá de nuevo: no llegó",
       "earlier": "De un show anterior · {when}",
-      "tipConverted": "Propina: {amount} ({original})"
+      "tipConverted": "Propina: {amount} ({original})",
+      "venueChecks": "El bar lo revisa en su cuenta"
     },
     "skip": "Saltear este tema",
     "nextWith": "Siguiente: {title}",

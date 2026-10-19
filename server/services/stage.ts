@@ -7,7 +7,7 @@ import { performanceMachine } from "@/lib/domain/performance";
 import { nextPosition, planAdvance, planMove, planPlayNext, type QueueState } from "@/lib/domain/queue";
 import { songRequestMachine, type SongRequestStatus } from "@/lib/domain/song-request";
 import { setReviewHidden } from "./inbox";
-import { confirmRequestPaid, moveRequest, moveTip as moveTipRow, syncSettlements, wasPlayed, type Tx } from "./money-moves";
+import { confirmRequestPaid, moveRequest, moveTip as moveTipRow, syncSettlements, venueIsRun, wasPlayed, type Tx } from "./money-moves";
 import { NotFoundError, type ArtistActor } from "./actor";
 import { FormError, parseForm, uuid } from "./forms";
 
@@ -154,9 +154,17 @@ async function queueOf(tx: Tx, performanceId: string) {
     .where(eq(queueItem.performanceId, performanceId));
 }
 
+/**
+ * Choose where tonight's money goes. Only before any money is on its way: a tip or a request a
+ * listener may already have paid to one set of details must not be counted against the other.
+ */
 export async function setPayoutMode(db: Db, actor: ArtistActor, performanceId: string, form: FormData) {
   await db.transaction(async (tx) => {
     const show = await lockLiveShow(tx, actor, performanceId);
+    const [money] = await tx.execute<{ any: boolean }>(sql`
+      select exists (select 1 from tip where performance_id = ${performanceId} and amount > 0 and status <> 'rejected')
+          or exists (select 1 from song_request where performance_id = ${performanceId} and amount > 0 and status not in ('pending', 'declined')) as any`);
+    if (money?.any) throw new FormError("payoutMode", "moneyAlready");
     await tx.update(performance).set(parsePayout(form, show.venueId)).where(eq(performance.id, performanceId));
   });
 }
@@ -335,22 +343,34 @@ export async function declineRequest(db: Db, actor: ArtistActor, requestId: stri
   await db.transaction(async (tx) => moveRequest(tx, await lockRequest(tx, actor, requestId), "declined"));
 }
 
-/** The listener said "I sent it"; the artist saw the money arrive. */
+/** The listener said "I sent it"; the artist saw the money arrive (not when a venue that is run received it). */
 export async function confirmRequestPayment(db: Db, actor: ArtistActor, requestId: string) {
   // Paid for a song that was already played: the request is done. A via_venue show's settlement follows.
-  await db.transaction(async (tx) => confirmRequestPaid(tx, await lockRequest(tx, actor, requestId)));
+  await db.transaction(async (tx) => {
+    const request = await lockRequest(tx, actor, requestId);
+    const [show] = await tx
+      .select({ venueChecks: sql<boolean>`${performance.payoutMode} = 'via_venue' and ${venueIsRun(performance.payoutVenueId)}` })
+      .from(performance)
+      .where(eq(performance.id, request.performanceId));
+    if (show?.venueChecks) throw new FormError("status", "venueChecks");
+    await confirmRequestPaid(tx, request);
+  });
 }
 
-/** Tips the artist may confirm: to the artist, or through a venue for the artist (docs/05). */
+/** Money sent to a venue that is run, for the artist: the venue answers it. A message of 0 is still the artist's. */
+const venueChecksTip = sql<boolean>`${tip.receiverKind} = 'venue_for_artist' and ${tip.amount} > 0 and ${venueIsRun(tip.venueId)}`;
+
+/** Tips the artist may confirm: to the artist, or through a venue nobody runs for the artist (docs/05). */
 async function moveTip(db: Db, actor: ArtistActor, tipId: string, to: "confirmed" | "rejected") {
   if (!uuid.safeParse(tipId).success) throw new NotFoundError("tip");
   await db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ id: tip.id, status: tip.status, performanceId: tip.performanceId })
+      .select({ id: tip.id, status: tip.status, performanceId: tip.performanceId, venueChecks: venueChecksTip })
       .from(tip)
       .where(and(eq(tip.id, tipId), eq(tip.artistId, actor.artistId), inArray(tip.receiverKind, ["artist", "venue_for_artist"])))
       .for("update");
     if (!row) throw new NotFoundError("tip");
+    if (row.venueChecks) throw new FormError("status", "venueChecks");
     await moveTipRow(tx, row, to, actor.accountId);
   });
 }
@@ -421,9 +441,22 @@ export type StageState = {
       comment: string | null;
       contact: string | null;
       createdAt: string;
+      /** The payment went to a venue that is run: the venue confirms it, the artist only sees it. */
+      venueChecks: boolean;
     }>;
     /** `amountLocal` in `localCurrency` is what reached the account: the number to look for. */
-    tips: Array<{ id: string; amount: number; currency: string; amountLocal: number; localCurrency: string; comment: string | null; contact: string | null; createdAt: string; earlier: boolean }>;
+    tips: Array<{
+      id: string;
+      amount: number;
+      currency: string;
+      amountLocal: number;
+      localCurrency: string;
+      comment: string | null;
+      contact: string | null;
+      createdAt: string;
+      earlier: boolean;
+      venueChecks: boolean;
+    }>;
     reviews: Array<{ id: string; rating: number; text: string | null; createdAt: string }>;
   };
 };
@@ -526,6 +559,7 @@ async function getFeed(db: Db, actor: ArtistActor, showId: string): Promise<Stag
         comment: songRequest.comment,
         contact: songRequest.contact,
         createdAt: songRequest.createdAt,
+        venueChecks: sql<boolean>`${performance.payoutMode} = 'via_venue' and ${venueIsRun(performance.payoutVenueId)}`,
       })
       .from(songRequest)
       .innerJoin(performance, eq(performance.id, songRequest.performanceId))
@@ -551,6 +585,7 @@ async function getFeed(db: Db, actor: ArtistActor, showId: string): Promise<Stag
         contact: tip.contact,
         createdAt: tip.createdAt,
         performanceId: tip.performanceId,
+        venueChecks: venueChecksTip,
       })
       .from(tip)
       .where(and(eq(tip.artistId, actor.artistId), eq(tip.status, "claimed"), inArray(tip.receiverKind, ["artist", "venue_for_artist"])))

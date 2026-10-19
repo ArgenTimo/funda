@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql, type AnyColumn, type SQL } from "drizzle-orm";
 
 import type { Db } from "@/db/client";
 import { performance, queueItem, settlement, songRequest, tip } from "@/db/schema";
@@ -11,6 +11,14 @@ import { tipMachine } from "@/lib/domain/tip";
 // Callers check ownership and take the row locks; these run inside their transaction.
 
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/**
+ * Money sent "through the venue" to a venue somebody runs is that venue's to confirm: only it can see
+ * its account, and every confirmed amount becomes a debt it owes the artist (docs/08). A venue nobody
+ * runs leaves the artist to keep the ledger alone (docs/05).
+ */
+export const venueIsRun = (venueId: SQL | AnyColumn) =>
+  sql<boolean>`exists (select 1 from venue v join account a on a.id = v.claimed_by_account_id where v.id = ${venueId} and a.disabled_at is null)`;
 
 export async function moveRequest(tx: Tx, request: { id: string; status: SongRequestStatus }, to: SongRequestStatus) {
   const next = songRequestMachine.transition(request.status, to);

@@ -173,7 +173,9 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
   const [nextUp] = state.queue;
   const elapsed = current?.startedAt ? Math.max(0, Math.floor((now - Date.parse(current.startedAt)) / 1000)) : 0;
   const duration = current?.durationSec ?? null;
-  const waiting = state.feed.requests.filter((r) => r.status === "pending" || r.status === "paid_claimed").length + state.feed.tips.length;
+  // What waits for the artist's tap; payments a venue confirms are only shown.
+  const waiting =
+    state.feed.requests.filter((r) => r.status === "pending" || (r.status === "paid_claimed" && !r.venueChecks)).length + state.feed.tips.filter((tip) => !tip.venueChecks).length;
 
   const tabs: Array<{ id: Tab; label: string }> = [
     { id: "song", label: t("tabs.song") },
@@ -375,7 +377,8 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                     <TwoTap className="flex-1" label={t("feed.decline")} confirmLabel={t("feed.declineConfirm")} onConfirm={() => act(() => declineRequestAction(locale, r.id))} />
                   </div>
                 ) : null}
-                {r.status === "paid_claimed" ? (
+                {r.status === "paid_claimed" && r.venueChecks ? <p className="text-muted-foreground text-sm">{t("feed.venueChecks")}</p> : null}
+                {r.status === "paid_claimed" && !r.venueChecks ? (
                   <Button type="button" className="w-full" onClick={() => act(() => confirmRequestPaymentAction(locale, r.id))}>
                     {t("feed.confirmPayment")}
                   </Button>
@@ -392,14 +395,18 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                 {tip.earlier ? <p className="text-muted-foreground text-sm">{t("feed.earlier", { when: new Date(tip.createdAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) })}</p> : null}
                 {tip.comment ? <p className="text-base">{tip.comment}</p> : null}
                 {tip.contact ? <p className="text-muted-foreground text-sm break-all">{tip.contact}</p> : null}
-                <div className="flex gap-2">
-                  <Button type="button" className="flex-1" onClick={() => act(() => confirmTipAction(locale, tip.id))}>
-                    {tip.amount > 0 ? t("feed.confirmTip") : t("feed.seen")}
-                  </Button>
-                  {tip.amount > 0 ? (
-                    <TwoTap className="flex-1" label={t("feed.rejectTip")} confirmLabel={t("feed.rejectTipConfirm")} onConfirm={() => act(() => rejectTipAction(locale, tip.id))} />
-                  ) : null}
-                </div>
+                {tip.venueChecks ? (
+                  <p className="text-muted-foreground text-sm">{t("feed.venueChecks")}</p>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button type="button" className="flex-1" onClick={() => act(() => confirmTipAction(locale, tip.id))}>
+                      {tip.amount > 0 ? t("feed.confirmTip") : t("feed.seen")}
+                    </Button>
+                    {tip.amount > 0 ? (
+                      <TwoTap className="flex-1" label={t("feed.rejectTip")} confirmLabel={t("feed.rejectTipConfirm")} onConfirm={() => act(() => rejectTipAction(locale, tip.id))} />
+                    ) : null}
+                  </div>
+                )}
               </article>
             ))}
             {state.feed.reviews.map((review) => (
