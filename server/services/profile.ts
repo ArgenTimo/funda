@@ -3,10 +3,11 @@ import { z } from "zod";
 
 import type { Db } from "@/db/client";
 import { artist, type Socials } from "@/db/schema";
+import { socialKeys as SOCIAL_KEYS } from "@/lib/domain/socials";
 import type { ArtistActor } from "./actor";
 import { accentColor, checkbox, optionalText, optionalUrl, parseForm, requiredText } from "./forms";
 
-export const SOCIAL_KEYS = ["instagram", "tiktok", "youtube", "spotify", "facebook", "whatsapp", "website"] as const;
+export { SOCIAL_KEYS };
 
 export async function getArtist(db: Db, actor: ArtistActor) {
   const [row] = await db.select().from(artist).where(eq(artist.id, actor.artistId));

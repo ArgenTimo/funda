@@ -106,6 +106,18 @@ test("profile: save and see it after a reload", async () => {
   await expect(page.getByLabel(d.profile.social.instagram)).toHaveValue("@e2e.artist");
 });
 
+test("profile: the dashboard links to the public profile, which shows what was saved", async () => {
+  await sql`update account set modules = ${sql.json({ artist_profile: true })} where id = ${artist.accountId}`;
+  await page.goto("/en/dashboard");
+  // Live is off for this account: no link to a live page that is not there.
+  await expect(page.getByRole("link", { name: d.home.liveLink })).toHaveCount(0);
+  await page.getByRole("link", { name: d.home.profileLink, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/en/a/${artist.slug}$`));
+  await expect(page.getByText("Depressive rock in a bass-baritone")).toBeVisible();
+  await expect(page.getByRole("link", { name: /@e2e\.artist/ })).toHaveAttribute("href", "https://www.instagram.com/e2e.artist");
+  await sql`update account set modules = '{}' where id = ${artist.accountId}`;
+});
+
 test("profile: a link that is not https is refused with a reason", async () => {
   await page.goto("/en/dashboard/profile");
   // Bypass the browser's own check (pattern) to reach the server's answer.

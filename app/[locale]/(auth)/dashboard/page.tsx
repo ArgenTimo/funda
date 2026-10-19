@@ -4,6 +4,8 @@ import { Link } from "@/lib/i18n/navigation";
 import { visibleSections } from "@/components/dashboard/sections";
 import { hasModule } from "@/lib/modules";
 import { requireArtist } from "@/server/auth";
+import { getDb } from "@/server/db";
+import { getArtist } from "@/server/services/profile";
 
 export default async function DashboardHome({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -11,6 +13,12 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
   const t = await getTranslations("dashboard");
   const actor = await requireArtist(locale);
   const sections = visibleSections(actor);
+  const { slug } = await getArtist(getDb(), actor);
+  // The pages strangers see, to open and check or to share.
+  const pages = [
+    hasModule(actor, "artist_profile") ? { href: `/a/${slug}`, label: t("home.profileLink") } : null,
+    hasModule(actor, "live") ? { href: `/a/${slug}/live`, label: t("home.liveLink") } : null,
+  ].filter((p) => p !== null);
 
   return (
     <section className="space-y-4">
@@ -30,6 +38,20 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
           </li>
         ))}
       </ul>
+      {pages.length > 0 ? (
+        <div className="space-y-2">
+          <h2 className="text-lg font-semibold">{t("home.publicPages")}</h2>
+          <ul className="space-y-1">
+            {pages.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href} className="inline-flex min-h-11 items-center text-base underline underline-offset-4">
+                  {p.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 }

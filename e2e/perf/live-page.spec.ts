@@ -54,3 +54,21 @@ test("on slow mobile data the tip button is ready in under 3 seconds", async ({ 
   console.log(`live page: interactive tip button after ${elapsed} ms; scripts transferred ${Math.round(transferred / 1024)} kB`);
   expect(elapsed).toBeLessThan(3000);
 });
+
+test("on slow mobile data the profile is readable in under 3 seconds", async ({ page }) => {
+  await sql`update account set modules = ${sql.json({ artist_profile: true, live: true, tips: true })} where id = ${artist.accountId}`;
+  await page.goto(`/es/a/${artist.slug}`);
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.clearBrowserCache");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
+
+  const start = Date.now();
+  await page.goto(`/es/a/${artist.slug}`, { waitUntil: "commit" });
+  // Server HTML: the name and the way to the live show are there before any script runs.
+  await expect(page.getByRole("link", { name: /Tocando ahora/ })).toBeVisible({ timeout: 10_000 });
+  const elapsed = Date.now() - start;
+  console.log(`profile: readable after ${elapsed} ms`);
+  expect(elapsed).toBeLessThan(3000);
+});
