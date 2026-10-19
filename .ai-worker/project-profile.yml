@@ -3,19 +3,21 @@
 # The single source of project facts for every skill and hook (see project-profile.template.yml for
 # what each field means, and project-profile.schema.yml for the rules).
 #
-# HOW THIS ONE DIFFERS FROM A GENERATED PROFILE. Funda starts from an empty repository, so there was
-# nothing to detect. The `supplied` block was confirmed by the owner; the commands under `detected`
-# and `toolchain` are the ones CLAUDE.md requires build step 1 to create — DECLARED, not detected.
-# Until they exist, stop-verify reports each one as needs_toolchain rather than running it.
-# After step 1, run project-bootstrap in a session started with AI_WORKER_MODE=bootstrap: it checks
-# every command against the real package.json and corrects this file.
+# HOW THIS ONE DIFFERS FROM A GENERATED PROFILE. Funda started from an empty repository, so the first
+# version DECLARED the commands CLAUDE.md requires build step 1 to create. The `supplied` block was
+# confirmed by the owner. The bootstrap of 2026-10-18 (after step 3) checked every `detected` and
+# `toolchain` command against the real package.json and ran each one: what is left is what ran.
+#
+# input_hash: sha256 over, in this order, each file's path on its own line followed by its content —
+# .github/workflows/ci.yml, package.json, playwright.config.ts, pnpm-lock.yaml, vitest.config.ts.
+# No console config blob exists here (AI_WORKER_PROJECT_CONFIG is unset; the owner is the console).
 #
 # Protected: scope-guard refuses writes here unless AI_WORKER_MODE=bootstrap. This file names the
 # commands the gates run, so editing it is editing the gates.
 
 profile_version: 1
-generated_at: "2026-10-18T00:00:00Z"
-input_hash: null              # null until the first bootstrap computes it
+generated_at: "2026-10-18T21:40:00Z"
+input_hash: "sha256:5ac833d42ae083a3b0f17e06fc38c1ef1012bdb929a35d3a199bc9e6f8137ccc"
 
 supplied:
   project_slug: funda
@@ -27,7 +29,7 @@ supplied:
     status_map: {}
   code_host:
     kind: github
-    repository: null          # set at the first bootstrap, once the owner has created the repository
+    repository: ArgenTimo/funda   # from `git remote get-url origin`, recorded at the 2026-10-18 bootstrap
     default_branch: main
     branch_prefix: "ai/"
     reviewers: []
@@ -59,8 +61,8 @@ detected:
   package_managers: {typescript: pnpm}
 
   paths:
-    source_roots: [app, components, lib, server, db]
-    test_roots: [lib, server, components]   # Vitest, tests beside the code as *.test.ts(x)
+    source_roots: [app, components, lib, server, db, scripts]
+    test_roots: [lib, components, scripts]  # Vitest, tests beside the code as *.test.ts(x); server/ has none yet
     e2e_roots: [e2e]
     migrations_glob: "db/migrations/*.sql"
     docs_roots: [docs]
@@ -82,6 +84,7 @@ detected:
     - docs/06-i18n-and-theming.md
     - docs/07-build-plan.md
     - docs/08-decisions-and-open-questions.md
+    - docs/10-backlog.md
   has_snapshot_baselines: false
   has_property_tests: false
 
@@ -91,7 +94,7 @@ toolchain:
     test_changed: "pnpm exec vitest run --changed"
     lint: "pnpm lint"
     typecheck: "pnpm typecheck"
-    coverage: "pnpm exec vitest run --coverage"
+    coverage: null            # `vitest run --coverage` fails: @vitest/coverage-v8 is not installed
     property: null
     e2e: "pnpm test:e2e"
     sast: null
