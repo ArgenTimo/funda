@@ -32,4 +32,7 @@ export function publicDeps(): PipelineDeps {
 export const LIMITS = {
   vote: { perDeviceHour: 60, perIpHour: 600 },
   tip: { perDeviceHour: 10, perIpHour: 60 },
+  request: { perDeviceHour: 3, perIpHour: 30 },
+  requestPaid: { perDeviceHour: 20, perIpHour: 200 },
+  review: { perDeviceHour: 5, perIpHour: 50 },
 } as const;

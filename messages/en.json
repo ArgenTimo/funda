@@ -474,7 +474,74 @@
       },
       "converted": "That is {amount} at today's rate.",
       "copyAmount": "Copy the amount",
-      "payTitlePesos": "Send {amount} in pesos"
+      "payTitlePesos": "Send {amount} in pesos",
+      "leaveTip": "Leave a tip",
+      "messageHint": "The artist will read your message."
+    },
+    "request": {
+      "title": "Request a song",
+      "hint": "The artist accepts first; only then you are asked to pay.",
+      "song": "Song",
+      "pick": "Choose a song",
+      "amount": "Your offer in {currency}",
+      "minimum": "Minimum about {amount} ({usd})",
+      "noMinimum": "No minimum: offer what you like, or nothing.",
+      "comment": "Dedication (optional)",
+      "commentExample": "For María, happy birthday",
+      "contact": "Your contact (optional)",
+      "send": "Send the request",
+      "sending": "Sending…",
+      "acceptFirst": "Nothing is charged now.",
+      "status": {
+        "pending": "Waiting for the artist…",
+        "accepted": "{position, plural, =0 {Your song is playing!} other {Accepted! You are number # in line}}",
+        "declined": "Not tonight. Nothing was paid.",
+        "paid_claimed": "Thanks! The artist will confirm the payment. {position, plural, =0 {Your song is playing!} other {You are number # in line}}",
+        "paid_confirmed": "{position, plural, =0 {Your song is playing!} other {Paid ✓ — you are number # in line}}",
+        "played": "Your song was played. Thanks!",
+        "not_played": "It was not played tonight."
+      },
+      "payNow": "Now send {amount}:",
+      "sent": "I sent it",
+      "another": "Request another song",
+      "errors": {
+        "generic": "Something went wrong. Try again.",
+        "offline": "No connection. Check the signal and tap again.",
+        "rate_limited": "You sent a few already. Try again in a while.",
+        "turnstile": "We could not check you are a person. Tap again.",
+        "not_found": "This show is not on any more.",
+        "invalid": "Pick a song and check the amount.",
+        "not_requestable": "That song cannot be requested tonight.",
+        "no_payout": "The artist takes free requests only right now.",
+        "below_minimum": "That is below the minimum for this song.",
+        "too_much": "That amount looks like a typo. Check it.",
+        "fx_unavailable": "Exchange rates are not available right now.",
+        "window_closed": "Reviews close 12 hours after the show.",
+        "already_reviewed": "You already reviewed this show."
+      }
+    },
+    "review": {
+      "title": "How was the show?",
+      "stars": "Rating",
+      "starLabel": "{n, plural, one {# star} other {# stars}}",
+      "text": "A few words (optional)",
+      "send": "Send the review",
+      "thanks": "Thanks for the review!",
+      "errors": {
+        "generic": "Something went wrong. Try again.",
+        "offline": "No connection. Check the signal and tap again.",
+        "rate_limited": "You sent a few already. Try again in a while.",
+        "turnstile": "We could not check you are a person. Tap again.",
+        "not_found": "This show is not on any more.",
+        "invalid": "Pick a song and check the amount.",
+        "not_requestable": "That song cannot be requested tonight.",
+        "no_payout": "The artist takes free requests only right now.",
+        "below_minimum": "That is below the minimum for this song.",
+        "too_much": "That amount looks like a typo. Check it.",
+        "fx_unavailable": "Exchange rates are not available right now.",
+        "window_closed": "Reviews close 12 hours after the show.",
+        "already_reviewed": "You already reviewed this show."
+      }
     }
   }
 }

@@ -9,6 +9,7 @@ import { convertMinor, MAX_TIP_USD, type Rates } from "@/lib/domain/fx";
 import { hasModule, normalizeModules } from "@/lib/modules";
 import { PublicActionError } from "@/lib/public-action";
 import { getRates } from "./fx";
+import { reviewableShow } from "./listener-requests";
 import { getPublicLiveState, type PublicLiveState } from "./live-state";
 
 // What a listener sees and does on the live page (docs/01 "Listener — live page"). Every read here
@@ -30,7 +31,11 @@ export type LivePage = {
   artist: PublicArtist;
   state: PublicLiveState | null;
   nextShow: { startsAt: string; venueName: string | null } | null;
-  songs: Array<{ id: string; title: string; originalArtist: string | null }>;
+  songs: Array<{ id: string; title: string; originalArtist: string | null; requestable: boolean; minUsd: number | null }>;
+  /** A show a listener may still review: playing now, or ended less than 12 hours ago. */
+  reviewShowId: string | null;
+  /** The show ended a moment ago: say so instead of "not playing". */
+  justEnded: boolean;
   /** Where money goes tonight; empty means no tip option at all (docs/08). */
   payoutMethods: PublicPayoutMethod[];
   /** Units per USD, as strings (bigint does not cross into the page). */
@@ -82,19 +87,31 @@ export async function getLivePage(db: Db, slug: string, now: Date): Promise<Live
   const show = await liveShow(db, artist.id);
   const [state, songs, next, methods, table] = await Promise.all([
     show ? getPublicLiveState(db, show.id) : Promise.resolve(null),
-    db.execute<{ id: string; title: string; original_artist: string | null }>(sql`select id, title, original_artist from public_song where artist_id = ${artist.id} order by sort, title`),
+    db.execute<{ id: string; title: string; original_artist: string | null; requestable: boolean; min_request_amount_usd: number | null }>(
+      sql`select id, title, original_artist, requestable, min_request_amount_usd from public_song where artist_id = ${artist.id} order by sort, title`,
+    ),
     db.execute<{ starts_at: Date; venue_name: string | null }>(sql`
       select p.starts_at, v.name as venue_name from public_performance p left join public_venue v on v.id = p.venue_id
       where p.artist_id = ${artist.id} and p.status = 'scheduled' and p.starts_at >= ${now.toISOString()} order by p.starts_at limit 1`),
-    hasModule(artist, "tips") ? payoutMethodsFor(db, artist.id, show) : Promise.resolve([]),
+    // Paid requests need the details too, even with the case turned off.
+    hasModule(artist, "tips") || hasModule(artist, "requests") ? payoutMethodsFor(db, artist.id, show) : Promise.resolve([]),
     getRates(db, now),
   ]);
+  const reviewShowId = await reviewableShow(db, artist.id, now);
   const [upcoming] = next;
   return {
     artist,
     state,
     nextShow: upcoming ? { startsAt: new Date(upcoming.starts_at).toISOString(), venueName: upcoming.venue_name } : null,
-    songs: [...songs].map((s) => ({ id: s.id, title: s.title, originalArtist: s.original_artist })),
+    songs: [...songs].map((s) => ({
+      id: s.id,
+      title: s.title,
+      originalArtist: s.original_artist,
+      requestable: s.requestable,
+      minUsd: s.min_request_amount_usd === null ? null : Number(s.min_request_amount_usd),
+    })),
+    reviewShowId,
+    justEnded: !show && reviewShowId !== null,
     payoutMethods: methods,
     rates: ratesForPage(table.rates),
   };

@@ -32,6 +32,9 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
+  // Even after a failure: a rate dated in the future would make every stored rate look fresh.
+  if (sql) await sql`delete from fx_rate where source in ('e2e', 'e2e-refresh')`;
+  resetRateRefresh();
   if (artist) await deleteTestArtist(sql, artist);
   await handle?.close();
   await sql?.end();
@@ -95,6 +98,4 @@ test("rates: fresh ones are used as they are; stale ones are served while a refr
   expect(calls).toBe(1);
   release();
   await expect.poll(async () => (await getRates(handle.db, later, fetcher)).rates.UYU).toBe(4_100_000_000n);
-  await sql`delete from fx_rate where source in ('e2e', 'e2e-refresh')`;
-  resetRateRefresh();
 });

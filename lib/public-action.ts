@@ -46,12 +46,18 @@ function cookieValue(header: string | null, name: string): string | undefined {
  * whatever x-forwarded-for the client sent, so the trustworthy entry is counted from the right:
  * `TRUSTED_PROXY_HOPS` (default 1, Cloud Run without a load balancer) entries from the end.
  */
-export function clientIp(req: Request, hops = Number(process.env.TRUSTED_PROXY_HOPS ?? 1)): string | null {
+export function clientIp(req: Request, hops = trustedHops()): string | null {
   const entries = (req.headers.get("x-forwarded-for") ?? "")
     .split(",")
     .map((e) => e.trim())
     .filter(Boolean);
   return entries[entries.length - Math.max(1, hops)] ?? null;
+}
+
+/** A missing or malformed setting means one hop, never "no IP" (which would switch the limit off). */
+function trustedHops(): number {
+  const value = Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? "", 10);
+  return Number.isInteger(value) && value >= 1 ? value : 1;
 }
 
 /** The body as text, refused past `max` bytes without reading the rest. */

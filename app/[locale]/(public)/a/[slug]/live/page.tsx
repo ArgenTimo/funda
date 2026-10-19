@@ -4,7 +4,10 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 
 import { LiveShow } from "@/components/live/live-show";
+import { RequestSong } from "@/components/live/request-song";
+import { ReviewForm } from "@/components/live/review-form";
 import { TipCase } from "@/components/live/tip-case";
+import { hasModule } from "@/lib/modules";
 import { DEFAULT_TIME_ZONE } from "@/lib/time";
 import { getDb } from "@/server/db";
 import { getLivePageCached } from "@/server/services/listener";
@@ -35,22 +38,34 @@ export default async function LivePage({ params }: Props) {
   const when = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
 
   const tipCase =
-    page.payoutMethods.length > 0 ? (
+    hasModule(page.artist, "tips") && page.payoutMethods.length > 0 ? (
       <TipCase artistSlug={page.artist.slug} methods={page.payoutMethods} rates={page.rates} locale={locale} siteKey={siteKey} />
     ) : null;
+
+  const live = page.state?.status === "live" ? page.state : null;
+  const requestable = page.songs.filter((s) => s.requestable).map(({ id, title, minUsd }) => ({ id, title, minUsd }));
+  const extras = (
+    <>
+      {live && hasModule(page.artist, "requests") && requestable.length > 0 ? (
+        <RequestSong performanceId={live.performanceId} songs={requestable} methods={page.payoutMethods} rates={page.rates} locale={locale} siteKey={siteKey} />
+      ) : null}
+      {page.reviewShowId ? <ReviewForm performanceId={page.reviewShowId} siteKey={siteKey} /> : null}
+    </>
+  );
 
   return (
     <NextIntlClientProvider messages={{ live: all.live }}>
       <div className="space-y-8">
         <p className="text-base font-medium">{page.artist.displayName}</p>
         {page.state ? (
-          <LiveShow initial={page.state} songs={page.songs} realtime={realtime} siteKey={siteKey}>
+          <LiveShow initial={page.state} songs={page.songs.map(({ id, title, originalArtist }) => ({ id, title, originalArtist }))} realtime={realtime} siteKey={siteKey} after={extras}>
             {tipCase}
           </LiveShow>
         ) : (
           <>
             <section className="space-y-1">
-              <h1 className="text-2xl font-semibold">{t("notPlaying")}</h1>
+              <h1 className="text-2xl font-semibold">{page.justEnded ? t("ended") : t("notPlaying")}</h1>
+              {page.justEnded ? <p className="text-muted-foreground text-base">{t("endedHint")}</p> : null}
               {page.nextShow ? (
                 <p className="text-muted-foreground text-base">
                   {t("nextShow", { when: when.format(new Date(page.nextShow.startsAt)), venue: page.nextShow.venueName ?? t("noVenue") })}
@@ -58,6 +73,7 @@ export default async function LivePage({ params }: Props) {
               ) : null}
             </section>
             {tipCase}
+            {extras}
           </>
         )}
       </div>

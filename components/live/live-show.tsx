@@ -39,6 +39,7 @@ export function LiveShow({
   realtime,
   siteKey,
   children,
+  after,
 }: {
   initial: PublicLiveState;
   songs: Song[];
@@ -46,6 +47,8 @@ export function LiveShow({
   siteKey: string;
   /** The virtual case: between now playing and the votes, so it is on the first screen. */
   children?: React.ReactNode;
+  /** Requests and the review form, after the votes. */
+  after?: React.ReactNode;
 }) {
   const t = useTranslations("live");
   const [state, setState] = useState(initial);
@@ -59,12 +62,31 @@ export function LiveShow({
 
   useEffect(() => {
     let joined = false;
-    const poll = async () => {
+    // One read in flight at a time, at most one a second; a signal during a read asks for one more
+    // afterwards. A burst of messages (votes, or anyone sending on the public channel) is one read.
+    let inFlight = false;
+    let again = false;
+    let last = 0;
+    const poll = async (): Promise<void> => {
+      if (inFlight) {
+        again = true;
+        return;
+      }
+      inFlight = true;
+      const wait = last + 1000 - Date.now();
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
       try {
+        last = Date.now();
         const response = await fetch(`/api/p/${showId}/state`, { cache: "no-store" });
         if (response.ok) setState((await response.json()) as PublicLiveState);
       } catch {
         // Offline for a moment; the next poll tries again.
+      } finally {
+        inFlight = false;
+        if (again) {
+          again = false;
+          void poll();
+        }
       }
     };
     const sub = listen({
@@ -180,6 +202,7 @@ export function LiveShow({
           </ul>
         </section>
       ) : null}
+      {after}
     </>
   );
 }
