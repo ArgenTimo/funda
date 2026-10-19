@@ -5,7 +5,7 @@
 # hook that always exits 0 has a perfectly stable digest.
 manifest_version: 1
 template_revision: funda-1
-built_at_revision: uncommitted
+built_at_revision: 563bfe4
 file_count: 153
 files:
   .claude/agents/README.md: sha256:420ba3994042480fcaa7f47c2dcb409c82e4e84130df920c723e856b5167a4b8
@@ -94,7 +94,7 @@ files:
   .ai-worker/funda-invariants.json: sha256:d1857e4454235c268a84816559306843899f1130031cd033f79f35caf8989ce7
   .ai-worker/project-profile.schema.yml: sha256:6ab7c3db2b2bb2aa8886623758f3d6a647e2a3b69e9e35779f9a73c3e7b3e43a
   .ai-worker/project-profile.template.yml: sha256:b4d6121697037b1dd7ab426280a4e54b5dfee44037c701f71ffc4adcc2e4244e
-  .ai-worker/project-profile.yml: sha256:e72b18c863cf596001eabbbd7281c681f8cf5e7b953da640040936ef2f9abea4
+  .ai-worker/project-profile.yml: sha256:b2708e2c47fc27e4ce33474bd3de1d8c7992e514d8c61341b0899999953655b0
   .ai-worker/protected-paths.txt: sha256:ca7f14ef17848da627eb76b135b99ed4a23f5f8987266ce02165106f787984e0
   .ai-worker/skills-parked/README.md: sha256:f1824febf67aad33f7258cbd0a27f30e7afd715e83d68223b925c75176f44abe
   .ai-worker/skills-parked/absent-versus-unavailable/SKILL.md: sha256:8f36dc1b54240151eeccf6a4db7ba4ba0c4b3bb64c8f6e451d2d7f0d57655e77

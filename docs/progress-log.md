@@ -10,3 +10,4 @@ every session.
 | 2026-10-18 | step 1 | scaffold | done | #1 | Next.js 16 + next-intl (en, es) + theme cookie + local Supabase/Drizzle; every CLAUDE.md script works; 25 unit and 9 e2e tests; JS budget open in docs/08 |
 | 2026-10-18 | step 2 | schema and access | done | #2 | 20 tables with RLS and no policies; 7 public views; DB-enforced fairness and money rules; seed: tsimaphei, 30 songs, 3 venues; 155 unit and 26 e2e tests |
 | 2026-10-18 | step 3 | auth and artist dashboard | done | #3 | Magic-link sign-in for existing accounts; dashboard: profile, rates, repertoire with private lyrics, payouts, schedule, availability, settings; ownership tested for every id; 201 unit and 50 e2e tests |
+| 2026-10-18 | bootstrap | project profile | done | #4 | Repository recorded (ArgenTimo/funda); input hash set; coverage command removed (no @vitest/coverage-v8); test roots corrected; every toolchain command ran green, e2e 50 passed |
