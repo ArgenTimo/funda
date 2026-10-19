@@ -19,4 +19,11 @@ describe("visibleSections", () => {
     expect(visibleSections({ modules: { booking: true } })).toContain("availability");
     expect(visibleSections({ modules: { tips: true } })).not.toContain("availability");
   });
+
+  it("shows the inbox when anything can land in it", () => {
+    expect(visibleSections({ modules: { booking: true } })[0]).toBe("inbox");
+    expect(visibleSections({ modules: { events: true } })).toContain("inbox");
+    expect(visibleSections({ modules: { live: true } })).toContain("inbox");
+    expect(visibleSections({ modules: { tips: true } })).not.toContain("inbox");
+  });
 });

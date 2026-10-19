@@ -11,7 +11,7 @@ import { DEFAULT_TIME_ZONE, utcToZonedLocal } from "@/lib/time";
 import { addShow, cancelShowAction, saveShow } from "@/server/actions/dashboard";
 import { requireArtist } from "@/server/auth";
 import { getDb } from "@/server/db";
-import { listShows, listVenues } from "@/server/services/schedule";
+import { listPrivateEvents, listShows, listVenues } from "@/server/services/schedule";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ status?: string; error?: string }> };
 
@@ -48,7 +48,8 @@ export default async function SchedulePage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const db = getDb();
   const actor = await requireArtist(locale);
-  const [{ upcoming, past }, venues] = await Promise.all([listShows(db, actor, new Date()), listVenues(db)]);
+  const [{ upcoming, past }, venues, privateEvents] = await Promise.all([listShows(db, actor, new Date()), listVenues(db), listPrivateEvents(db, actor, new Date())]);
+  const tInbox = await getTranslations("dashboard.inbox");
   const t = await getTranslations("dashboard.schedule");
   const when = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: DEFAULT_TIME_ZONE });
 
@@ -90,6 +91,19 @@ export default async function SchedulePage({ params, searchParams }: Props) {
             </li>
           ))}
         </ul>
+      ) : null}
+      {privateEvents.length > 0 ? (
+        <section className="space-y-2" aria-labelledby="private-events">
+          <h2 id="private-events" className="text-lg font-medium">{t("privateEvents")}</h2>
+          <p className="text-muted-foreground text-base">{t("privateEventsHint")}</p>
+          <ul className="divide-y rounded-lg border">
+            {privateEvents.map((e) => (
+              <li key={e.id} className="p-3 text-base">
+                {t("showLine", { when: when.format(e.startsAt), venue: `${tInbox(`types.${e.eventType}`)} · ${e.city}` })}
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       <details className="rounded-lg border p-4" open={upcoming.length === 0}>
         <summary className="min-h-11 cursor-pointer text-lg font-medium">{t("add")}</summary>

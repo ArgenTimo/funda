@@ -39,6 +39,7 @@
     "signOut": "Sign out",
     "navLabel": "Dashboard sections",
     "sections": {
+      "inbox": "Inbox",
       "profile": "Profile",
       "rates": "Rates",
       "repertoire": "Repertoire",
@@ -50,6 +51,7 @@
     "home": {
       "title": "Your dashboard",
       "hints": {
+        "inbox": "Requests from bars and events, reviews",
         "profile": "Name, photo, bio, socials",
         "rates": "What you charge; only bars see it",
         "repertoire": "Songs, lyrics and chords",
@@ -61,7 +63,8 @@
       "stage": "Go on stage",
       "publicPages": "Your public pages",
       "profileLink": "Public profile",
-      "liveLink": "Live page (the stage QR)"
+      "liveLink": "Live page (the stage QR)",
+      "newCount": "{count, plural, one {# new request} other {# new requests}}"
     },
     "feedback": {
       "saved": "Saved.",
@@ -254,7 +257,9 @@
       "past": "Past and cancelled",
       "cancelConfirm": "Tap again to cancel the show",
       "cancelLabel": "Cancel {show}",
-      "cancelConfirmLabel": "Tap again to cancel {show}"
+      "cancelConfirmLabel": "Tap again to cancel {show}",
+      "privateEvents": "Private events",
+      "privateEventsHint": "Accepted in your inbox. Only you see them."
     },
     "availability": {
       "title": "Availability",
@@ -308,6 +313,53 @@
         "map": "The live-music map, coming soon"
       },
       "save": "Save settings"
+    },
+    "inbox": {
+      "title": "Inbox",
+      "lead": "Answer people at their contact; here you keep track of what you said.",
+      "empty": "Nothing here yet. Requests from your booking page and event form, and reviews from your shows, land here.",
+      "bookings": "From bars",
+      "events": "Private events",
+      "reviews": "Reviews",
+      "status": {
+        "new": "New",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "cancelled": "Cancelled"
+      },
+      "until": "until {time}",
+      "message": "“{message}”",
+      "contact": "Contact: {contact}",
+      "write": {
+        "whatsapp": "Write on WhatsApp",
+        "instagram": "Open Instagram",
+        "email": "Send an email"
+      },
+      "accept": "Accept",
+      "acceptBooking": "Accept and add to my schedule",
+      "decline": "Decline",
+      "declineConfirm": "Tap again to decline",
+      "cancel": "Cancel",
+      "cancelConfirm": "Tap again to cancel",
+      "inSchedule": "In your schedule.",
+      "eventLine": "{type} · {duration}",
+      "hours": "{hours, plural, one {# hour} other {# hours}}",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "budget": "Budget: {amount}",
+      "types": {
+        "corporate": "Company party",
+        "birthday": "Birthday",
+        "wedding": "Wedding",
+        "other": "Something else"
+      },
+      "fromVenue": "From a venue",
+      "fromListener": "From the audience",
+      "hidden": "Hidden from your pages",
+      "hide": "Hide",
+      "show": "Show again",
+      "noText": "No words, only stars.",
+      "ratingLabel": "{n, plural, one {# star of 5} other {# stars of 5}}",
+      "tellThem": "Let them know at their contact: Funda does not tell them."
     }
   },
   "stage": {

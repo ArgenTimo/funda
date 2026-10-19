@@ -1,0 +1,2 @@
+ALTER TABLE "booking_request" ADD COLUMN "performance_id" uuid;--> statement-breakpoint
+ALTER TABLE "booking_request" ADD CONSTRAINT "booking_request_performance_id_performance_id_fk" FOREIGN KEY ("performance_id") REFERENCES "public"."performance"("id") ON DELETE set null ON UPDATE no action;

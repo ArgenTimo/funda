@@ -1,11 +1,13 @@
 "use server";
 
 import { runArtistAction } from "./run";
+import { FormError } from "../services/forms";
 import { updateProfile } from "../services/profile";
 import { addRate, deleteRate, moveRate, updateRate, updateRateSharing } from "../services/rates";
 import { archiveSong, createSong, moveSong, restoreSong, updateSong } from "../services/songs";
 import { createPayoutMethod, deletePayoutMethod, setPayoutMethodEnabled, updatePayoutMethod } from "../services/payout-methods";
 import { cancelShow, createShow, createSlot, deleteSlot, updateShow } from "../services/schedule";
+import { answerBooking, answerEvent, setReviewHidden, type InboxAnswer } from "../services/inbox";
 
 // Authenticated writes for the artist dashboard (docs/04). Each one checks the session and the
 // ownership of every id it receives before touching a row. Form actions return the refusal as data
@@ -97,4 +99,23 @@ export async function cancelShowAction(form: FormData): Promise<void> {
 
 export async function removeSlot(form: FormData): Promise<void> {
   await runArtistAction(form, "/dashboard/availability", (db, actor) => deleteSlot(db, actor, id(form)));
+}
+
+/** An unknown answer is refused, never read as "declined": that would be a final answer to a stranger. */
+const answer = (form: FormData): InboxAnswer => {
+  const to = String(form.get("to") ?? "");
+  if (to === "accepted" || to === "declined" || to === "cancelled") return to;
+  throw new FormError("status");
+};
+
+export async function answerBookingAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/inbox", async (db, actor) => answerBooking(db, actor, id(form), answer(form), new Date()));
+}
+
+export async function answerEventAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/inbox", async (db, actor) => answerEvent(db, actor, id(form), answer(form)));
+}
+
+export async function hideReviewAction(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/inbox", (db, actor) => setReviewHidden(db, actor, id(form), form.get("hidden") === "1"));
 }

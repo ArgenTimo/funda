@@ -39,6 +39,7 @@
     "signOut": "Salir",
     "navLabel": "Secciones del panel",
     "sections": {
+      "inbox": "Bandeja de entrada",
       "profile": "Perfil",
       "rates": "Tarifas",
       "repertoire": "Repertorio",
@@ -50,6 +51,7 @@
     "home": {
       "title": "Tu panel",
       "hints": {
+        "inbox": "Pedidos de bares y eventos, reseñas",
         "profile": "Nombre, foto, bio, redes",
         "rates": "Lo que cobrás; solo lo ven los bares",
         "repertoire": "Canciones, letras y acordes",
@@ -61,7 +63,8 @@
       "stage": "Ir al escenario",
       "publicPages": "Tus páginas públicas",
       "profileLink": "Perfil público",
-      "liveLink": "Página en vivo (el QR del escenario)"
+      "liveLink": "Página en vivo (el QR del escenario)",
+      "newCount": "{count, plural, one {# pedido nuevo} other {# pedidos nuevos}}"
     },
     "feedback": {
       "saved": "Guardado.",
@@ -254,7 +257,9 @@
       "past": "Pasados y cancelados",
       "cancelConfirm": "Tocá de nuevo para cancelar el show",
       "cancelLabel": "Cancelar {show}",
-      "cancelConfirmLabel": "Tocá de nuevo para cancelar {show}"
+      "cancelConfirmLabel": "Tocá de nuevo para cancelar {show}",
+      "privateEvents": "Eventos privados",
+      "privateEventsHint": "Aceptados en tu bandeja. Solo los ves vos."
     },
     "availability": {
       "title": "Disponibilidad",
@@ -308,6 +313,53 @@
         "map": "El mapa de música en vivo, llega pronto"
       },
       "save": "Guardar ajustes"
+    },
+    "inbox": {
+      "title": "Bandeja de entrada",
+      "lead": "Respondé a cada persona en su contacto; acá llevás la cuenta de lo que dijiste.",
+      "empty": "Todavía no hay nada. Acá llegan los pedidos de tu página para bares y del formulario de eventos, y las reseñas de tus shows.",
+      "bookings": "De bares",
+      "events": "Eventos privados",
+      "reviews": "Reseñas",
+      "status": {
+        "new": "Nuevo",
+        "accepted": "Aceptado",
+        "declined": "Rechazado",
+        "cancelled": "Cancelado"
+      },
+      "until": "hasta las {time}",
+      "message": "“{message}”",
+      "contact": "Contacto: {contact}",
+      "write": {
+        "whatsapp": "Escribir por WhatsApp",
+        "instagram": "Abrir Instagram",
+        "email": "Mandar un mail"
+      },
+      "accept": "Aceptar",
+      "acceptBooking": "Aceptar y sumar a mi agenda",
+      "decline": "Rechazar",
+      "declineConfirm": "Tocá de nuevo para rechazar",
+      "cancel": "Cancelar",
+      "cancelConfirm": "Tocá de nuevo para cancelar",
+      "inSchedule": "Está en tu agenda.",
+      "eventLine": "{type} · {duration}",
+      "hours": "{hours, plural, one {# hora} other {# horas}}",
+      "guests": "{count, plural, one {# invitado} other {# invitados}}",
+      "budget": "Presupuesto: {amount}",
+      "types": {
+        "corporate": "Fiesta de empresa",
+        "birthday": "Cumpleaños",
+        "wedding": "Casamiento",
+        "other": "Otra cosa"
+      },
+      "fromVenue": "De un bar",
+      "fromListener": "Del público",
+      "hidden": "Oculta en tus páginas",
+      "hide": "Ocultar",
+      "show": "Mostrar de nuevo",
+      "noText": "Sin palabras, solo estrellas.",
+      "ratingLabel": "{n, plural, one {# estrella de 5} other {# estrellas de 5}}",
+      "tellThem": "Avisale en su contacto: Funda no le avisa."
     }
   },
   "stage": {

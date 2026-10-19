@@ -1,8 +1,8 @@
-import { and, asc, desc, eq, gte, isNotNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Db } from "@/db/client";
-import { availabilitySlot, performance, venue } from "@/db/schema";
+import { availabilitySlot, bookingRequest, eventRequest, performance, venue } from "@/db/schema";
 import { performanceMachine } from "@/lib/domain/performance";
 import { NotFoundError, type ArtistActor } from "./actor";
 import { DEFAULT_TIME_ZONE, nextWeekday, zonedSpan } from "@/lib/time";
@@ -16,13 +16,31 @@ export async function listVenues(db: Db) {
 
 export async function listShows(db: Db, actor: ArtistActor, now: Date) {
   const shows = await db
-    .select({ id: performance.id, startsAt: performance.startsAt, endsAt: performance.endsAt, status: performance.status, venueId: performance.venueId, venueName: venue.name })
+    .select({
+      id: performance.id,
+      startsAt: performance.startsAt,
+      endsAt: performance.endsAt,
+      status: performance.status,
+      venueId: performance.venueId,
+      // A night accepted from the inbox at a bar Funda does not know keeps the name the bar gave.
+      venueName: sql<string | null>`coalesce(${venue.name}, ${bookingRequest.venueName})`,
+    })
     .from(performance)
     .leftJoin(venue, eq(venue.id, performance.venueId))
+    .leftJoin(bookingRequest, eq(bookingRequest.performanceId, performance.id))
     .where(eq(performance.artistId, actor.artistId))
     .orderBy(desc(performance.startsAt));
   const isUpcoming = (s: (typeof shows)[number]) => s.status === "live" || (s.status === "scheduled" && (s.endsAt ?? s.startsAt) >= now);
   return { upcoming: shows.filter(isUpcoming).reverse(), past: shows.filter((s) => !isUpcoming(s)).slice(0, 20) };
+}
+
+/** Accepted private events still ahead: only the artist sees them, so a bar is not booked on top. */
+export async function listPrivateEvents(db: Db, actor: ArtistActor, now: Date) {
+  return db
+    .select({ id: eventRequest.id, startsAt: eventRequest.startsAt, durationMin: eventRequest.durationMin, eventType: eventRequest.eventType, city: eventRequest.city })
+    .from(eventRequest)
+    .where(and(eq(eventRequest.artistId, actor.artistId), eq(eventRequest.status, "accepted"), gte(eventRequest.startsAt, now)))
+    .orderBy(asc(eventRequest.startsAt));
 }
 
 const showSchema = z.object({
