@@ -331,8 +331,8 @@
     "endConfirm": "Tap again to end",
     "payout": {
       "label": "Where listeners send money",
-      "artist_direct": "Money: my details",
-      "via_venue": "Money: through the venue",
+      "artist_direct": "My own details",
+      "via_venue": "Through the venue",
       "save": "Save",
       "viaVenueHint": "Through the venue means {venue}'s details.",
       "noVenueHint": "This show has no venue, so the money goes to your own details."
@@ -386,12 +386,20 @@
       "rejectTip": "Not received",
       "seen": "Seen",
       "rating": "{rating} of 5 stars",
-      "hide": "Hide this review"
+      "hide": "Hide this review",
+      "declineConfirm": "Tap again: not tonight",
+      "rejectTipConfirm": "Tap again: not received",
+      "earlier": "From an earlier show · {when}"
     },
-    "skip": "Skip",
+    "skip": "Skip this song",
     "nextWith": "Next: {title}",
     "finishSong": "Finish song",
-    "startFirst": "Start the first song",
-    "offline": "No connection. Check the Wi-Fi and tap again."
+    "offline": "No connection. Check the Wi-Fi and tap again.",
+    "playNextShort": "Next",
+    "startWith": "Start: {title}",
+    "payoutLine": {
+      "artist_direct": "Money: my details",
+      "via_venue": "Money: through the venue"
+    }
   }
 }

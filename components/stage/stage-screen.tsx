@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronsUp, Minus, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Minus, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -62,6 +62,32 @@ function useWakeLock() {
   }, []);
 }
 
+const FONT_KEY = "funda.stage.fontSize";
+
+function storedFontSize(): number {
+  try {
+    const value = Number(window.localStorage.getItem(FONT_KEY));
+    return value >= 14 && value <= 40 ? value : 20;
+  } catch {
+    return 20;
+  }
+}
+
+/** A choice that cannot be taken back takes a second tap; it disarms by itself after a few seconds. */
+function TwoTap({ label, confirmLabel, onConfirm, className, variant = "outline" }: { label: string; confirmLabel: string; onConfirm: () => void; className?: string; variant?: "outline" | "default" }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const id = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(id);
+  }, [armed]);
+  return (
+    <Button type="button" variant={armed ? "destructive" : variant} className={className} onClick={() => (armed ? onConfirm() : setArmed(true))} onBlur={() => setArmed(false)}>
+      {armed ? confirmLabel : label}
+    </Button>
+  );
+}
+
 function money(amount: number, currency: string, locale: string) {
   return isCurrency(currency) ? formatMoney(amount, currency, locale) : `${amount} ${currency}`;
 }
@@ -73,6 +99,20 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("song");
   const [fontSize, setFontSize] = useState(20);
+  // Kept on this phone, so a reload or a wake from sleep comes back at the same size.
+  // Read after mount: the server cannot see this phone's storage, and the first render must match it.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setFontSize(storedFontSize()), []);
+  const changeFont = (delta: number) =>
+    setFontSize((size) => {
+      const next = Math.min(40, Math.max(14, size + delta));
+      try {
+        window.localStorage.setItem(FONT_KEY, String(next));
+      } catch {
+        // Private mode: the size lasts until the page closes.
+      }
+      return next;
+    });
   const [autoScroll, setAutoScroll] = useState(false);
   const [endArmed, setEndArmed] = useState(false);
   const [payoutOpen, setPayoutOpen] = useState(false);
@@ -84,6 +124,16 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
   useWakeLock();
 
   const show = state.show;
+  useEffect(() => {
+    if (!endArmed) return;
+    const id = setTimeout(() => setEndArmed(false), 4000);
+    return () => clearTimeout(id);
+  }, [endArmed]);
+  useEffect(() => {
+    if (!error) return;
+    const id = setTimeout(() => setError(null), 6000);
+    return () => clearTimeout(id);
+  }, [error]);
   const apply = (result: StageResult) => {
     setError(result.error ?? null);
     if (result.state) setState(result.state);
@@ -133,11 +183,12 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
 
   return (
     <div className="bg-background flex h-dvh flex-col" aria-busy={pending}>
+      <div className="relative">
       <header className="flex items-center gap-2 border-b px-3 py-1.5">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{show.venueName ?? t("street")}</p>
           <button type="button" className="text-muted-foreground min-h-8 text-sm underline" onClick={() => setPayoutOpen((v) => !v)} aria-expanded={payoutOpen}>
-            {t(`payout.${show.payoutMode}`)}
+            {t(`payoutLine.${show.payoutMode}`)}
           </button>
         </div>
         <Button
@@ -151,8 +202,9 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
       </header>
 
       {payoutOpen ? (
+        // Over the screen, not above it: opening it mid-song must not move the lyrics.
         <form
-          className="space-y-2 border-b px-3 py-3"
+          className="bg-background absolute inset-x-0 top-full z-20 space-y-2 border-b px-3 py-3 shadow-lg"
           onSubmit={(event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
@@ -173,6 +225,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
           </Button>
         </form>
       ) : null}
+      </div>
 
       <nav className="grid grid-cols-3 border-b" aria-label={t("tabs.label")}>
         {tabs.map((item) => (
@@ -188,13 +241,13 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
         ))}
       </nav>
 
-      {error ? (
-        <p role="alert" className="border-destructive text-destructive mx-3 mt-2 rounded-md border px-3 py-2 text-base">
-          {error}
-        </p>
-      ) : null}
-
-      <main className="flex min-h-0 flex-1 flex-col">
+      <main className="relative flex min-h-0 flex-1 flex-col">
+        {error ? (
+          // Floats over the bottom of the screen and goes away by itself: the lyrics stay put.
+          <p role="alert" className="border-destructive text-destructive bg-background absolute inset-x-3 bottom-2 z-20 rounded-md border px-3 py-2 text-base shadow-lg" onClick={() => setError(null)}>
+            {error}
+          </p>
+        ) : null}
         {tab === "song" ? (
           current ? (
             <>
@@ -206,11 +259,16 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                       .filter(Boolean)
                       .join(SEP)}
                   </p>
+                  {current.request ? (
+                    <p className="text-primary text-base font-medium">
+                      {[t("origin.request"), current.request.comment, current.request.amount > 0 ? money(current.request.amount, current.request.currency, locale) : null].filter(Boolean).join(SEP)}
+                    </p>
+                  ) : null}
                 </div>
-                <Button type="button" variant="ghost" size="icon" aria-label={t("smaller")} onClick={() => setFontSize((s) => Math.max(14, s - 2))}>
+                <Button type="button" variant="ghost" size="icon" aria-label={t("smaller")} onClick={() => changeFont(-2)}>
                   <Minus aria-hidden />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" aria-label={t("bigger")} onClick={() => setFontSize((s) => Math.min(40, s + 2))}>
+                <Button type="button" variant="ghost" size="icon" aria-label={t("bigger")} onClick={() => changeFont(2)}>
                   <Plus aria-hidden />
                 </Button>
               </div>
@@ -247,14 +305,20 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                 <li key={item.itemId} className="flex items-center gap-1 py-1 ps-3">
                   <div className="min-w-0 flex-1 py-1">
                     <span className="block truncate text-base font-medium">{item.title}</span>
-                    <span className="text-muted-foreground block text-sm">
-                      {[item.origin === "request" ? t("origin.request") : null, item.votes > 0 ? t("votes", { count: item.votes }) : null, item.durationSec ? formatDuration(item.durationSec) : null]
+                    <span className={`block text-sm ${item.request ? "text-primary" : "text-muted-foreground"}`}>
+                      {[
+                        item.request ? t("origin.request") : null,
+                        item.request?.comment ?? null,
+                        item.request && item.request.amount > 0 ? money(item.request.amount, item.request.currency, locale) : null,
+                        item.votes > 0 ? t("votes", { count: item.votes }) : null,
+                        item.durationSec ? formatDuration(item.durationSec) : null,
+                      ]
                         .filter(Boolean)
                         .join(SEP)}
                     </span>
                   </div>
-                  <Button type="button" variant="ghost" size="icon" disabled={i === 0} aria-label={t("playNext", { title: item.title })} onClick={() => act(() => moveQueueItemAction(locale, item.itemId, "next"))}>
-                    <ChevronsUp aria-hidden />
+                  <Button type="button" variant="outline" size="sm" className="h-11" disabled={i === 0} aria-label={t("playNext", { title: item.title })} onClick={() => act(() => moveQueueItemAction(locale, item.itemId, "next"))}>
+                    {t("playNextShort")}
                   </Button>
                   <Button type="button" variant="ghost" size="icon" disabled={i === 0} aria-label={t("moveUp", { title: item.title })} onClick={() => act(() => moveQueueItemAction(locale, item.itemId, "up"))}>
                     <ArrowUp aria-hidden />
@@ -309,9 +373,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                     <Button type="button" className="flex-1" onClick={() => act(() => acceptRequestAction(locale, r.id))}>
                       {t("feed.accept")}
                     </Button>
-                    <Button type="button" variant="outline" className="flex-1" onClick={() => act(() => declineRequestAction(locale, r.id))}>
-                      {t("feed.decline")}
-                    </Button>
+                    <TwoTap className="flex-1" label={t("feed.decline")} confirmLabel={t("feed.declineConfirm")} onConfirm={() => act(() => declineRequestAction(locale, r.id))} />
                   </div>
                 ) : null}
                 {r.status === "paid_claimed" ? (
@@ -324,6 +386,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
             {state.feed.tips.map((tip) => (
               <article key={tip.id} className="space-y-2 rounded-lg border p-3">
                 <p className="text-base font-medium">{tip.amount > 0 ? t("feed.tip", { amount: money(tip.amount, tip.currency, locale) }) : t("feed.message")}</p>
+                {tip.earlier ? <p className="text-muted-foreground text-sm">{t("feed.earlier", { when: new Date(tip.createdAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) })}</p> : null}
                 {tip.comment ? <p className="text-base">{tip.comment}</p> : null}
                 {tip.contact ? <p className="text-muted-foreground text-sm break-all">{tip.contact}</p> : null}
                 <div className="flex gap-2">
@@ -331,9 +394,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
                     {tip.amount > 0 ? t("feed.confirmTip") : t("feed.seen")}
                   </Button>
                   {tip.amount > 0 ? (
-                    <Button type="button" variant="outline" className="flex-1" onClick={() => act(() => rejectTipAction(locale, tip.id))}>
-                      {t("feed.rejectTip")}
-                    </Button>
+                    <TwoTap className="flex-1" label={t("feed.rejectTip")} confirmLabel={t("feed.rejectTipConfirm")} onConfirm={() => act(() => rejectTipAction(locale, tip.id))} />
                   ) : null}
                 </div>
               </article>
@@ -342,10 +403,10 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
               <article key={review.id} className="space-y-2 rounded-lg border p-3">
                 <p className="text-base font-medium" aria-label={t("feed.rating", { rating: review.rating })}>
                   {"★".repeat(review.rating)}
-                  <span className="text-muted-foreground">{"★".repeat(5 - review.rating)}</span>
+                  <span>{"☆".repeat(5 - review.rating)}</span>
                 </p>
                 {review.text ? <p className="text-base">{review.text}</p> : null}
-                <Button type="button" variant="ghost" onClick={() => act(() => hideReviewAction(locale, review.id))}>
+                <Button type="button" variant="outline" onClick={() => act(() => hideReviewAction(locale, review.id))}>
                   {t("feed.hide")}
                 </Button>
               </article>
@@ -356,18 +417,18 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
 
       <footer className="flex gap-2 border-t px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {current ? (
-          <Button type="button" variant="outline" size="lg" className="h-16" disabled={pending} onClick={() => act(() => skipSongAction(locale, show.id))}>
+          <Button type="button" variant="outline" size="lg" className="h-16 w-24 text-base whitespace-normal" disabled={pending} onClick={() => act(() => skipSongAction(locale, show.id))}>
             {t("skip")}
           </Button>
         ) : null}
         <Button
           type="button"
           size="lg"
-          className="h-16 min-w-0 flex-1 text-lg"
+          className="h-16 min-w-0 flex-1 text-lg leading-tight"
           disabled={pending || (!current && !nextUp)}
           onClick={() => act(() => nextSongAction(locale, show.id))}
         >
-          <span className="truncate">{current ? (nextUp ? t("nextWith", { title: nextUp.title }) : t("finishSong")) : t("startFirst")}</span>
+          <span className="line-clamp-2 whitespace-normal">{current ? (nextUp ? t("nextWith", { title: nextUp.title }) : t("finishSong")) : nextUp ? t("startWith", { title: nextUp.title }) : t("queueEmpty")}</span>
         </Button>
       </footer>
     </div>

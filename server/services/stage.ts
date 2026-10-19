@@ -302,7 +302,18 @@ async function moveRequest(tx: Tx, request: { id: string; status: SongRequestSta
     .where(and(eq(songRequest.id, request.id), eq(songRequest.status, request.status)));
 }
 
-/** Accept first, pay after (docs/05): the accepted song joins the end of tonight's queue. */
+/**
+ * Where an accepted request waits: after the requests already waiting and ahead of the setlist, so
+ * someone who asked is not stuck behind the whole set. The artist can still move it.
+ */
+function requestSlot(items: Awaited<ReturnType<typeof queueOf>>): number {
+  const waiting = items.filter((item) => item.state === "queued").sort((a, b) => a.position - b.position);
+  const lastRequest = waiting.findLast((item) => item.requestId);
+  if (lastRequest) return lastRequest.position + 1;
+  return waiting[0]?.position ?? nextPosition(items);
+}
+
+/** Accept first, pay after (docs/05): the accepted song waits behind earlier requests, ahead of the setlist. */
 export async function acceptRequest(db: Db, actor: ArtistActor, requestId: string): Promise<string> {
   return db.transaction(async (tx) => {
     // Show first, then the request: the same order as endShow, so the two cannot deadlock.
@@ -310,10 +321,16 @@ export async function acceptRequest(db: Db, actor: ArtistActor, requestId: strin
     const request = await lockRequest(tx, actor, requestId);
     await moveRequest(tx, request, "accepted");
     const items = await queueOf(tx, request.performanceId);
+    const position = requestSlot(items);
+    // Make room: every waiting item from that place on moves one down.
+    await tx
+      .update(queueItem)
+      .set({ position: sql`${queueItem.position} + 1` })
+      .where(and(eq(queueItem.performanceId, request.performanceId), eq(queueItem.state, "queued"), gte(queueItem.position, position)));
     await tx.insert(queueItem).values({
       performanceId: request.performanceId,
       songId: request.songId,
-      position: nextPosition(items),
+      position,
       origin: "request",
       requestId: request.id,
     });
@@ -404,6 +421,8 @@ export type StageQueueItem = {
   durationSec: number | null;
   origin: "setlist" | "vote" | "request";
   votes: number;
+  /** For a request: what it says and what was offered, so the artist can say who it is for. */
+  request: { amount: number; currency: string; comment: string | null } | null;
 };
 
 export type StageState = {
@@ -423,7 +442,7 @@ export type StageState = {
       contact: string | null;
       createdAt: string;
     }>;
-    tips: Array<{ id: string; amount: number; currency: string; comment: string | null; contact: string | null; createdAt: string }>;
+    tips: Array<{ id: string; amount: number; currency: string; comment: string | null; contact: string | null; createdAt: string; earlier: boolean }>;
     reviews: Array<{ id: string; rating: number; text: string | null; createdAt: string }>;
   };
 };
@@ -455,9 +474,13 @@ export async function getStage(db: Db, actor: ArtistActor): Promise<StageState |
         originalArtist: song.originalArtist,
         key: song.key,
         durationSec: song.durationSec,
+        requestAmount: songRequest.amount,
+        requestCurrency: songRequest.currency,
+        requestComment: songRequest.comment,
       })
       .from(queueItem)
       .innerJoin(song, eq(song.id, queueItem.songId))
+      .leftJoin(songRequest, eq(songRequest.id, queueItem.requestId))
       .where(and(eq(queueItem.performanceId, show.id), inArray(queueItem.state, ["queued", "playing"] satisfies QueueState[])))
       .orderBy(asc(queueItem.position)),
     db
@@ -483,6 +506,10 @@ export async function getStage(db: Db, actor: ArtistActor): Promise<StageState |
     durationSec: item.durationSec,
     origin: item.origin,
     votes: votesOf.get(item.songId) ?? 0,
+    request:
+      item.requestAmount !== null && item.requestCurrency !== null
+        ? { amount: item.requestAmount, currency: item.requestCurrency, comment: item.requestComment }
+        : null,
   });
   const playingItem = items.find((item) => item.state === "playing");
   let current: StageState["current"] = null;
@@ -532,7 +559,7 @@ async function getFeed(db: Db, actor: ArtistActor, showId: string): Promise<Stag
       )
       .orderBy(asc(songRequest.createdAt)),
     db
-      .select({ id: tip.id, amount: tip.amount, currency: tip.currency, comment: tip.comment, contact: tip.contact, createdAt: tip.createdAt })
+      .select({ id: tip.id, amount: tip.amount, currency: tip.currency, comment: tip.comment, contact: tip.contact, createdAt: tip.createdAt, performanceId: tip.performanceId })
       .from(tip)
       .where(and(eq(tip.artistId, actor.artistId), eq(tip.status, "claimed"), inArray(tip.receiverKind, ["artist", "venue_for_artist"])))
       .orderBy(asc(tip.createdAt)),
@@ -544,5 +571,10 @@ async function getFeed(db: Db, actor: ArtistActor, showId: string): Promise<Stag
       .limit(20),
   ]);
   const iso = <T extends { createdAt: Date }>(row: T) => ({ ...row, createdAt: row.createdAt.toISOString() });
-  return { requests: requests.map(iso), tips: tips.map(iso), reviews: reviews.map(iso) };
+  return {
+    requests: requests.map(iso),
+    // A claim left from an earlier show is still the artist's to answer, but says so.
+    tips: tips.map(({ performanceId, ...tip }) => ({ ...iso(tip), earlier: performanceId !== showId })),
+    reviews: reviews.map(iso),
+  };
 }

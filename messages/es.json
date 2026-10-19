@@ -331,8 +331,8 @@
     "endConfirm": "Tocá de nuevo para terminar",
     "payout": {
       "label": "A dónde manda la plata el público",
-      "artist_direct": "Plata: mis datos",
-      "via_venue": "Plata: a través del bar",
+      "artist_direct": "Mis propios datos",
+      "via_venue": "A través del bar",
       "save": "Guardar",
       "viaVenueHint": "A través del bar quiere decir los datos de {venue}.",
       "noVenueHint": "Este show no tiene bar, así que la plata va a tus propios datos."
@@ -342,7 +342,7 @@
       "song": "Tema",
       "queue": "Lista · {count}",
       "feed": "Novedades",
-      "feedWaiting": "Novedades · {count} nuevas"
+      "feedWaiting": "{count, plural, one {Novedades · # nueva} other {Novedades · # nuevas}}"
     },
     "key": "Tono {key}",
     "smaller": "Letra más chica",
@@ -386,12 +386,20 @@
       "rejectTip": "No llegó",
       "seen": "Visto",
       "rating": "{rating} de 5 estrellas",
-      "hide": "Ocultar esta reseña"
+      "hide": "Ocultar esta reseña",
+      "declineConfirm": "Tocá de nuevo: hoy no",
+      "rejectTipConfirm": "Tocá de nuevo: no llegó",
+      "earlier": "De un show anterior · {when}"
     },
-    "skip": "Saltear",
+    "skip": "Saltear este tema",
     "nextWith": "Siguiente: {title}",
     "finishSong": "Terminar tema",
-    "startFirst": "Empezar el primer tema",
-    "offline": "Sin conexión. Revisá el Wi-Fi y tocá de nuevo."
+    "offline": "Sin conexión. Revisá el Wi-Fi y tocá de nuevo.",
+    "playNextShort": "Después",
+    "startWith": "Empezar: {title}",
+    "payoutLine": {
+      "artist_direct": "Plata: mis datos",
+      "via_venue": "Plata: a través del bar"
+    }
   }
 }

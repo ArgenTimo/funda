@@ -67,7 +67,7 @@ test("start a show now and play the first song: lyrics fill the screen, listener
   await new Promise<void>((resolve) => channel.subscribe((status) => status === "SUBSCRIBED" && resolve()));
 
   const tapped = Date.now();
-  await page.getByRole("button", { name: s.startFirst }).click();
+  await page.getByRole("button", { name: fill(s.startWith, { title: "First Song" }) }).click();
   const payload = await heard;
   expect(Date.now() - tapped).toBeLessThan(2000);
   expect(JSON.stringify(payload)).not.toContain(MARKER);

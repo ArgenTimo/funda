@@ -84,10 +84,22 @@ export function toInputValue(minor: number, currency: CurrencyCode): string {
   return `${sign}${Math.trunc(abs / scale)}.${String(abs % scale).padStart(digits, "0")}`;
 }
 
-/** Display money in a locale ("US$ 3,50" in es-AR); the locale decides symbol and separators. */
+/**
+ * The regional format money is written in: Funda's Spanish audience is in Argentina, where "$ 5.000"
+ * is the habit; plain "es" would print "5000,00 ARS".
+ */
+export function moneyLocale(locale: string): string {
+  return locale === "es" ? "es-AR" : locale;
+}
+
+/**
+ * Display money in a locale ("US$ 3,50", "$ 5.000" in es-AR); the locale decides symbol and
+ * separators. Whole amounts show no cents.
+ */
 export function formatMoney(minor: number, currency: CurrencyCode, locale: string): string {
   const digits = minorDigits(currency);
-  return new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(
+  const shown = minor % 10 ** digits === 0 ? 0 : digits;
+  return new Intl.NumberFormat(moneyLocale(locale), { style: "currency", currency, minimumFractionDigits: shown, maximumFractionDigits: shown }).format(
     minor / 10 ** digits,
   );
 }

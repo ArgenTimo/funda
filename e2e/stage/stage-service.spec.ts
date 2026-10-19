@@ -114,7 +114,8 @@ test("a request is accepted before anyone pays, joins the queue, and is played o
 
   await stage.acceptRequest(db, me, requestId);
   state = await stage.getStage(db, me);
-  expect(state!.queue.at(-1)).toMatchObject({ title: "Bravo", origin: "request" });
+  // It waits ahead of the setlist, not behind the whole set.
+  expect(state!.queue[0]).toMatchObject({ title: "Bravo", origin: "request", request: { amount: 300, currency: "USD", comment: "for Maria" } });
   // A second tap on a slow network is refused, not applied twice.
   await expect(stage.acceptRequest(db, me, requestId)).rejects.toThrow();
 
@@ -225,9 +226,9 @@ test("requests follow what happened to their song: played unpaid, paid after pla
   await stage.advance(db, me, showId, "next", new Date());
   expect(await status(unpaid)).toBe("played");
 
+  // Requests wait in the order they were accepted, ahead of the setlist: Bravo comes next.
+  expect((await stage.getStage(db, me))!.current).toMatchObject({ title: "Bravo", origin: "request" });
   // Paid while playing, confirmed afterwards: finished as played.
-  await stage.moveQueueItem(db, me, (await item("Bravo")).itemId, "next");
-  await stage.advance(db, me, showId, "next", new Date());
   await sql`update song_request set status = 'paid_claimed' where id = ${claimed}`;
   await stage.advance(db, me, showId, "next", new Date());
   expect(await status(claimed)).toBe("paid_claimed");
