@@ -2,13 +2,14 @@
 import { and, eq, sql } from "drizzle-orm";
 
 import { createDb } from "../db/client";
-import { account, artist, payoutMethod, song, venue } from "../db/schema";
+import { account, artist, fxRate, payoutMethod, song, venue } from "../db/schema";
 import { allModulesOn } from "../lib/modules";
 import {
   FALLBACK_ADMIN_EMAIL,
   FICTIONAL_VENUES,
   OWNER_ARTIST,
   PLACEHOLDER_PAYOUT_METHOD,
+  SEED_FX_RATES,
   PLACEHOLDER_SONGS,
 } from "./lib/seed-data";
 import { loadLocalEnv, requireEnv } from "./lib/load-env";
@@ -98,6 +99,12 @@ try {
     if (existingMethod.length === 0) {
       await tx.insert(payoutMethod).values({ ownerKind: "artist", ownerId: owner.id, ...PLACEHOLDER_PAYOUT_METHOD });
       added.push("placeholder payout method");
+    }
+
+    const [{ rates } = { rates: 0 }] = await tx.select({ rates: sql<number>`count(*)::int` }).from(fxRate);
+    if (rates === 0) {
+      await tx.insert(fxRate).values(SEED_FX_RATES.map((r) => ({ currency: r.currency, rateType: r.rateType, rateToUsd: r.rate, source: r.source })));
+      added.push("exchange rates of 2026-10-18 (replaced by live ones after a day)");
     }
   });
 

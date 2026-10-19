@@ -55,3 +55,16 @@ export const PLACEHOLDER_PAYOUT_METHOD = {
 
 /** Used when SEED_ADMIN_EMAIL is not set (CI); a reserved domain that can never receive mail. */
 export const FALLBACK_ADMIN_EMAIL = "owner@funda.example";
+
+/**
+ * Exchange rates written by the seed so a fresh database (and CI) needs no network; the app fetches
+ * real ones once these are a day old. Values as published on 2026-10-18 (docs/08).
+ */
+export const SEED_FX_RATES = [
+  { currency: "ARS", rateType: "mep", rate: "1542.50000000", source: "seed" },
+  { currency: "BRL", rateType: "market", rate: "5.07254300", source: "seed" },
+  { currency: "CLP", rateType: "market", rate: "981.66643800", source: "seed" },
+  { currency: "EUR", rateType: "market", rate: "0.89086100", source: "seed" },
+  { currency: "UYU", rateType: "market", rate: "40.17070600", source: "seed" },
+  { currency: "MXN", rateType: "market", rate: "18.45706900", source: "seed" },
+] as const;

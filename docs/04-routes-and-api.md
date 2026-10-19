@@ -32,7 +32,8 @@ Every POST requires `turnstileToken` and a device id; the server computes `devic
 | POST | `/api/review` | performanceId, rating, text? | Accepted or `window_closed` |
 | POST | `/api/booking-request` | artistSlug, venueName, contact, startsAt, endsAt, message? | Booking request created |
 | POST | `/api/event-request` | artistSlug, eventType, startsAt, durationMin, city, place?, guests?, budget?, currency?, contact, message? | Event request created |
-| GET | `/api/fx?to=ARS` | — | Cached rate |
+| GET | `/api/p/[performanceId]/state` | — | The show's public state (the Broadcast payload): the live page's polling fallback |
+| GET | `/api/fx?to=ARS` | — | Cached rate (not built: the live page gets its rates in the HTML) |
 
 ## Server actions (auth, owner checks)
 

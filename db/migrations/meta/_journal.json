@@ -78,6 +78,20 @@
       "when": 1792371189111,
       "tag": "0010_queue_item_started_at",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1792372933313,
+      "tag": "0011_action_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792372934486,
+      "tag": "0012_public_vote_count",
+      "breakpoints": true
     }
   ]
 }

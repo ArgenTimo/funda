@@ -27,6 +27,7 @@ Money: integer minor units. Every money row stores `amount` + `currency` as ente
 | `availability_slot` | id, artist_id, starts_at, ends_at, recurring_rule (RRULE, nullable) | Artist free slots |
 | `learn_request` | id, venue_id, artist_id, spotify_urls (text[]), comment, status | v0.2 |
 | `short_link` | code, target_kind (`artist_live` / `artist_profile` / `artist_venues` / `artist_event` / `venue_tip`), target_id, created_by | QR redirects |
+| `action_log` | id, kind, device_hash, ip_hash, created_at | One row per anonymous write that passed Turnstile; the rate limits count these (hashes only) |
 | `fx_rate` | currency, rate_type, rate_to_usd (units per USD), source, fetched_at | Daily cache; key (currency, rate_type, fetched_at) |
 
 ## Status machines (implemented in `lib/domain/`)
@@ -42,7 +43,7 @@ Money: integer minor units. Every money row stores `amount` + `currency` as ente
 
 - RLS is on for every table with **no policies** in v0.1, and `anon` / `authenticated` hold no privileges on base tables (`db/migrations/0002_access_surface.sql`). Owners read and write their own rows through server code, which checks ownership (artist via `artist.account_id`, venue via `venue.claimed_by_account_id`).
 - Functions `postgres` creates later, in any schema, are not executable by `anon`, `authenticated` or PUBLIC by default (`0004_venue_visibility.sql`): a function a policy or Realtime Authorization calls needs an explicit `GRANT EXECUTE` in its migration.
-- Public reads only through views: `public_artist`, `public_song` (no `lyrics_chords`), `public_performance`, `public_queue`, `public_reviews` (not hidden), `public_venue`, `public_payout_methods` (enabled only).
+- Public reads only through views: `public_artist`, `public_song` (no `lyrics_chords`), `public_performance`, `public_queue`, `public_reviews` (not hidden), `public_venue`, `public_payout_methods` (enabled only), `public_vote_count` (votes per song of a public show; counts, never device hashes).
 - Anonymous inserts (`vote`, `song_request`, `tip`, `review`, `booking_request`, `event_request`) happen only through route handlers using the service role after Turnstile + rate-limit checks; there is no direct anon insert policy.
 - Listener `contact` and `comment` are readable only by the receiving artist or venue.
 - `settlement` is readable and writable by its artist and its venue admin.
