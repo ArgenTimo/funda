@@ -16,5 +16,6 @@ describe("contactLink", () => {
     expect(contactLink("123")).toBeNull();
     expect(contactLink("javascript:alert(1)")).toBeNull();
     expect(contactLink('a"@b.com')).toBeNull();
+    expect(contactLink("juan?bcc=x@evil.com")).toBeNull();
   });
 });

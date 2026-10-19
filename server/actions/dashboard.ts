@@ -1,6 +1,7 @@
 "use server";
 
 import { runArtistAction } from "./run";
+import { FormError } from "../services/forms";
 import { updateProfile } from "../services/profile";
 import { addRate, deleteRate, moveRate, updateRate, updateRateSharing } from "../services/rates";
 import { archiveSong, createSong, moveSong, restoreSong, updateSong } from "../services/songs";
@@ -100,17 +101,19 @@ export async function removeSlot(form: FormData): Promise<void> {
   await runArtistAction(form, "/dashboard/availability", (db, actor) => deleteSlot(db, actor, id(form)));
 }
 
+/** An unknown answer is refused, never read as "declined": that would be a final answer to a stranger. */
 const answer = (form: FormData): InboxAnswer => {
   const to = String(form.get("to") ?? "");
-  return to === "accepted" || to === "declined" || to === "cancelled" ? to : "declined";
+  if (to === "accepted" || to === "declined" || to === "cancelled") return to;
+  throw new FormError("status");
 };
 
 export async function answerBookingAction(form: FormData): Promise<void> {
-  await runArtistAction(form, "/dashboard/inbox", (db, actor) => answerBooking(db, actor, id(form), answer(form), new Date()));
+  await runArtistAction(form, "/dashboard/inbox", async (db, actor) => answerBooking(db, actor, id(form), answer(form), new Date()));
 }
 
 export async function answerEventAction(form: FormData): Promise<void> {
-  await runArtistAction(form, "/dashboard/inbox", (db, actor) => answerEvent(db, actor, id(form), answer(form)));
+  await runArtistAction(form, "/dashboard/inbox", async (db, actor) => answerEvent(db, actor, id(form), answer(form)));
 }
 
 export async function hideReviewAction(form: FormData): Promise<void> {

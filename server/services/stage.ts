@@ -7,6 +7,7 @@ import { performanceMachine } from "@/lib/domain/performance";
 import { nextPosition, planAdvance, planMove, planPlayNext, type QueueState } from "@/lib/domain/queue";
 import { songRequestMachine, type SongRequestStatus } from "@/lib/domain/song-request";
 import { tipMachine } from "@/lib/domain/tip";
+import { setReviewHidden } from "./inbox";
 import { NotFoundError, type ArtistActor } from "./actor";
 import { FormError, parseForm, uuid } from "./forms";
 
@@ -385,15 +386,8 @@ async function moveTip(db: Db, actor: ArtistActor, tipId: string, to: "confirmed
 export const confirmTip = (db: Db, actor: ArtistActor, tipId: string) => moveTip(db, actor, tipId, "confirmed");
 export const rejectTip = (db: Db, actor: ArtistActor, tipId: string) => moveTip(db, actor, tipId, "rejected");
 
-export async function hideReview(db: Db, actor: ArtistActor, reviewId: string) {
-  if (!uuid.safeParse(reviewId).success) throw new NotFoundError("review");
-  const rows = await db
-    .update(review)
-    .set({ hidden: true })
-    .where(and(eq(review.id, reviewId), eq(review.artistId, actor.artistId)))
-    .returning({ id: review.id });
-  if (rows.length === 0) throw new NotFoundError("review");
-}
+/** From the stage feed: the same as hiding it in the inbox. */
+export const hideReview = (db: Db, actor: ArtistActor, reviewId: string) => setReviewHidden(db, actor, reviewId, true);
 
 /**
  * End the show: the song playing counts as played; requests never accepted are declined, and

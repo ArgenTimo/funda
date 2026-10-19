@@ -16,19 +16,23 @@ const ANSWERED_KEPT = 30;
 const REVIEWS_SHOWN = 50;
 
 export async function getInbox(db: Db, actor: ArtistActor) {
-  const order = sql`case when status = 'new' then 0 else 1 end`;
+  // New ones by date, the soonest night first, and those whose date has passed after them; answered
+  // ones by when they arrived.
+  const order = (t: typeof bookingRequest | typeof eventRequest) =>
+    sql`case when ${t.status} <> 'new' then 2 when ${t.startsAt} < now() then 1 else 0 end, case when ${t.status} = 'new' then ${t.startsAt} end asc`;
   const [bookings, events, reviews] = await Promise.all([
     db
-      .select()
+      .select({ booking: bookingRequest, showStatus: performance.status })
       .from(bookingRequest)
+      .leftJoin(performance, eq(performance.id, bookingRequest.performanceId))
       .where(eq(bookingRequest.artistId, actor.artistId))
-      .orderBy(order, desc(bookingRequest.createdAt))
+      .orderBy(order(bookingRequest), desc(bookingRequest.createdAt))
       .limit(100),
     db
       .select()
       .from(eventRequest)
       .where(eq(eventRequest.artistId, actor.artistId))
-      .orderBy(order, desc(eventRequest.createdAt))
+      .orderBy(order(eventRequest), desc(eventRequest.createdAt))
       .limit(100),
     db
       .select({ id: review.id, rating: review.rating, text: review.text, authorKind: review.authorKind, hidden: review.hidden, createdAt: review.createdAt })
@@ -39,7 +43,9 @@ export async function getInbox(db: Db, actor: ArtistActor) {
   ]);
   // Every new request, and the most recent answered ones.
   const keep = <T extends { status: InboxRequestStatus }>(rows: T[]) => [...rows.filter((r) => r.status === "new"), ...rows.filter((r) => r.status !== "new").slice(0, ANSWERED_KEPT)];
-  return { bookings: keep(bookings), events: keep(events), reviews };
+  // "In your schedule" only while that show is still planned or on: it may be cancelled in Schedule.
+  const withShow = bookings.map(({ booking, showStatus }) => ({ ...booking, inSchedule: showStatus === "scheduled" || showStatus === "live" }));
+  return { bookings: keep(withShow), events: keep(events), reviews };
 }
 
 /** New booking and event requests, for the dashboard home. */
@@ -74,7 +80,9 @@ export async function answerBooking(db: Db, actor: ArtistActor, id: string, to: 
     if (to === "accepted") {
       // A night that is over cannot go into the schedule any more.
       if ((row.endsAt ?? row.startsAt) < now) throw new FormError("startsInPast");
-      const [known] = await tx.select({ id: venue.id }).from(venue).where(sql`lower(${venue.name}) = lower(${row.venueName.trim()})`).limit(2);
+      // Names are not unique: link a venue only when exactly one has this name.
+      const named = await tx.select({ id: venue.id }).from(venue).where(sql`lower(${venue.name}) = lower(${row.venueName.trim()})`).limit(2);
+      const known = named.length === 1 ? named[0] : undefined;
       const [show] = await tx
         .insert(performance)
         .values({ artistId: actor.artistId, venueId: known?.id ?? null, startsAt: row.startsAt, endsAt: row.endsAt, source: "booking", status: "scheduled" })

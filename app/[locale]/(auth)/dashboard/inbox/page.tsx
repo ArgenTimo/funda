@@ -28,15 +28,15 @@ export default async function InboxPage({ params, searchParams }: Props) {
   const actor = await requireArtist(locale);
   const { bookings, events, reviews } = await getInbox(getDb(), actor);
   const t = await getTranslations("dashboard.inbox");
-  const when = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
-  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
+  const when = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
+  const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
   const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: DEFAULT_TIME_ZONE });
 
   const Contact = ({ value }: { value: string }) => {
     const link = contactLink(value);
     return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-base">{t("contact", { contact: value })}</span>
+      <div className="space-y-1">
+        <p className="text-base break-words">{t("contact", { contact: value })}</p>
         {link ? (
           <a href={link.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-base font-medium underline underline-offset-4">
             {t(`write.${link.kind}`)}
@@ -75,7 +75,7 @@ export default async function InboxPage({ params, searchParams }: Props) {
     ) : null;
 
   const badge = (status: InboxRequestStatus) => (
-    <span className={`rounded-full px-2 py-0.5 text-sm font-medium ${status === "new" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>{t(`status.${status}`)}</span>
+    <span className={`rounded-full px-2 py-0.5 text-base font-medium ${status === "new" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>{t(`status.${status}`)}</span>
   );
 
   const nothing = bookings.length === 0 && events.length === 0 && reviews.length === 0;
@@ -104,7 +104,8 @@ export default async function InboxPage({ params, searchParams }: Props) {
                   <p className="text-base first-letter:uppercase">{r.endsAt ? `${when.format(r.startsAt)}${SEP}${t("until", { time: time.format(r.endsAt) })}` : when.format(r.startsAt)}</p>
                   {r.message ? <p className="text-base whitespace-pre-line">{t("message", { message: r.message })}</p> : null}
                   <Contact value={r.contact} />
-                  {r.status === "accepted" && r.performanceId ? <p className="text-muted-foreground text-base">{t("inSchedule")}</p> : null}
+                  {r.status === "accepted" && r.inSchedule ? <p className="text-muted-foreground text-base">{t("inSchedule")}</p> : null}
+                  {r.status === "cancelled" || r.status === "declined" ? <p className="text-muted-foreground text-base">{t("tellThem")}</p> : null}
                   <Answers id={r.id} status={r.status} action={answerBookingAction} label={label} accept={t("acceptBooking")} />
                 </li>
               );
@@ -138,6 +139,7 @@ export default async function InboxPage({ params, searchParams }: Props) {
                   ))}
                   {r.message ? <p className="text-base whitespace-pre-line">{t("message", { message: r.message })}</p> : null}
                   <Contact value={r.contact} />
+                  {r.status === "cancelled" || r.status === "declined" ? <p className="text-muted-foreground text-base">{t("tellThem")}</p> : null}
                   <Answers id={r.id} status={r.status} action={answerEventAction} label={label} accept={t("accept")} />
                 </li>
               );

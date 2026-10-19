@@ -5,7 +5,8 @@ import { socialLink } from "./socials";
 
 export type ContactLink = { kind: "whatsapp" | "instagram" | "email"; href: string };
 
-const EMAIL = /^[^\s@<>"']{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+// The plain address only: no "?", "&" or "#" that would turn mailto: into another recipient or a bcc.
+const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
 export function contactLink(raw: string): ContactLink | null {
   const value = raw.trim();

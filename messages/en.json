@@ -257,7 +257,9 @@
       "past": "Past and cancelled",
       "cancelConfirm": "Tap again to cancel the show",
       "cancelLabel": "Cancel {show}",
-      "cancelConfirmLabel": "Tap again to cancel {show}"
+      "cancelConfirmLabel": "Tap again to cancel {show}",
+      "privateEvents": "Private events",
+      "privateEventsHint": "Accepted in your inbox. Only you see them."
     },
     "availability": {
       "title": "Availability",
@@ -356,7 +358,8 @@
       "hide": "Hide",
       "show": "Show again",
       "noText": "No words, only stars.",
-      "ratingLabel": "{n, plural, one {# star of 5} other {# stars of 5}}"
+      "ratingLabel": "{n, plural, one {# star of 5} other {# stars of 5}}",
+      "tellThem": "Let them know at their contact: Funda does not tell them."
     }
   },
   "stage": {

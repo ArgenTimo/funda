@@ -168,8 +168,13 @@ test("rates: a free list, from a thank-you to an Argentine amount; bars see it o
   const [moved] = await sql`select rates from artist where id = ${artist.artistId}`;
   expect((moved!.rates.items as { label: string }[]).map((i) => i.label)).toEqual(["Street corner", "Bar night"]);
 
+  // The page has redrawn in the new order (the street rate cannot go higher), so the switch below is
+  // not reset by a late refresh.
+  await expect(page.getByRole("button", { name: d.rates.moveUp.replace("{label}", "Street corner") })).toBeDisabled();
+
   // Shown to bars: the switch is the only way into the public view.
   await page.getByLabel(d.rates.visibleToVenues).check();
+  await expect(page.getByLabel(d.rates.visibleToVenues)).toBeChecked();
   await submit(page.getByRole("button", { name: d.rates.saveSharing }));
   await saved();
   // The banner may still say "Saved" from the move above: wait for the view itself.
