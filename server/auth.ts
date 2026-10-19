@@ -2,10 +2,10 @@ import { and, eq, isNull } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { account, artist } from "@/db/schema";
+import { account, artist, venue } from "@/db/schema";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getDb } from "./db";
-import type { Actor, ArtistActor } from "./services/actor";
+import type { Actor, ArtistActor, VenueActor } from "./services/actor";
 
 type Session = { signedIn: boolean; actor: Actor | null };
 
@@ -42,8 +42,30 @@ export async function requireArtist(locale: string): Promise<ArtistActor> {
   const { signedIn, actor } = await getSession();
   if (!signedIn) redirect(`/${locale}/sign-in`);
   if (!actor?.artistId) {
+    // A venue admin following the sign-in link lands on the venue's own dashboard.
+    if (actor && (await venueOf(actor))) redirect(`/${locale}/venue`);
     // Signed in, but the account is disabled, missing or not an artist: end the session and say so.
     redirect(`/${locale}/sign-in/no-access`);
   }
   return { ...actor, artistId: actor.artistId };
+}
+
+/** The venue an account runs: the first it claimed, by name (one per account in v0.1). */
+export const venueOf = cache(async (actor: Actor) => {
+  const [row] = await getDb()
+    .select({ id: venue.id, name: venue.name, slug: venue.slug })
+    .from(venue)
+    .where(eq(venue.claimedByAccountId, actor.accountId))
+    .orderBy(venue.name)
+    .limit(1);
+  return row ?? null;
+});
+
+/** For venue pages and actions: an account that runs a venue, or a redirect to sign-in. */
+export async function requireVenue(locale: string): Promise<VenueActor> {
+  const { signedIn, actor } = await getSession();
+  if (!signedIn) redirect(`/${locale}/sign-in`);
+  const found = actor ? await venueOf(actor) : null;
+  if (!actor || !found) redirect(`/${locale}/sign-in/no-access`);
+  return { ...actor, venueId: found.id, venueName: found.name, venueSlug: found.slug };
 }

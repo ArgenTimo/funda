@@ -7,6 +7,7 @@ import { requireArtist } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { countNew } from "@/server/services/inbox";
 import { getArtist } from "@/server/services/profile";
+import { countOpenSettlements } from "@/server/services/settlements";
 
 export default async function DashboardHome({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -15,7 +16,11 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
   const actor = await requireArtist(locale);
   const sections = visibleSections(actor);
   const db = getDb();
-  const [{ slug }, fresh] = await Promise.all([getArtist(db, actor), sections.includes("inbox") ? countNew(db, actor) : Promise.resolve(0)]);
+  const [{ slug }, fresh, toConfirm] = await Promise.all([
+    getArtist(db, actor),
+    sections.includes("inbox") ? countNew(db, actor) : Promise.resolve(0),
+    sections.includes("settlements") ? countOpenSettlements(db, actor) : Promise.resolve(0),
+  ]);
   // The pages strangers see, to open and check or to share.
   const pages = [
     hasModule(actor, "artist_profile") ? { href: `/a/${slug}`, label: t("home.profileLink") } : null,
@@ -51,6 +56,9 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
               <span className="block text-base font-medium">{t(`sections.${section}`)}</span>
               <span className="text-muted-foreground block text-sm">{t(`home.hints.${section}`)}</span>
               {section === "inbox" && fresh > 0 ? <span className="bg-primary text-primary-foreground mt-2 inline-block rounded-full px-2 py-0.5 text-sm font-medium">{t("home.newCount", { count: fresh })}</span> : null}
+              {section === "settlements" && toConfirm > 0 ? (
+                <span className="bg-primary text-primary-foreground mt-2 inline-block rounded-full px-2 py-0.5 text-sm font-medium">{t("home.toConfirmCount", { count: toConfirm })}</span>
+              ) : null}
             </Link>
           </li>
         ))}

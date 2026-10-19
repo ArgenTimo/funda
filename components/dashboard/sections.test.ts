@@ -18,6 +18,8 @@ describe("visibleSections", () => {
     expect(visibleSections({ modules: { live: true } })).not.toContain("payouts");
     expect(visibleSections({ modules: { booking: true } })).toContain("availability");
     expect(visibleSections({ modules: { tips: true } })).not.toContain("availability");
+    expect(visibleSections({ modules: { requests: true } })).toContain("settlements");
+    expect(visibleSections({ modules: { booking: true, live: true } })).not.toContain("settlements");
   });
 
   it("shows the inbox when anything can land in it", () => {

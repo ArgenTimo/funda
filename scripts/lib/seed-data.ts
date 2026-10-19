@@ -53,6 +53,16 @@ export const PLACEHOLDER_PAYOUT_METHOD = {
   currency: "ARS",
 };
 
+/**
+ * A venue admin running the first fictional venue, so a show "through the venue" can be tried end
+ * to end locally (docs/05). A reserved domain: the magic link lands only in the local mail catcher.
+ */
+export const SAMPLE_VENUE_ADMIN = {
+  email: "venue@funda.example",
+  venueSlug: "sample-bar-north",
+  payoutMethod: { type: "alias_cvu" as const, label: "", value: "sample.bar.north", holderName: "Sample Bar North", currency: "ARS" },
+};
+
 /** Used when SEED_ADMIN_EMAIL is not set (CI); a reserved domain that can never receive mail. */
 export const FALLBACK_ADMIN_EMAIL = "owner@funda.example";
 

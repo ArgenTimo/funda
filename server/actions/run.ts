@@ -4,9 +4,9 @@ import { getTranslations } from "next-intl/server";
 import type { Db } from "@/db/client";
 import { defaultLocale, enabledLocales, type AppLocale } from "@/lib/i18n/locales";
 import { IllegalTransitionError } from "@/lib/domain/status-machine";
-import { requireArtist } from "../auth";
+import { requireArtist, requireVenue } from "../auth";
 import { getDb } from "../db";
-import { NotFoundError, type ArtistActor } from "../services/actor";
+import { NotFoundError, type ArtistActor, type VenueActor } from "../services/actor";
 import { FormError } from "../services/forms";
 
 /** What a form gets back when it was sent by the ActionForm component (JavaScript on). */
@@ -45,8 +45,22 @@ export async function runArtistAction(
   path: string,
   work: (db: Db, actor: ArtistActor) => Promise<string | void>,
 ): Promise<ActionResult> {
+  return runAction(form, path, requireArtist, work);
+}
+
+/** The same for the venue dashboard: the venue the signed-in account runs. */
+export async function runVenueAction(form: FormData, path: string, work: (db: Db, actor: VenueActor) => Promise<string | void>): Promise<ActionResult> {
+  return runAction(form, path, requireVenue, work);
+}
+
+async function runAction<A>(
+  form: FormData,
+  path: string,
+  require: (locale: string) => Promise<A>,
+  work: (db: Db, actor: A) => Promise<string | void>,
+): Promise<ActionResult> {
   const locale = formLocale(form);
-  const actor = await requireArtist(locale);
+  const actor = await require(locale);
   let target: string;
   try {
     const next = await work(getDb(), actor);

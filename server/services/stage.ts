@@ -6,8 +6,8 @@ import { performance, queueItem, review, song, songRequest, tip, venue, vote } f
 import { performanceMachine } from "@/lib/domain/performance";
 import { nextPosition, planAdvance, planMove, planPlayNext, type QueueState } from "@/lib/domain/queue";
 import { songRequestMachine, type SongRequestStatus } from "@/lib/domain/song-request";
-import { tipMachine } from "@/lib/domain/tip";
 import { setReviewHidden } from "./inbox";
+import { confirmRequestPaid, moveRequest, moveTip as moveTipRow, syncSettlements, wasPlayed, type Tx } from "./money-moves";
 import { NotFoundError, type ArtistActor } from "./actor";
 import { FormError, parseForm, uuid } from "./forms";
 
@@ -15,8 +15,6 @@ import { FormError, parseForm, uuid } from "./forms";
 // the feed of requests, tip claims and reviews. Every operation checks that the show, the queue item,
 // the request or the tip belongs to the signed-in artist. Lyrics leave this module only in
 // `getStage`, which serves the artist's own stage screen.
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 /** Scheduled shows that can be started now: from 12 hours ago to 24 hours ahead. */
 const START_WINDOW_BEFORE_MS = 12 * 60 * 60 * 1000;
@@ -199,16 +197,6 @@ async function markRequestPlayed(tx: Tx, requestId: string) {
     .where(and(eq(songRequest.id, requestId), eq(songRequest.status, request.status)));
 }
 
-/** Whether a request's song was already played tonight. */
-async function wasPlayed(tx: Tx, requestId: string): Promise<boolean> {
-  const [item] = await tx
-    .select({ id: queueItem.id })
-    .from(queueItem)
-    .where(and(eq(queueItem.requestId, requestId), eq(queueItem.state, "played")))
-    .limit(1);
-  return Boolean(item);
-}
-
 async function lockItem(tx: Tx, actor: ArtistActor, itemId: string) {
   if (!uuid.safeParse(itemId).success) throw new NotFoundError("queue item");
   const [item] = await tx
@@ -295,14 +283,6 @@ async function lockRequest(tx: Tx, actor: ArtistActor, requestId: string) {
   return request;
 }
 
-async function moveRequest(tx: Tx, request: { id: string; status: SongRequestStatus }, to: SongRequestStatus) {
-  const next = songRequestMachine.transition(request.status, to);
-  await tx
-    .update(songRequest)
-    .set({ status: next })
-    .where(and(eq(songRequest.id, request.id), eq(songRequest.status, request.status)));
-}
-
 /**
  * Where an accepted request waits: after the requests already waiting and ahead of the setlist, so
  * someone who asked is not stuck behind the whole set. The artist can still move it.
@@ -357,12 +337,8 @@ export async function declineRequest(db: Db, actor: ArtistActor, requestId: stri
 
 /** The listener said "I sent it"; the artist saw the money arrive. */
 export async function confirmRequestPayment(db: Db, actor: ArtistActor, requestId: string) {
-  await db.transaction(async (tx) => {
-    const request = await lockRequest(tx, actor, requestId);
-    await moveRequest(tx, request, "paid_confirmed");
-    // Paid for a song that was already played: the request is done.
-    if (await wasPlayed(tx, requestId)) await moveRequest(tx, { id: requestId, status: "paid_confirmed" }, "played");
-  });
+  // Paid for a song that was already played: the request is done. A via_venue show's settlement follows.
+  await db.transaction(async (tx) => confirmRequestPaid(tx, await lockRequest(tx, actor, requestId)));
 }
 
 /** Tips the artist may confirm: to the artist, or through a venue for the artist (docs/05). */
@@ -370,16 +346,12 @@ async function moveTip(db: Db, actor: ArtistActor, tipId: string, to: "confirmed
   if (!uuid.safeParse(tipId).success) throw new NotFoundError("tip");
   await db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ id: tip.id, status: tip.status })
+      .select({ id: tip.id, status: tip.status, performanceId: tip.performanceId })
       .from(tip)
       .where(and(eq(tip.id, tipId), eq(tip.artistId, actor.artistId), inArray(tip.receiverKind, ["artist", "venue_for_artist"])))
       .for("update");
     if (!row) throw new NotFoundError("tip");
-    const next = tipMachine.transition(row.status, to);
-    await tx
-      .update(tip)
-      .set({ status: next, confirmedByAccountId: actor.accountId })
-      .where(and(eq(tip.id, tipId), eq(tip.status, row.status)));
+    await moveTipRow(tx, row, to, actor.accountId);
   });
 }
 
@@ -392,7 +364,7 @@ export const hideReview = (db: Db, actor: ArtistActor, reviewId: string) => setR
 /**
  * End the show: the song playing counts as played; requests never accepted are declined, and
  * accepted ones that were not played become `not_played` (docs/03). Claims still waiting for a
- * confirmation stay in the feed.
+ * confirmation stay in the feed. A via_venue show opens its settlement with the venue (docs/05).
  */
 export async function endShow(db: Db, actor: ArtistActor, performanceId: string, now: Date) {
   await db.transaction(async (tx) => {
@@ -415,6 +387,7 @@ export async function endShow(db: Db, actor: ArtistActor, performanceId: string,
       .update(performance)
       .set({ status: performanceMachine.transition(show.status, "ended"), endsAt: now, currentSongId: null })
       .where(and(eq(performance.id, performanceId), eq(performance.status, show.status)));
+    await syncSettlements(tx, performanceId);
   });
 }
 
@@ -432,7 +405,8 @@ export type StageQueueItem = {
 };
 
 export type StageState = {
-  show: { id: string; startsAt: string; venueName: string | null; payoutMode: "artist_direct" | "via_venue" };
+  /** `venueCanReceive`: the venue has payout details listeners can see (otherwise "through the venue" shows no case). */
+  show: { id: string; startsAt: string; venueName: string | null; payoutMode: "artist_direct" | "via_venue"; venueCanReceive: boolean };
   current: (StageQueueItem & { lyricsChords: string | null; startedAt: string | null }) | null;
   queue: StageQueueItem[];
   /** Repertoire songs not in tonight's queue, so the artist can put one back. */
@@ -462,6 +436,7 @@ export async function getStage(db: Db, actor: ArtistActor): Promise<StageState |
       startsAt: performance.startsAt,
       venueName: venue.name,
       payoutMode: performance.payoutMode,
+      venueCanReceive: sql<boolean>`exists (select 1 from public_payout_methods m where m.owner_kind = 'venue' and m.owner_id = ${performance.venueId})`,
     })
     .from(performance)
     .leftJoin(venue, eq(venue.id, performance.venueId))

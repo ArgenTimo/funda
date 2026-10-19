@@ -44,6 +44,7 @@
       "rates": "Tarifas",
       "repertoire": "Repertorio",
       "payouts": "Medios de cobro",
+      "settlements": "Liquidaciones",
       "schedule": "Agenda",
       "availability": "Disponibilidad",
       "settings": "Ajustes"
@@ -56,6 +57,7 @@
         "rates": "Lo que cobrás; solo lo ven los bares",
         "repertoire": "Canciones, letras y acordes",
         "payouts": "A dónde te manda plata el público",
+        "settlements": "Lo que te deben los bares por shows a través de ellos",
         "schedule": "Próximos shows",
         "availability": "Horarios libres para lugares",
         "settings": "Idioma, tema, módulos"
@@ -64,7 +66,8 @@
       "publicPages": "Tus páginas públicas",
       "profileLink": "Perfil público",
       "liveLink": "Página en vivo (el QR del escenario)",
-      "newCount": "{count, plural, one {# pedido nuevo} other {# pedidos nuevos}}"
+      "newCount": "{count, plural, one {# pedido nuevo} other {# pedidos nuevos}}",
+      "toConfirmCount": "{count, plural, one {# por confirmar} other {# por confirmar}}"
     },
     "feedback": {
       "saved": "Guardado.",
@@ -104,7 +107,9 @@
         "alreadyLive": "Ya hay un show en vivo. Terminalo antes de empezar otro.",
         "notLive": "Este show ya no está en vivo.",
         "viaVenueNeedsVenue": "“A través del bar” necesita un show en un bar. Elegí dónde tocás o dejá tus propios datos.",
-        "liveOff": "El modo en vivo está apagado en tu cuenta. Prendelo en Ajustes."
+        "liveOff": "El modo en vivo está apagado en tu cuenta. Prendelo en Ajustes.",
+        "claimsPending": "Todavía hay pagos de ese show sin revisar. Confirmalos o rechazalos primero.",
+        "disputeNote": "Escribí qué está mal, hasta 500 caracteres."
       }
     },
     "profile": {
@@ -360,6 +365,47 @@
       "noText": "Sin palabras, solo estrellas.",
       "ratingLabel": "{n, plural, one {# estrella de 5} other {# estrellas de 5}}",
       "tellThem": "Avisale en su contacto: Funda no le avisa."
+    },
+    "settlements": {
+      "title": "Liquidaciones",
+      "lead": "Cuando un show va \"a través del bar\", el público le manda la plata al bar y el bar te paga en efectivo. Cada show tiene acá su cuenta.",
+      "empty": "Todavía no hay liquidaciones. Aparecen cuando termina un show \"a través del bar\".",
+      "confirm": "Recibí el efectivo",
+      "dispute": "Algo no está bien",
+      "disputeNote": "Qué no está bien",
+      "disputeHint": "El bar ve esta nota.",
+      "disputeSubmit": "Enviar al bar",
+      "markPaidOut": "Pagado en efectivo",
+      "status": {
+        "open": "Abierta",
+        "paid_out": "Pagada",
+        "confirmed": "Confirmada",
+        "disputed": "En discusión"
+      },
+      "owedToYou": "{total}",
+      "owedByYou": "{total}",
+      "explain": {
+        "artist": {
+          "open": "El bar todavía no te pagó.",
+          "paid_out": "El bar dice que te pagó. Confirmá cuando tengas el efectivo.",
+          "confirmed": "Listo: confirmaste que lo recibiste.",
+          "disputed": "Dijiste que algo no está bien. El bar puede volver a pagar."
+        },
+        "venue": {
+          "open": "Esto se lo debés al artista. Marcalo cuando le entregues el efectivo.",
+          "paid_out": "Esperando que el artista confirme.",
+          "confirmed": "Listo: el artista confirmó.",
+          "disputed": "El artista dice que algo no está bien. Arreglalo y volvé a marcarlo pagado."
+        }
+      },
+      "paidOutAt": "Pagada el {when}",
+      "confirmedAt": "Confirmada el {when}",
+      "note": "Nota",
+      "ledger": "{count, plural, one {# pago} other {# pagos}} detrás del total",
+      "kind": {
+        "tip": "Propina",
+        "request": "Pedido de canción"
+      }
     }
   },
   "stage": {
@@ -390,7 +436,8 @@
       "via_venue": "A través del bar",
       "save": "Guardar",
       "viaVenueHint": "A través del bar quiere decir los datos de {venue}.",
-      "noVenueHint": "Este show no tiene bar, así que la plata va a tus propios datos."
+      "noVenueHint": "Este show no tiene bar, así que la plata va a tus propios datos.",
+      "venueNoDetails": "{venue} todavía no cargó medios de cobro: a través del bar, el público no vería cómo pagar. Tus propios datos sí funcionan."
     },
     "tabs": {
       "label": "Secciones del escenario",
@@ -718,5 +765,34 @@
       "too_far": "Esa fecha está demasiado lejos."
     },
     "back": "Volver a {name}"
+  },
+  "venue": {
+    "signOut": "Salir",
+    "navLabel": "Menú del bar",
+    "sections": {
+      "home": "Inicio",
+      "payouts": "Medios de cobro"
+    },
+    "payouts": {
+      "title": "Medios de cobro",
+      "lead": "Cuando un artista toca \"a través del bar\", el público manda acá la plata del artista, y vos le pagás en efectivo."
+    },
+    "home": {
+      "title": "Plata para artistas",
+      "noPayout": "El público no puede pagar a través de tu bar hasta que agregues un medio de cobro.",
+      "addPayout": "Agregar uno",
+      "claims": "Para revisar",
+      "claimsLead": "El público dice que mandó esto a tu cuenta para un artista. Revisá tu cuenta y respondé.",
+      "claimsEmpty": "Nada para revisar.",
+      "claimKind": {
+        "tip": "Propina para {artist}",
+        "request": "{song}, pedida a {artist}"
+      },
+      "arrived": "Llegó",
+      "notArrived": "No llegó",
+      "notArrivedConfirm": "Tocá otra vez: no llegó",
+      "settlements": "Deuda con artistas",
+      "settlementsEmpty": "Nada todavía. Un show a través de tu bar termina con su total acá."
+    }
   }
 }

@@ -44,6 +44,7 @@
       "rates": "Rates",
       "repertoire": "Repertoire",
       "payouts": "Payout methods",
+      "settlements": "Settlements",
       "schedule": "Schedule",
       "availability": "Availability",
       "settings": "Settings"
@@ -56,6 +57,7 @@
         "rates": "What you charge; only bars see it",
         "repertoire": "Songs, lyrics and chords",
         "payouts": "Where listeners send money",
+        "settlements": "What venues owe you for shows through them",
         "schedule": "Upcoming shows",
         "availability": "Free slots for venues",
         "settings": "Language, theme, modules"
@@ -64,7 +66,8 @@
       "publicPages": "Your public pages",
       "profileLink": "Public profile",
       "liveLink": "Live page (the stage QR)",
-      "newCount": "{count, plural, one {# new request} other {# new requests}}"
+      "newCount": "{count, plural, one {# new request} other {# new requests}}",
+      "toConfirmCount": "{count, plural, one {# to confirm} other {# to confirm}}"
     },
     "feedback": {
       "saved": "Saved.",
@@ -104,7 +107,9 @@
         "alreadyLive": "A show is already live. End it before starting another.",
         "notLive": "This show is not live any more.",
         "viaVenueNeedsVenue": "“Through the venue” needs a show at a venue. Pick where you play, or keep your own details.",
-        "liveOff": "Live mode is off for your account. Turn it on in Settings."
+        "liveOff": "Live mode is off for your account. Turn it on in Settings.",
+        "claimsPending": "Some payments of that show are still unchecked. Confirm or reject them first.",
+        "disputeNote": "Write what is wrong, up to 500 characters."
       }
     },
     "profile": {
@@ -360,6 +365,47 @@
       "noText": "No words, only stars.",
       "ratingLabel": "{n, plural, one {# star of 5} other {# stars of 5}}",
       "tellThem": "Let them know at their contact: Funda does not tell them."
+    },
+    "settlements": {
+      "title": "Settlements",
+      "lead": "When a show goes \"through the venue\", listeners send the money to the venue and the venue pays you in cash. Each show gets its ledger here.",
+      "empty": "No settlements yet. They appear when a show \"through the venue\" ends.",
+      "confirm": "I got the cash",
+      "dispute": "Something is wrong",
+      "disputeNote": "What is wrong",
+      "disputeHint": "The venue sees this note.",
+      "disputeSubmit": "Send to the venue",
+      "markPaidOut": "Paid out in cash",
+      "status": {
+        "open": "Open",
+        "paid_out": "Paid out",
+        "confirmed": "Confirmed",
+        "disputed": "Disputed"
+      },
+      "owedToYou": "{total}",
+      "owedByYou": "{total}",
+      "explain": {
+        "artist": {
+          "open": "The venue has not paid you yet.",
+          "paid_out": "The venue says it paid you. Confirm once you have the cash.",
+          "confirmed": "Done: you confirmed you got it.",
+          "disputed": "You said something is wrong. The venue can pay out again."
+        },
+        "venue": {
+          "open": "You owe this to the artist. Mark it once you hand over the cash.",
+          "paid_out": "Waiting for the artist to confirm.",
+          "confirmed": "Done: the artist confirmed.",
+          "disputed": "The artist says something is wrong. Settle it and mark it paid again."
+        }
+      },
+      "paidOutAt": "Paid out {when}",
+      "confirmedAt": "Confirmed {when}",
+      "note": "Note",
+      "ledger": "{count, plural, one {# payment} other {# payments}} behind the total",
+      "kind": {
+        "tip": "Tip",
+        "request": "Song request"
+      }
     }
   },
   "stage": {
@@ -390,7 +436,8 @@
       "via_venue": "Through the venue",
       "save": "Save",
       "viaVenueHint": "Through the venue means {venue}'s details.",
-      "noVenueHint": "This show has no venue, so the money goes to your own details."
+      "noVenueHint": "This show has no venue, so the money goes to your own details.",
+      "venueNoDetails": "{venue} has no payout details yet: through the venue, listeners would see no way to pay. Your own details work."
     },
     "tabs": {
       "label": "Stage sections",
@@ -718,5 +765,34 @@
       "too_far": "That date is too far ahead."
     },
     "back": "Back to {name}"
+  },
+  "venue": {
+    "signOut": "Sign out",
+    "navLabel": "Venue menu",
+    "sections": {
+      "home": "Home",
+      "payouts": "Payout methods"
+    },
+    "payouts": {
+      "title": "Payout methods",
+      "lead": "When an artist plays \"through the venue\", listeners send the artist's money here, and you pay the artist in cash."
+    },
+    "home": {
+      "title": "Money for artists",
+      "noPayout": "Listeners cannot pay through your venue until you add a payout method.",
+      "addPayout": "Add one",
+      "claims": "To check",
+      "claimsLead": "Listeners say they sent this to your account for an artist. Check your account and answer.",
+      "claimsEmpty": "Nothing to check.",
+      "claimKind": {
+        "tip": "Tip for {artist}",
+        "request": "{song}, requested from {artist}"
+      },
+      "arrived": "It arrived",
+      "notArrived": "It did not arrive",
+      "notArrivedConfirm": "Tap again: it did not arrive",
+      "settlements": "Owed to artists",
+      "settlementsEmpty": "Nothing yet. A show through your venue ends with its total here."
+    }
   }
 }

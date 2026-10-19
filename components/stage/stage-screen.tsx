@@ -220,6 +220,7 @@ export function StageScreen({ initial, locale }: { initial: StageState; locale: 
             <option value="via_venue">{t("payout.via_venue")}</option>
           </select>
           <p className="text-muted-foreground text-sm">{show.venueName ? t("payout.viaVenueHint", { venue: show.venueName }) : t("payout.noVenueHint")}</p>
+          {show.venueName && !show.venueCanReceive ? <p className="text-sm font-medium">{t("payout.venueNoDetails", { venue: show.venueName })}</p> : null}
           <Button type="submit" className="w-full">
             {t("payout.save")}
           </Button>
