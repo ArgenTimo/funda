@@ -58,27 +58,27 @@
 | 2026-10-18 — Times typed in the dashboard are Salta time (`America/Argentina/Salta`), stored as UTC | Every v0.1 venue is in Salta; venues get their own zone when they leave it |
 | 2026-10-18 — Removing a song archives it (`song.archived_at`); availability is one-off or weekly (`FREQ=WEEKLY`) | Money rows reference songs; weekly covers the bar routine without an RRULE editor |
 | 2026-10-18 — `account.locale` and `account.theme` are edited in Settings and become the `NEXT_LOCALE` and theme cookies there and at every sign-in | docs/06 puts the account's language first once signed in, without an Auth lookup on public pages |
-| 2026-10-18 — Assumed until the owner answers: rates are public wherever set; "visible to registered venues" only lists the artist in the v0.2 catalogue | The open question below; the dashboard hint says so, and flipping it changes one view and one sentence |
 | 2026-10-18 — Deleting a payout method, cancelling a show and deleting a slot take a second tap ("Tap again to …") | One tap on a phone is too easy to make by accident; without JavaScript the first tap acts |
 | 2026-10-18 — The dashboard has no footer theme switch: the theme is chosen in Settings and stored on the account | Two switches disagreed with each other in the step-3 walk |
 | 2026-10-18 — The dashboard menu hides sections whose modules are all off (payout methods: tips or requests; availability: booking; rates: profile, booking or events; repertoire: live, requests, booking or profile) and venue-only modules are not offered to artist accounts | CLAUDE.md rule 5: hide empty blocks |
 | 2026-10-18 — Free slots are "every week on a weekday" or "once on a date", with a start and end time; an end before the start runs past midnight | The way bars think about nights; no calendar date to invent for a weekly slot |
 | 2026-10-18 — Local Auth limits raised for the e2e suite (`email_sent`, `sign_in_sign_ups`, `token_verifications`); the one-link-per-second rule per address stays and the tests respect it | The local stack counts the mail catcher and 127.0.0.1 like production would |
-| 2026-10-18 — The fixed fee is kept in every mode, but `public_artist` shows `bar_gig` only in fixed mode (`0007_public_rates_by_mode.sql`) | Switching to "for tips" and back loses nothing, and strangers see only what the artist chose |
+| 2026-10-18 — (Superseded 2026-10-19 by the rate list.) The fixed fee is kept in every mode, but `public_artist` shows `bar_gig` only in fixed mode (`0007_public_rates_by_mode.sql`) | Switching to "for tips" and back loses nothing, and strangers see only what the artist chose |
 | 2026-10-18 — Signing out ends only this device's session | A laptop sign-out must not end stage mode on the phone mid-show |
 | 2026-10-18 — One known gap for step 4: when the proxy refreshes an expired session, the page rendered in that same request still sees the old cookie and refreshes again (works thanks to the refresh-token reuse window; one Auth check per request otherwise) | Fix with the stage-mode work, where sessions last a whole show |
 | 2026-10-18 — One system font stack, no web font | Zero font bytes on public pages; covers every script of the 25 locales |
+| 2026-10-19 — Owner: listeners never see rates. Bars see them only when the artist turns on "show my rates to bars": `public_artist.rates` is null otherwise (`0009_rates_list_for_bars.sql`); the booking page shows them, the profile and live pages never do | Owner's answer to the open question (replaces the 2026-10-18 assumption). The booking page is reachable by link, so "bars" means "whoever opens the bar page" until venue accounts exist (v0.2) |
+| 2026-10-19 — Owner: rates are a free list, "from a thank-you to any amount": each line has its own label, kind (`thanks`, `tips`, `fixed`, `from`, `per_hour`, `per_set`), amount and currency; up to 20 lines and one note. The old fixed fields were converted into lines | Owner's answer to "are three formats enough". A line without an amount is only allowed for `thanks` and `tips` |
+| 2026-10-19 — Owner: the listener page is as light, ergonomic and obvious as possible. Budget: the framework baseline plus at most 30 kB gzip of the page's own code, one main action per screen; the gate is the throttled 3-second test (step 5) | Owner's answer to the JavaScript-budget question; the 130 kB figure in the protected `mobile-first-public-pages` skill cannot be met by Next.js 16 itself and is left for the owner to edit |
+| 2026-10-19 — Owner: connecting payout details must be easy for any artist, including a friend's account; no enabled method means no tip option for listeners. A payout method has an optional account holder (`holder_name`), an optional name (empty = named by its type), and its value is checked: CBU/CVU by the two BCRA check digits, aliases by format, Mercado Pago and PayPal links completed to https | A mistyped CBU sends a listener's money nowhere; a listener paying into a friend's account should not be surprised by the name the bank shows |
 
 ## Open questions
 
 - [ ] Friend's agreement to receive money and, later, to give API access to their Mercado Pago account.
-- [ ] Are the three rate formats enough: fixed amount, "from X per hour", "for tips"/"free"?
 - [ ] Final product name and domain.
 - [ ] Business card design (QR + contacts + one-line description) — designed separately.
 - [ ] 30–60 s live video for the booking page needs to be recorded.
 - [ ] Spotify playlist import for the repertoire (deferred; 30 songs entered by hand).
 - [ ] Language flags: keep the owner's choice or switch to names only if users object.
-- [ ] Rates and the "visible to registered venues" toggle: docs/01 shows rates on the anonymous booking page and next to "Invite to your event", and also has the toggle. Proposal: rates are public wherever the artist set them; the toggle only lists the artist in the registered-venue catalogue (v0.2). `public_artist` exposes `rates` on that reading. Owner to confirm before step 3.
-- [ ] JavaScript budget for public pages: the `mobile-first-public-pages` skill sets 130 kB First Load JS, but Next.js 16.4 + React 19.3 alone ship about 145 kB gzip (measured 2026-10-18; the step-1 home page is 161 kB). Proposal: framework baseline + at most 30 kB for a public page's own islands, with the throttled 3-second test (step 5) as the gate. The skill is protected; the owner decides.
 
 Append new decisions here with a date when the docs do not cover a case.

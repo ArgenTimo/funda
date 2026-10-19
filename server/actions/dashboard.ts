@@ -1,7 +1,8 @@
 "use server";
 
 import { runArtistAction } from "./run";
-import { updateProfile, updateRates } from "../services/profile";
+import { updateProfile } from "../services/profile";
+import { addRate, deleteRate, moveRate, updateRate, updateRateSharing } from "../services/rates";
 import { archiveSong, createSong, moveSong, restoreSong, updateSong } from "../services/songs";
 import { createPayoutMethod, deletePayoutMethod, setPayoutMethodEnabled, updatePayoutMethod } from "../services/payout-methods";
 import { cancelShow, createShow, createSlot, deleteSlot, updateShow } from "../services/schedule";
@@ -16,8 +17,16 @@ export async function saveProfile(form: FormData) {
   return runArtistAction(form, "/dashboard/profile", (db, actor) => updateProfile(db, actor, form));
 }
 
-export async function saveRates(form: FormData) {
-  return runArtistAction(form, "/dashboard/rates", (db, actor) => updateRates(db, actor, form));
+export async function addRateAction(form: FormData) {
+  return runArtistAction(form, "/dashboard/rates", (db, actor) => addRate(db, actor, form));
+}
+
+export async function saveRate(form: FormData) {
+  return runArtistAction(form, "/dashboard/rates", (db, actor) => updateRate(db, actor, form));
+}
+
+export async function saveRateSharing(form: FormData) {
+  return runArtistAction(form, "/dashboard/rates", (db, actor) => updateRateSharing(db, actor, form));
 }
 
 export async function addSong(form: FormData) {
@@ -62,6 +71,15 @@ export async function restoreSongAction(form: FormData): Promise<void> {
 export async function moveSongAction(form: FormData): Promise<void> {
   const direction = form.get("direction") === "up" ? "up" : "down";
   await runArtistAction(form, "/dashboard/repertoire", (db, actor) => moveSong(db, actor, id(form), direction));
+}
+
+export async function moveRateAction(form: FormData): Promise<void> {
+  const direction = form.get("direction") === "up" ? "up" : "down";
+  await runArtistAction(form, "/dashboard/rates", (db, actor) => moveRate(db, actor, form, direction));
+}
+
+export async function removeRate(form: FormData): Promise<void> {
+  await runArtistAction(form, "/dashboard/rates", (db, actor) => deleteRate(db, actor, form));
 }
 
 export async function togglePayoutMethod(form: FormData): Promise<void> {

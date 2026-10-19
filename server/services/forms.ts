@@ -6,7 +6,11 @@ import { isCurrency, parseAmount, type CurrencyCode } from "@/lib/domain/currenc
 import { parseDuration, zonedLocalToUtc } from "@/lib/time";
 
 export class FormError extends Error {
-  constructor(readonly field: string) {
+  /** `field` is the input to point at; `reason` picks a more precise message than the field's own. */
+  constructor(
+    readonly field: string,
+    readonly reason?: string,
+  ) {
     super(`invalid ${field}`);
     this.name = "FormError";
   }
@@ -22,7 +26,9 @@ export function formObject(form: FormData): Record<string, string> {
 export function parseForm<T extends z.ZodType>(schema: T, form: FormData): z.infer<T> {
   const result = schema.safeParse(formObject(form));
   if (result.success) return result.data;
-  throw new FormError(String(result.error.issues[0]?.path[0] ?? "form"));
+  const issue = result.error.issues[0];
+  const reason = issue?.code === "custom" ? (issue.params as { reason?: string } | undefined)?.reason : undefined;
+  throw new FormError(String(issue?.path[0] ?? "form"), reason);
 }
 
 const trimmed = (max: number) => z.string().trim().max(max);

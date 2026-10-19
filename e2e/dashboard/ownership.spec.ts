@@ -9,6 +9,8 @@ import type { ArtistActor } from "../../server/services/actor";
 import { NotFoundError } from "../../server/services/actor";
 import { createPayoutMethod, deletePayoutMethod, listPayoutMethods, setPayoutMethodEnabled, updatePayoutMethod } from "../../server/services/payout-methods";
 import { cancelShow, createShow, createSlot, deleteSlot, listShows, listSlots, updateShow } from "../../server/services/schedule";
+import { getArtist } from "../../server/services/profile";
+import { addRate, deleteRate, moveRate, rateItems, updateRate } from "../../server/services/rates";
 import { updateSettings } from "../../server/services/settings";
 import { archiveSong, createSong, getSong, listSongs, moveSong, restoreSong, updateSong } from "../../server/services/songs";
 import { createTestArtist, deleteTestArtist, type TestArtist } from "../helpers/accounts";
@@ -80,6 +82,25 @@ test("payout methods: every id-taking operation refuses another artist's method"
   const [after] = await listPayoutMethods(db, mine);
   expect(after).toMatchObject({ id: method!.id, value: "owner.alias", enabled: true });
   expect(await listPayoutMethods(db, theirs)).toHaveLength(0);
+});
+
+test("rates: another artist's rate id is unknown to every operation", async () => {
+  const db = handle.db;
+  const mine = actorOf(owner);
+  const theirs = actorOf(intruder);
+  await addRate(db, mine, form({ label: "Owner rate", kind: "fixed", amount: "100", currency: "USD" }));
+  await addRate(db, theirs, form({ label: "Intruder rate", kind: "tips" }));
+  const [rate] = rateItems((await getArtist(db, mine)).rates);
+
+  const attempts: Array<[string, () => Promise<unknown>]> = [
+    ["updateRate", () => updateRate(db, theirs, form({ id: rate!.id, label: "Hijacked", kind: "thanks" }))],
+    ["moveRate", () => moveRate(db, theirs, form({ id: rate!.id }), "up")],
+    ["deleteRate", () => deleteRate(db, theirs, form({ id: rate!.id }))],
+  ];
+  for (const [name, attempt] of attempts) await expect(attempt(), name).rejects.toBeInstanceOf(NotFoundError);
+
+  expect(rateItems((await getArtist(db, mine)).rates)).toEqual([{ id: rate!.id, label: "Owner rate", kind: "fixed", amount: 10000, currency: "USD" }]);
+  expect(rateItems((await getArtist(db, theirs)).rates).map((r) => r.label)).toEqual(["Intruder rate"]);
 });
 
 test("shows and slots: every id-taking operation refuses another artist's rows", async () => {

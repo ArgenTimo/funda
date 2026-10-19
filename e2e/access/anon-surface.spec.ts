@@ -67,6 +67,14 @@ test("the API roles hold privileges only on the public views, and only select", 
   }
 });
 
+test("the seeded artist's rates are not public: they are shown to bars only on request", async ({ request }) => {
+  const [seeded] = await sql<{ visible: boolean }[]>`select visible_to_venues as visible from artist where slug = 'tsimaphei'`;
+  test.skip(seeded?.visible !== false, "the local artist was set to show rates to bars");
+  const response = await request.get(`${SUPABASE_URL}/rest/v1/public_artist?slug=eq.tsimaphei&select=rates`, { headers: anon });
+  expect(response.ok()).toBe(true);
+  expect(await response.json()).toEqual([{ rates: null }]);
+});
+
 test("the anon key reads no row from any base table", async ({ request }) => {
   // The seed put rows in these, so an empty answer means "refused", not "nothing there".
   const [counted] = await sql<{ songs: number }[]>`select count(*)::int as songs from song`;

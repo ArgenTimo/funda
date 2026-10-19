@@ -200,16 +200,16 @@ test.describe("public views, as the anon role", () => {
     });
   });
 
-  test("a kept fixed fee is public only in fixed mode", async () => {
+  test("rates reach the public view only when the artist shows them to bars", async () => {
     await inRollback(async (tx) => {
       const f = await fixture(tx);
-      const rates = (mode: string) => ({ currency: "ARS", bar_gig_mode: mode, bar_gig: 150000, private_event_per_hour: 2000000 });
-      await tx`update artist set rates = ${tx.json(rates("for_tips"))} where id = ${f.artistId}`;
-      const [tips] = await asAnon(tx, (sp) => sp`select rates from public_artist where id = ${f.artistId}`);
-      expect(tips!.rates).toEqual({ currency: "ARS", bar_gig_mode: "for_tips", private_event_per_hour: 2000000 });
-      await tx`update artist set rates = ${tx.json(rates("fixed"))} where id = ${f.artistId}`;
-      const [fixed] = await asAnon(tx, (sp) => sp`select rates from public_artist where id = ${f.artistId}`);
-      expect(fixed!.rates).toMatchObject({ bar_gig_mode: "fixed", bar_gig: 150000 });
+      const rates = { items: [{ id: "3d2b1f0e-6c1d-4f8e-9b7a-5e4d3c2b1a00", label: "Bar night", kind: "fixed", amount: 150000, currency: "ARS" }] };
+      await tx`update artist set rates = ${tx.json(rates)}, visible_to_venues = false where id = ${f.artistId}`;
+      const [hidden] = await asAnon(tx, (sp) => sp`select rates from public_artist where id = ${f.artistId}`);
+      expect(hidden!.rates).toBeNull();
+      await tx`update artist set visible_to_venues = true where id = ${f.artistId}`;
+      const [shown] = await asAnon(tx, (sp) => sp`select rates from public_artist where id = ${f.artistId}`);
+      expect(shown!.rates).toEqual(rates);
     });
   });
 

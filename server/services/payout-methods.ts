@@ -3,8 +3,9 @@ import { z } from "zod";
 
 import type { Db } from "@/db/client";
 import { payoutMethod } from "@/db/schema";
+import { parseAccountDetails, parseLink } from "@/lib/domain/payout-details";
 import { NotFoundError, type ArtistActor } from "./actor";
-import { currencyCode, parseForm, requiredText, uuid } from "./forms";
+import { currencyCode, optionalText, parseForm, requiredText, uuid } from "./forms";
 
 // Where listeners send money to this artist (docs/05). The platform only shows these.
 
@@ -17,15 +18,29 @@ export async function listPayoutMethods(db: Db, actor: ArtistActor) {
 const methodSchema = z
   .object({
     type: z.enum(["mp_link", "alias_cvu", "paypal", "other"]),
-    label: requiredText(80),
+    // Empty means "call it by its type" in the listener's language.
+    label: optionalText(80).transform((v) => v ?? ""),
     value: requiredText(300),
+    holderName: optionalText(80),
     currency: currencyCode,
   })
-  .superRefine((input, ctx) => {
-    // Links must be links people can open safely; aliases and CVUs are plain text.
-    if ((input.type === "mp_link" || input.type === "paypal") && !/^https:\/\/[^\s]+$/.test(input.value)) {
-      ctx.addIssue({ code: "custom", path: ["value"], message: "https" });
+  .transform((input, ctx) => {
+    // A typo here sends a listener's money nowhere: links must open safely, and an alias or a
+    // CBU/CVU must be one a bank would accept.
+    if (input.type === "mp_link" || input.type === "paypal") {
+      const link = parseLink(input.value);
+      if (link === null) ctx.addIssue({ code: "custom", path: ["value"], message: "https" });
+      return { ...input, value: link ?? input.value };
     }
+    if (input.type === "alias_cvu") {
+      const details = parseAccountDetails(input.value);
+      if (!details.ok) {
+        ctx.addIssue({ code: "custom", path: ["value"], message: details.reason, params: { reason: details.reason } });
+        return input;
+      }
+      return { ...input, value: details.value };
+    }
+    return input;
   });
 
 export async function createPayoutMethod(db: Db, actor: ArtistActor, form: FormData) {

@@ -11,7 +11,13 @@ export const OWNER_ARTIST = {
   bio: "Placeholder bio: solo singer-guitarist in Salta.",
   kind: "both" as const,
   termsText: "I play for the love of it; food, drinks and tips are welcome.",
-  rates: { currency: "USD", bar_gig_mode: "for_tips", note: "Placeholder rates" } satisfies ArtistRates,
+  rates: {
+    items: [
+      { id: "6f1c2a4e-0b7d-4c1e-9a3f-2d5b8e7c1a01", label: "Bar night (placeholder)", kind: "tips" },
+      { id: "6f1c2a4e-0b7d-4c1e-9a3f-2d5b8e7c1a02", label: "Private event (placeholder)", kind: "per_hour", amount: 8000, currency: "USD" },
+    ],
+    note: "Placeholder rates",
+  } satisfies ArtistRates,
 };
 
 /** Appears in every placeholder song's private lyrics so tests can prove it never leaks. */

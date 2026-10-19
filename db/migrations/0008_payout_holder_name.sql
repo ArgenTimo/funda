@@ -1,0 +1,1 @@
+ALTER TABLE "payout_method" ADD COLUMN "holder_name" text;

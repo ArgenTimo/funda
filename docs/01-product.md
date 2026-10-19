@@ -60,7 +60,7 @@ One scrolling screen, no install, no login:
 3. **Vote** — repertoire list; tap "I want this". Shows which songs are popular tonight.
 4. **Request a song** — choose from requestable songs, see the minimum amount, add a comment ("for Maria"). The artist accepts first, then the listener pays.
 5. **Review** — 1–5 stars and text, accepted during the show and 12 hours after.
-6. **About the artist** — photo, socials, upcoming schedule, and **"Invite to your event"**: corporate party, birthday, wedding, other. Form without account: event type, date and time, duration, city and place, guests, budget, contact, message. The artist's private-event rates are shown next to it.
+6. **About the artist** — photo, socials, upcoming schedule, and **"Invite to your event"**: corporate party, birthday, wedding, other. Form without account: event type, date and time, duration, city and place, guests, budget, contact, message. Rates are not shown here: listeners never see them.
 
 No live show → "Not playing right now", next scheduled show, virtual case still available.
 
@@ -78,11 +78,11 @@ Phone on a stand, hands on the guitar; built for one big tap between songs.
 ### Artist — dashboard (`/{locale}/dashboard`)
 
 - Profile: photo, bio, one-line genre, socials, video, accent color.
-- Rates: bar gig (amount, "for tips" or "free"), private event (from X per hour), currency, note. Toggle "visible to registered venues".
+- Rates: a free list the artist writes — what for ("Bar night", "Wedding"), how ("for a thank-you", "for tips", a fixed amount, "from X", per hour, per set), amount and currency per line — plus one note. Listeners never see rates; the toggle "show my rates to bars" puts them on the booking page and, in v0.2, in the registered-venue catalogue.
 - Repertoire: title, original artist, key, duration, lyrics and chords (private), Spotify link, requestable flag, minimum request amount.
 - Schedule: venue shows and street shows; availability slots.
 - Inbox: booking requests, event requests, venue invitations, learn requests, reviews.
-- Payout methods: Mercado Pago link, alias/CVU, PayPal.me, other.
+- Payout methods: Mercado Pago link, alias/CBU/CVU (checked like a bank checks it), PayPal.me, other; an optional account holder for an account that is not the artist's own (a friend's, a venue's). Without an enabled method, listeners get no tip option.
 - Settlements: per-show ledgers with venues.
 - QR and printables: stage card, venue business card, listener card, street sign (PDF).
 
@@ -92,7 +92,7 @@ Target: convince a bar owner in 30 seconds, no account.
 
 - 30–60 s live video, genre and language in one line, 5–10 strongest songs.
 - Terms: "I play for the love of it; food, drinks and tips are welcome."
-- Rates if the artist set them, free slots, request form (date, time, venue name, WhatsApp/contact, message).
+- Rates only if the artist chose to show them to bars, free slots, request form (date, time, venue name, WhatsApp/contact, message).
 - Reviews from venues and listeners.
 
 ### Venue — dashboard (`/{locale}/venue`, account required)

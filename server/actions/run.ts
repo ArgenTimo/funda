@@ -20,11 +20,12 @@ export function formLocale(form: FormData): AppLocale {
   return enabledLocales.find((l) => l === value) ?? defaultLocale;
 }
 
-function errorKey(error: unknown): string | null {
-  if (error instanceof FormError) return error.field;
-  if (error instanceof NotFoundError) return "not_found";
+/** The message key and the input to point at, or null for an error that is not the form's fault. */
+function errorKey(error: unknown): { key: string; field: string } | null {
+  if (error instanceof FormError) return { key: error.reason ?? error.field, field: error.field };
+  if (error instanceof NotFoundError) return { key: "not_found", field: "not_found" };
   // A repeated tap on a slow network re-sends a transition that already happened.
-  if (error instanceof IllegalTransitionError) return "status";
+  if (error instanceof IllegalTransitionError) return { key: "status", field: "status" };
   return null;
 }
 
@@ -51,10 +52,10 @@ export async function runArtistAction(
     const next = await work(getDb(), actor);
     target = `/${locale}${next ?? `${path}?status=saved`}`;
   } catch (error) {
-    const key = errorKey(error);
-    if (key === null) throw error;
-    if (form.get(JS_FIELD) === "1") return { error: await errorMessage(locale, key), field: key };
-    target = `/${locale}${path}?error=${encodeURIComponent(key)}`;
+    const refusal = errorKey(error);
+    if (refusal === null) throw error;
+    if (form.get(JS_FIELD) === "1") return { error: await errorMessage(locale, refusal.key), field: refusal.field };
+    target = `/${locale}${path}?error=${encodeURIComponent(refusal.key)}`;
   }
   redirect(target);
 }
