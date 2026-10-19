@@ -121,6 +121,8 @@ export const queueItem = pgTable(
     origin: queueOrigin("origin").notNull().default("setlist"),
     requestId: uuid("request_id").references(() => songRequest.id, { onDelete: "set null" }),
     state: queueState("state").notNull().default("queued"),
+    /** When the item became the one playing: the stage timer counts from here. */
+    startedAt: timestamp("started_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [

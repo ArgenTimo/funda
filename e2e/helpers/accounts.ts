@@ -24,6 +24,8 @@ export async function createTestArtist(sql: postgres.Sql, label: string): Promis
 
 /** Deleting the Auth user cascades to account, artist and everything the artist owns. */
 export async function deleteTestArtist(sql: postgres.Sql, artist: TestArtist) {
+  // Tips keep money history and refuse a cascade; test tips go first.
+  await sql`delete from tip where artist_id = ${artist.artistId}`;
   await sql`delete from performance where artist_id = ${artist.artistId}`;
   await fetch(`${env.supabaseUrl}/auth/v1/admin/users/${artist.accountId}`, {
     method: "DELETE",

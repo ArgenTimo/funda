@@ -2,6 +2,7 @@ import { pgEnum } from "drizzle-orm/pg-core";
 
 import { inboxRequestStatuses } from "@/lib/domain/inbox-request";
 import { performanceStatuses } from "@/lib/domain/performance";
+import { queueStates } from "@/lib/domain/queue";
 import { settlementStatuses } from "@/lib/domain/settlement-status";
 import { songRequestStatuses } from "@/lib/domain/song-request";
 import { tipStatuses } from "@/lib/domain/tip";
@@ -23,7 +24,7 @@ export const venueNoteStatus = pgEnum("venue_note_status", ["none", "card_given"
 export const performanceSource = pgEnum("performance_source", ["booking", "manual", "street_checkin"]);
 export const payoutMode = pgEnum("payout_mode", ["artist_direct", "via_venue"]);
 export const queueOrigin = pgEnum("queue_origin", ["setlist", "vote", "request"]);
-export const queueState = pgEnum("queue_state", ["queued", "playing", "played", "skipped"]);
+export const queueState = pgEnum("queue_state", queueStates);
 export const tipReceiverKind = pgEnum("tip_receiver_kind", ["artist", "venue_for_artist", "venue"]);
 export const reviewAuthorKind = pgEnum("review_author_kind", ["listener", "venue"]);
 export const eventType = pgEnum("event_type", ["corporate", "birthday", "wedding", "other"]);

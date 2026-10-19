@@ -57,7 +57,8 @@
         "schedule": "Upcoming shows",
         "availability": "Free slots for venues",
         "settings": "Language, theme, modules"
-      }
+      },
+      "stage": "Go on stage"
     },
     "feedback": {
       "saved": "Saved.",
@@ -93,7 +94,10 @@
         "holderName": "Keep the holder's name under 80 characters.",
         "rateLabel": "Enter what this rate is for, up to 60 characters.",
         "mpLink": "That is not a Mercado Pago link. Copy it from the app (it starts with link.mercadopago.com.ar or mpago.la). For an alias, pick “Alias, CBU or CVU”.",
-        "paypalLink": "That is not a PayPal link: it should look like paypal.me/yourname."
+        "paypalLink": "That is not a PayPal link: it should look like paypal.me/yourname.",
+        "alreadyLive": "A show is already live. End it before starting another.",
+        "notLive": "This show is not live any more.",
+        "payoutVenueId": "For “through the venue”, pick the venue that receives the money."
       }
     },
     "profile": {
@@ -301,5 +305,94 @@
       },
       "save": "Save settings"
     }
+  },
+  "stage": {
+    "title": "Stage",
+    "moduleOff": "Live mode is off for your account. Turn on “Live” in Settings to play with the stage screen.",
+    "toSettings": "Open Settings",
+    "toDashboard": "Dashboard",
+    "start": {
+      "scheduled": "{when} · {venue}",
+      "noVenue": "No venue (street or private)",
+      "startScheduled": "Start this show",
+      "now": "Start a show now",
+      "venue": "Where",
+      "startNow": "Start now",
+      "payoutMode": "Where listeners send money tonight",
+      "payoutModeHint": "Through the venue: listeners see the venue's details and the venue pays you after the show.",
+      "payoutModes": {
+        "artist_direct": "My own payout details",
+        "via_venue": "Through the venue"
+      },
+      "payoutVenue": "Venue that receives the money",
+      "payoutVenueNone": "— pick one for “through the venue” —"
+    },
+    "street": "Street or private show",
+    "end": "End show",
+    "endConfirm": "Tap again to end",
+    "payout": {
+      "label": "Where listeners send money",
+      "artist_direct": "Money: my details",
+      "via_venue": "Money: through the venue",
+      "venue": "Venue",
+      "noVenue": "No venue",
+      "save": "Save"
+    },
+    "tabs": {
+      "label": "Stage sections",
+      "song": "Song",
+      "queue": "Queue · {count}",
+      "feed": "Feed",
+      "feedWaiting": "Feed · {count} new"
+    },
+    "key": "Key {key}",
+    "smaller": "Smaller text",
+    "bigger": "Bigger text",
+    "autoScroll": "Scroll by itself",
+    "noLyrics": "No lyrics or chords saved for this song.",
+    "ready": "Ready when you are",
+    "readyHint": "Tap the big button to start the first song in the queue.",
+    "queueEmpty": "The queue is empty",
+    "queueEmptyHint": "Add songs back from the Queue tab, or accept a request in the Feed.",
+    "origin": {
+      "request": "Request"
+    },
+    "votes": "{count, plural, one {# vote} other {# votes}}",
+    "playNext": "Play {title} next",
+    "moveUp": "Move {title} up",
+    "moveDown": "Move {title} down",
+    "remove": "Take {title} out of tonight's queue",
+    "addBack": "{count, plural, one {Add a song back (#)} other {Add a song back (#)}}",
+    "add": "Add",
+    "addLabel": "Add {title} to the queue",
+    "feed": {
+      "empty": "Nothing new. Requests, tips and reviews appear here within a few seconds.",
+      "request": "Request: {title}",
+      "free": "No amount",
+      "requestStatus": {
+        "pending": "waiting for you",
+        "accepted": "accepted, waiting for the payment",
+        "declined": "declined",
+        "paid_claimed": "says it was paid — check",
+        "paid_confirmed": "paid",
+        "played": "played",
+        "not_played": "not played"
+      },
+      "accept": "Accept",
+      "decline": "Not tonight",
+      "confirmPayment": "I got the money",
+      "tip": "Tip: {amount}",
+      "message": "A message",
+      "confirmTip": "I got it",
+      "rejectTip": "Not received",
+      "seen": "Seen",
+      "rating": "{rating} of 5 stars",
+      "hide": "Hide this review"
+    },
+    "skip": "Skip",
+    "nextWith": "Next: {title}",
+    "finishSong": "Finish song",
+    "startFirst": "Start the first song",
+    "offline": "No connection. Check the Wi-Fi and tap again."
   }
 }
