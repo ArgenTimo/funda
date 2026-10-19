@@ -19,6 +19,8 @@ const STAR = "★";
 const NO_STAR = "☆";
 const SEP = " · ";
 
+const initial = (name: string) => Array.from(name.trim())[0]?.toLocaleUpperCase() ?? "";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const page = await getProfilePageCached(slug, getDb());
@@ -46,9 +48,17 @@ export default async function ProfilePage({ params }: Props) {
     <div className="space-y-10">
       <header className="space-y-4">
         {artist.photoUrl ? (
-          // An address the artist typed: any host, so no image optimizer in between.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={artist.photoUrl} alt={t("photoAlt", { name: artist.displayName })} width={160} height={160} className="size-40 rounded-full object-cover" />
+          // An address the artist typed: any host, so no image optimizer in between. A background
+          // over the initial: if the address stops working, the circle shows the initial, not a
+          // broken image with clipped alt text.
+          <div
+            role="img"
+            aria-label={t("photoAlt", { name: artist.displayName })}
+            className="bg-muted text-muted-foreground flex size-40 items-center justify-center rounded-full bg-cover bg-center text-5xl font-semibold"
+            style={{ backgroundImage: `url(${JSON.stringify(artist.photoUrl)})` }}
+          >
+            <span aria-hidden="true">{initial(artist.displayName)}</span>
+          </div>
         ) : null}
         <div className="space-y-1 border-s-4 ps-3" style={artist.accentColor ? { borderColor: artist.accentColor } : undefined}>
           <h1 className="text-3xl font-semibold tracking-tight">{artist.displayName}</h1>
@@ -96,7 +106,7 @@ export default async function ProfilePage({ params }: Props) {
                   {s.live ? t("scheduleLive") : when.format(new Date(s.startsAt))}
                 </p>
                 <p className="text-muted-foreground text-base">{place(s)}</p>
-                {s.venueAddress ? <p className="text-muted-foreground text-sm">{s.venueAddress}</p> : null}
+                {s.venueAddress ? <p className="text-muted-foreground text-base">{s.venueAddress}</p> : null}
               </li>
             ))}
           </ul>
@@ -117,7 +127,7 @@ export default async function ProfilePage({ params }: Props) {
                   <span className="sr-only">{t("ratingLabel", { n: r.rating })}</span>
                 </p>
                 <blockquote className="text-base leading-relaxed whitespace-pre-line">{r.text}</blockquote>
-                <p className="text-muted-foreground text-sm">{[r.fromVenue ? t("fromVenue") : t("fromListener"), day.format(new Date(r.createdAt))].join(SEP)}</p>
+                <p className="text-muted-foreground text-base">{[r.fromVenue ? t("fromVenue") : t("fromListener"), day.format(new Date(r.createdAt))].join(SEP)}</p>
               </li>
             ))}
           </ul>

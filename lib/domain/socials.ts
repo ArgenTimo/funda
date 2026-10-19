@@ -50,8 +50,9 @@ export function socialLink(key: SocialKey, raw: string): SocialLink | null {
   }
 
   if (key === "website") {
+    // Any site, but a named one: no bare IP addresses or odd characters in the host.
     const url = asUrl(value);
-    return url ? { key, href: url.href, handle: null } : null;
+    return url && /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(url.hostname) ? { key, href: url.href, handle: null } : null;
   }
 
   const network = NETWORKS[key];

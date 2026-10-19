@@ -26,6 +26,8 @@ describe("socialLink", () => {
     expect(socialLink("website", "http://anaguitarra.com")).toBeNull();
     expect(socialLink("website", "https://user:pass@anaguitarra.com")).toBeNull();
     expect(socialLink("spotify", "ana")).toBeNull();
+    expect(socialLink("website", "https://127.0.0.1/")).toBeNull();
+    expect(socialLink("website", 'https://ana.ar"onmouseover=x')).toBeNull();
     expect(socialLink("instagram", "ana guitarra")).toBeNull();
   });
 

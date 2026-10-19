@@ -28,16 +28,6 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
           {t("home.stage")}
         </Link>
       ) : null}
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {sections.map((section) => (
-          <li key={section}>
-            <Link href={`/dashboard/${section}`} className="hover:bg-secondary block rounded-lg border p-4">
-              <span className="block text-base font-medium">{t(`sections.${section}`)}</span>
-              <span className="text-muted-foreground block text-sm">{t(`home.hints.${section}`)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
       {pages.length > 0 ? (
         <div className="space-y-2">
           <h2 className="text-lg font-semibold">{t("home.publicPages")}</h2>
@@ -52,6 +42,16 @@ export default async function DashboardHome({ params }: { params: Promise<{ loca
           </ul>
         </div>
       ) : null}
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {sections.map((section) => (
+          <li key={section}>
+            <Link href={`/dashboard/${section}`} className="hover:bg-secondary block rounded-lg border p-4">
+              <span className="block text-base font-medium">{t(`sections.${section}`)}</span>
+              <span className="text-muted-foreground block text-sm">{t(`home.hints.${section}`)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

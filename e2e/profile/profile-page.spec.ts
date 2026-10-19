@@ -35,17 +35,20 @@ test.beforeAll(async () => {
 
   const [venue] = await sql`select id, name from venue order by name limit 1`;
   venueName = venue!.name as string;
-  const day = 24 * 60 * 60 * 1000;
+  const hour = 60 * 60 * 1000;
+  const day = 24 * hour;
   await sql`insert into performance (artist_id, venue_id, starts_at, status) values
     (${artist.artistId}, ${venue!.id}, ${new Date(Date.now() + 2 * day)}, 'scheduled'),
     (${artist.artistId}, null, ${new Date(Date.now() + 5 * day)}, 'scheduled'),
     (${artist.artistId}, ${venue!.id}, ${new Date(Date.now() + 3 * day)}, 'cancelled'),
-    (${artist.artistId}, ${venue!.id}, ${new Date(Date.now() - 3 * day)}, 'scheduled')`;
-  await sql`insert into review (artist_id, rating, text, author_kind, device_hash, hidden) values
-    (${artist.artistId}, 5, 'Hermosa voz', 'listener', 'e2e-r1', false),
-    (${artist.artistId}, 4, null, 'listener', 'e2e-r2', false),
-    (${artist.artistId}, 4, 'Muy profesional', 'venue', null, false),
-    (${artist.artistId}, 1, 'Hidden by an admin', 'listener', 'e2e-r3', true)`;
+    (${artist.artistId}, ${venue!.id}, ${new Date(Date.now() - 3 * day)}, 'scheduled'),
+    (${artist.artistId}, ${venue!.id}, ${new Date(Date.now() - 2 * hour)}, 'scheduled'),
+    (${artist.artistId}, ${venue!.id}, ${new Date(Date.now() - 5 * hour)}, 'scheduled')`;
+  await sql`insert into review (artist_id, rating, text, author_kind, device_hash, hidden, created_at) values
+    (${artist.artistId}, 5, 'Hermosa voz', 'listener', 'e2e-r1', false, now() - interval '3 minutes'),
+    (${artist.artistId}, 4, null, 'listener', 'e2e-r2', false, now() - interval '2 minutes'),
+    (${artist.artistId}, 4, 'Muy profesional', 'venue', null, false, now() - interval '1 minute'),
+    (${artist.artistId}, 1, 'Hidden by an admin', 'listener', 'e2e-r3', true, now())`;
 });
 
 test.afterAll(async () => {
@@ -59,7 +62,10 @@ test("the profile shows who, where next and what people said — and nothing mea
   await expect(page.getByRole("heading", { level: 1, name: `E2E profile` })).toBeVisible();
   await expect(page.getByText("Folklore y rock en Salta")).toBeVisible();
   await expect(page.getByText("Toco en bares desde 2015.")).toBeVisible();
-  await expect(page.getByRole("img", { name: "Foto de E2E profile" })).toHaveAttribute("src", "https://images.example/ana.jpg");
+  // The photo address does not answer here: the circle shows the initial, never a broken image.
+  const photo = page.getByRole("img", { name: "Foto de E2E profile" });
+  await expect(photo).toHaveAttribute("style", /https:\/\/images\.example\/ana\.jpg/);
+  await expect(photo).toHaveText("E");
   await expect(page.getByRole("link", { name: t.video })).toHaveAttribute("href", "https://youtu.be/abc123");
   await expect(page).toHaveTitle("E2E profile · música en vivo");
 
@@ -70,14 +76,15 @@ test("the profile shows who, where next and what people said — and nothing mea
   await expect(socials.nth(0)).toContainText("@ana.guitarra");
   await expect(socials.nth(1)).toHaveAttribute("href", "https://wa.me/5493871234567");
 
-  // Upcoming shows only, in order; cancelled and past ones are gone.
+  // Upcoming shows in order: one that started 2 h ago with no end time is still on (4 h); one from
+  // 5 h ago, a cancelled one and a past one are gone.
   const shows = page.locator("section").filter({ has: page.getByRole("heading", { name: t.schedule }) }).getByRole("listitem");
-  await expect(shows).toHaveCount(2);
-  await expect(shows.nth(0)).toContainText(venueName);
-  await expect(shows.nth(1)).toContainText(t.noVenue);
+  await expect(shows).toHaveCount(3);
+  await expect(shows.nth(1)).toContainText(venueName);
+  await expect(shows.nth(2)).toContainText(t.noVenue);
 
   // Three visible reviews average 4.3; the one without words counts but is not listed; hidden is gone.
-  await expect(page.getByText(/4,3 de 5 · 3 reseñas/)).toBeVisible();
+  await expect(page.getByText(/4,3 de 5 · 3 calificaciones/)).toBeVisible();
   await expect(page.getByText("Hermosa voz")).toBeVisible();
   await expect(page.getByText("Muy profesional")).toBeVisible();
   await expect(page.getByText(t.fromVenue, { exact: false })).toBeVisible();
@@ -98,10 +105,35 @@ test("while the artist plays, the profile leads to the live page and the live pa
     await page.getByRole("link", { name: es.live.about.replace("{name}", "E2E profile") }).click();
     await expect(page).toHaveURL(new RegExp(`/es/a/${artist.slug}$`));
     expect(await page.content()).not.toContain(MARKER);
+
+    // With the live page turned off the show is still listed, but nothing links to a page that is off.
+    await sql`update account set modules = ${sql.json({ artist_profile: true, live: false })} where id = ${artist.accountId}`;
+    await page.reload();
+    await expect(page.getByRole("listitem").filter({ hasText: t.scheduleLive })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: new RegExp(t.liveNow) })).toHaveCount(0);
   } finally {
+    await sql`update account set modules = ${sql.json({ artist_profile: true, live: true })} where id = ${artist.accountId}`;
     await show.end();
     await show.close();
   }
+});
+
+test("at most 8 shows and the 6 newest reviews with words", async ({ page }) => {
+  const day = 24 * 60 * 60 * 1000;
+  const later = Array.from({ length: 7 }, (_, i) => ({ artist_id: artist.artistId, starts_at: new Date(Date.now() + (10 + i) * day), status: "scheduled" }));
+  await sql`insert into performance ${sql(later)}`;
+  const words = Array.from({ length: 5 }, (_, i) => ({ artist_id: artist.artistId, rating: 5, text: `Review number ${i}`, author_kind: "listener", device_hash: `e2e-more-${i}`, created_at: new Date(Date.now() + (i + 1) * 1000) }));
+  await sql`insert into review ${sql(words)}`;
+
+  await page.goto(`/es/a/${artist.slug}`);
+  await expect(page.locator("section").filter({ has: page.getByRole("heading", { name: t.schedule }) }).getByRole("listitem")).toHaveCount(8);
+  const listed = page.locator("section").filter({ has: page.getByRole("heading", { name: t.reviews }) }).locator("blockquote");
+  await expect(listed).toHaveCount(6);
+  await expect(listed.first()).toHaveText("Review number 4");
+  await expect(page.getByText("Muy profesional")).toBeVisible();
+  // The oldest review with words drops off the list but still counts in the average.
+  await expect(page.getByText("Hermosa voz")).toHaveCount(0);
+  await expect(page.getByText(/de 5 · 8 calificaciones/)).toBeVisible();
 });
 
 test("an artist with nothing filled in gets a clean page; with the module off there is no page", async ({ page }) => {
