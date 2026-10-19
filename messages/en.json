@@ -389,7 +389,8 @@
       "hide": "Hide this review",
       "declineConfirm": "Tap again: not tonight",
       "rejectTipConfirm": "Tap again: not received",
-      "earlier": "From an earlier show · {when}"
+      "earlier": "From an earlier show · {when}",
+      "tipConverted": "Tip: {amount} ({original})"
     },
     "skip": "Skip this song",
     "nextWith": "Next: {title}",
@@ -400,7 +401,8 @@
     "payoutLine": {
       "artist_direct": "Money: my details",
       "via_venue": "Money: through the venue"
-    }
+    },
+    "forDedication": "Request: {text}"
   },
   "live": {
     "metaTitle": "{name} · live",
@@ -516,9 +518,17 @@
         "below_minimum": "That is below the minimum for this song.",
         "too_much": "That amount looks like a typo. Check it.",
         "fx_unavailable": "Exchange rates are not available right now.",
-        "window_closed": "Reviews close 12 hours after the show.",
-        "already_reviewed": "You already reviewed this show."
-      }
+        "not_accepted": "The artist has not accepted this request (or took it out)."
+      },
+      "statusOut": {
+        "accepted": "Accepted!",
+        "paid_claimed": "Thanks! The artist will confirm the payment.",
+        "paid_confirmed": "Paid ✓"
+      },
+      "songLine": "Your request: {title}",
+      "payNowPesos": "Now send {amount} in pesos:",
+      "copyAmount": "Copy the amount",
+      "copied": "Copied ✓"
     },
     "review": {
       "title": "How was the show?",
@@ -533,15 +543,11 @@
         "rate_limited": "You sent a few already. Try again in a while.",
         "turnstile": "We could not check you are a person. Tap again.",
         "not_found": "This show is not on any more.",
-        "invalid": "Pick a song and check the amount.",
-        "not_requestable": "That song cannot be requested tonight.",
-        "no_payout": "The artist takes free requests only right now.",
-        "below_minimum": "That is below the minimum for this song.",
-        "too_much": "That amount looks like a typo. Check it.",
-        "fx_unavailable": "Exchange rates are not available right now.",
         "window_closed": "Reviews close 12 hours after the show.",
         "already_reviewed": "You already reviewed this show."
       }
-    }
+    },
+    "endedThanks": "Thanks for listening.",
+    "showStarted": "The show has started"
   }
 }

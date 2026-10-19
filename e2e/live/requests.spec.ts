@@ -84,9 +84,12 @@ test("accept first, then pay: the page asks for money only after the artist says
   expect(await page.content()).not.toContain(MARKER);
 });
 
-test("a declined request never shows payment details", async ({ page }) => {
-  const request = await requestSong(page, "Free Song");
-  expect(request.amount).toBe("0");
+let paidRequestId = "";
+
+test("a declined paid request never shows payment details", async ({ page }) => {
+  const request = await requestSong(page, "Paid Song");
+  expect(Number(request.amount)).toBeGreaterThan(0);
+  paidRequestId = request.id as string;
   await stage.declineRequest(handle.db, actorOf(artist), request.id as string);
   await expect(page.getByRole("heading", { name: status(r.status.declined) })).toBeVisible({ timeout: 12_000 });
   await expect(page.getByText("ana.guitarra")).toHaveCount(0);
@@ -97,18 +100,25 @@ test("the API refuses an offer below the minimum and a status asked with the wro
   await page.goto(url());
   const [song] = await sql`select id from song where artist_id = ${artist.artistId} and title = 'Paid Song'`;
   const answers = await page.evaluate(
-    async ([showId, songId]) => {
+    async ([showId, songId, requestId]) => {
       const below = await fetch(`/api/p/${showId}/request`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ songId, amount: 100, currency: "USD", turnstileToken: "XXXX.DUMMY.TOKEN.XXXX" }),
       });
-      const wrong = await fetch(`/api/request/00000000-0000-4000-8000-000000000000?token=${"x".repeat(32)}`);
-      return [below.status, await below.json(), wrong.status];
+      // A real request, someone else's token: its status and its "I sent it" are both refused.
+      const foreign = await fetch(`/api/request/${requestId}?token=${"x".repeat(32)}`);
+      const paid = await fetch(`/api/request/${requestId}/paid`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: "x".repeat(32), turnstileToken: "XXXX.DUMMY.TOKEN.XXXX" }),
+      });
+      return [below.status, await below.json(), foreign.status, paid.status];
     },
-    [show.showId, song!.id as string],
+    [show.showId, song!.id as string, paidRequestId],
   );
-  expect(answers).toEqual([400, { error: "below_minimum" }, 404]);
+  expect(answers).toEqual([400, { error: "below_minimum" }, 404, 404]);
+  expect((await sql`select status from song_request where id = ${paidRequestId}`)[0]!.status).toBe("declined");
 });
 
 test("a review once per device, during the show and after it ends", async ({ page }) => {
@@ -135,4 +145,13 @@ test("a review once per device, during the show and after it ends", async ({ pag
   await sql`update performance set ends_at = now() - interval '13 hours' where id = ${show.showId}`;
   await page.goto(url());
   await expect(page.getByRole("heading", { name: v.title })).toHaveCount(0);
+  const late = await page.evaluate(async (showId) => {
+    const response = await fetch("/api/review", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: "" },
+      body: JSON.stringify({ performanceId: showId, rating: 5, turnstileToken: "XXXX.DUMMY.TOKEN.XXXX" }),
+    });
+    return [response.status, await response.json()];
+  }, show.showId);
+  expect(late).toEqual([409, { error: "window_closed" }]);
 });

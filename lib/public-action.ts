@@ -56,8 +56,8 @@ export function clientIp(req: Request, hops = trustedHops()): string | null {
 
 /** A missing or malformed setting means one hop, never "no IP" (which would switch the limit off). */
 function trustedHops(): number {
-  const value = Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? "", 10);
-  return Number.isInteger(value) && value >= 1 ? value : 1;
+  const raw = (process.env.TRUSTED_PROXY_HOPS ?? "").trim();
+  return /^[1-9]\d?$/.test(raw) ? Number(raw) : 1;
 }
 
 /** The body as text, refused past `max` bytes without reading the rest. */

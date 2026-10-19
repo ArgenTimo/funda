@@ -334,6 +334,18 @@ export async function acceptRequest(db: Db, actor: ArtistActor, requestId: strin
       origin: "request",
       requestId: request.id,
     });
+    // The setlist copy of the same song steps aside: one song, played once, for the person who asked.
+    await tx
+      .update(queueItem)
+      .set({ state: "skipped" })
+      .where(
+        and(
+          eq(queueItem.performanceId, request.performanceId),
+          eq(queueItem.songId, request.songId),
+          eq(queueItem.state, "queued"),
+          eq(queueItem.origin, "setlist"),
+        ),
+      );
     return request.performanceId;
   });
 }
@@ -442,7 +454,8 @@ export type StageState = {
       contact: string | null;
       createdAt: string;
     }>;
-    tips: Array<{ id: string; amount: number; currency: string; comment: string | null; contact: string | null; createdAt: string; earlier: boolean }>;
+    /** `amountLocal` in `localCurrency` is what reached the account: the number to look for. */
+    tips: Array<{ id: string; amount: number; currency: string; amountLocal: number; localCurrency: string; comment: string | null; contact: string | null; createdAt: string; earlier: boolean }>;
     reviews: Array<{ id: string; rating: number; text: string | null; createdAt: string }>;
   };
 };
@@ -559,14 +572,25 @@ async function getFeed(db: Db, actor: ArtistActor, showId: string): Promise<Stag
       )
       .orderBy(asc(songRequest.createdAt)),
     db
-      .select({ id: tip.id, amount: tip.amount, currency: tip.currency, comment: tip.comment, contact: tip.contact, createdAt: tip.createdAt, performanceId: tip.performanceId })
+      .select({
+        id: tip.id,
+        amount: tip.amount,
+        currency: tip.currency,
+        amountLocal: tip.amountLocal,
+        localCurrency: tip.localCurrency,
+        comment: tip.comment,
+        contact: tip.contact,
+        createdAt: tip.createdAt,
+        performanceId: tip.performanceId,
+      })
       .from(tip)
       .where(and(eq(tip.artistId, actor.artistId), eq(tip.status, "claimed"), inArray(tip.receiverKind, ["artist", "venue_for_artist"])))
       .orderBy(asc(tip.createdAt)),
     db
       .select({ id: review.id, rating: review.rating, text: review.text, createdAt: review.createdAt })
       .from(review)
-      .where(and(eq(review.artistId, actor.artistId), eq(review.performanceId, showId), eq(review.hidden, false)))
+      // Tonight's and those left after the last show (the review window is 12 hours).
+      .where(and(eq(review.artistId, actor.artistId), eq(review.hidden, false), gte(review.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000))))
       .orderBy(desc(review.createdAt))
       .limit(20),
   ]);

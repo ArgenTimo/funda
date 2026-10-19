@@ -39,6 +39,7 @@ export function LiveShow({
   realtime,
   siteKey,
   children,
+  request,
   after,
 }: {
   initial: PublicLiveState;
@@ -47,7 +48,9 @@ export function LiveShow({
   siteKey: string;
   /** The virtual case: between now playing and the votes, so it is on the first screen. */
   children?: React.ReactNode;
-  /** Requests and the review form, after the votes. */
+  /** The request form or a request's status: right under the case, so it is seen on return. */
+  request?: React.ReactNode;
+  /** The review form: once the first song has started, and after the show. */
   after?: React.ReactNode;
 }) {
   const t = useTranslations("live");
@@ -55,6 +58,7 @@ export function LiveShow({
   const [voted, setVoted] = useState<string[]>([]);
   const [pendingVote, setPendingVote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [started, setStarted] = useState(Boolean(initial.current));
   const showId = initial.performanceId;
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- this device's votes live in its own storage, read after mount
@@ -134,6 +138,8 @@ export function LiveShow({
   }
 
   const live = state.status === "live";
+  // The review form waits for the first song; once it has played, it stays.
+  if (state.current && !started) setStarted(true);
   // The repertoire's own order, so a list does not jump under the thumb; the song playing now is not
   // offered (docs/01: votes are advice for what comes later).
   const votable = songs.filter((song) => song.id !== state.current?.songId);
@@ -144,14 +150,14 @@ export function LiveShow({
       <section aria-live="polite" className="space-y-1">
         {live ? (
           <>
-            <p className="text-muted-foreground text-base font-medium">{t("nowPlaying")}</p>
             {state.current ? (
               <>
+                <p className="text-muted-foreground text-base font-medium">{t("nowPlaying")}</p>
                 <h1 className="text-3xl leading-tight font-semibold">{state.current.title}</h1>
                 {state.current.originalArtist ? <p className="text-muted-foreground text-lg">{state.current.originalArtist}</p> : null}
               </>
             ) : (
-              <h1 className="text-2xl font-semibold">{t("betweenSongs")}</h1>
+              <h1 className="text-2xl font-semibold">{t("showStarted")}</h1>
             )}
             {state.queue.length > 0 ? (
               <p className="text-muted-foreground pt-1 text-base">{t("upNext", { titles: state.queue.slice(0, 3).map((q) => q.title).join(" · ") })}</p>
@@ -160,12 +166,14 @@ export function LiveShow({
         ) : (
           <>
             <h1 className="text-2xl font-semibold">{t("ended")}</h1>
-            <p className="text-muted-foreground text-base">{t("endedHint")}</p>
+            <p className="text-muted-foreground text-base">{children ? t("endedHint") : t("endedThanks")}</p>
           </>
         )}
       </section>
 
       {children}
+
+      {live ? request : null}
 
       {live && votable.length > 0 ? (
         <section className="space-y-3" onPointerDown={warmTurnstile}>
@@ -202,7 +210,7 @@ export function LiveShow({
           </ul>
         </section>
       ) : null}
-      {after}
+      {started || !live ? after : null}
     </>
   );
 }

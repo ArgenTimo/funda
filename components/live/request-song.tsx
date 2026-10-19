@@ -3,10 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
-import { formatMoney, isCurrency, minorDigits, parseAmount, type CurrencyCode } from "@/lib/domain/currency";
-import { convertMinor, formatApprox, type Rates } from "@/lib/domain/fx";
+import { formatMoney, isCurrency, minorDigits, moneyLocale, parseAmount, toLocaleInputValue, type CurrencyCode } from "@/lib/domain/currency";
+import { formatApprox, type Rates } from "@/lib/domain/fx";
+import { requestMinimumIn } from "@/lib/domain/request-minimum";
 import type { RequestStatus } from "@/server/services/listener-requests";
-import type { PublicPayoutMethod } from "@/server/services/listener";
 import { PayoutList } from "./payout-list";
 import { turnstileToken, warmTurnstile } from "./turnstile";
 
@@ -41,22 +41,23 @@ function writeSaved(saved: Saved | null) {
 export function RequestSong({
   performanceId,
   songs,
-  methods,
+  local,
+  canPay,
   rates: rateStrings,
   locale,
   siteKey,
 }: {
   performanceId: string;
   songs: Song[];
-  methods: PublicPayoutMethod[];
+  /** The account's currency; the details themselves arrive only once a request is accepted. */
+  local: CurrencyCode;
+  canPay: boolean;
   rates: Partial<Record<CurrencyCode, string>>;
   locale: string;
   siteKey: string;
 }) {
   const t = useTranslations("live.request");
   const rates = useMemo<Rates>(() => Object.fromEntries(Object.entries(rateStrings).map(([c, r]) => [c, BigInt(r!)])) as Rates, [rateStrings]);
-  const local = (methods.find((m) => isCurrency(m.currency))?.currency ?? "USD") as CurrencyCode;
-  const canPay = methods.length > 0;
   const [saved, setSaved] = useState<Saved | null>(null);
   const [status, setStatus] = useState<RequestStatus | null>(null);
   const [songId, setSongId] = useState("");
@@ -66,6 +67,16 @@ export function RequestSong({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const choices = canPay ? songs : songs.filter((s) => !s.minUsd);
+  const [copied, setCopied] = useState(false);
+
+  async function copyAmount(minor: number, currency: CurrencyCode) {
+    try {
+      await navigator.clipboard.writeText(String(Math.round(minor / 10 ** minorDigits(currency))));
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- a request made earlier lives in this device's storage, read after mount
   useEffect(() => setSaved(readSaved(performanceId)), [performanceId]);
@@ -76,7 +87,17 @@ export function RequestSong({
     const check = async () => {
       try {
         const response = await fetch(`/api/request/${saved.requestId}?token=${encodeURIComponent(saved.token)}`, { cache: "no-store" });
-        if (response.ok && !stop) setStatus((await response.json()) as RequestStatus);
+        if (stop) return;
+        if (response.status === 404) {
+          // A request this device no longer owns (another show, a cleared database): start fresh.
+          writeSaved(null);
+          setSaved(null);
+          return;
+        }
+        if (!response.ok) return;
+        const next = (await response.json()) as RequestStatus;
+        setStatus(next);
+        if (next.status === "declined" || next.status === "played" || next.status === "not_played") clearInterval(id);
       } catch {
         // The next check tries again.
       }
@@ -91,9 +112,7 @@ export function RequestSong({
 
   const song = songs.find((s) => s.id === songId);
   // The minimum in the account's currency, rounded up to a whole unit: nobody transfers centavos.
-  const unit = 10 ** minorDigits(local);
-  const exactMin = song?.minUsd ? convertMinor(song.minUsd, "USD", local, rates) : null;
-  const minLocal = exactMin === null ? null : Math.ceil(exactMin / unit) * unit;
+  const minLocal = song?.minUsd ? requestMinimumIn(song.minUsd, local, rates) : null;
 
   async function send() {
     setError(null);
@@ -162,10 +181,18 @@ export function RequestSong({
     const finished = status.status === "declined" || status.status === "played" || status.status === "not_played";
     return (
       <section className="space-y-3 rounded-xl border-2 p-4" aria-live="polite">
-        <h2 className="text-xl font-semibold">{t(`status.${status.status}`, { position: status.position ?? 0 })}</h2>
+        <p className="text-muted-foreground text-base">{t("songLine", { title: status.title })}</p>
+        <h2 className="text-xl font-semibold">{status.position < 0 && (status.status === "accepted" || status.status === "paid_claimed" || status.status === "paid_confirmed")
+            ? t(`statusOut.${status.status}`)
+            : t(`status.${status.status}`, { position: status.position })}</h2>
         {status.status === "accepted" && status.amount > 0 && isCurrency(status.currency) ? (
           <>
-            <p className="text-base">{t("payNow", { amount: formatMoney(status.amount, status.currency, locale) })}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="flex-1 text-lg font-semibold">{t(status.currency === "ARS" ? "payNowPesos" : "payNow", { amount: formatMoney(status.amount, status.currency, locale) })}</p>
+              <button type="button" onClick={() => copyAmount(status.amount, status.currency as CurrencyCode)} className="border-input min-h-11 rounded-md border px-3 text-base font-medium">
+                {copied ? t("copied") : t("copyAmount")}
+              </button>
+            </div>
             <PayoutList methods={status.payoutMethods} amount={status.amount} currency={status.currency} />
             {errorBox}
             <button type="button" disabled={busy} onClick={paid} className="bg-primary text-primary-foreground min-h-14 w-full rounded-lg text-lg font-semibold disabled:opacity-60">
@@ -213,7 +240,7 @@ export function RequestSong({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             inputMode="decimal"
-            placeholder={minLocal ? String(minLocal / unit) : "0"}
+            placeholder={minLocal ? toLocaleInputValue(minLocal, local, moneyLocale(locale)).replace(/[.,]0+$/, "") : "0"}
             className="border-input bg-background h-11 w-full rounded-md border px-3 text-base"
           />
           <span className="text-muted-foreground block text-sm">

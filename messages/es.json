@@ -389,7 +389,8 @@
       "hide": "Ocultar esta reseña",
       "declineConfirm": "Tocá de nuevo: hoy no",
       "rejectTipConfirm": "Tocá de nuevo: no llegó",
-      "earlier": "De un show anterior · {when}"
+      "earlier": "De un show anterior · {when}",
+      "tipConverted": "Propina: {amount} ({original})"
     },
     "skip": "Saltear este tema",
     "nextWith": "Siguiente: {title}",
@@ -400,7 +401,8 @@
     "payoutLine": {
       "artist_direct": "Plata: mis datos",
       "via_venue": "Plata: a través del bar"
-    }
+    },
+    "forDedication": "Pedido: {text}"
   },
   "live": {
     "metaTitle": "{name} · en vivo",
@@ -516,9 +518,17 @@
         "below_minimum": "Es menos que el mínimo para este tema.",
         "too_much": "Ese monto parece un error. Revisalo.",
         "fx_unavailable": "Ahora no hay cotización.",
-        "window_closed": "Las reseñas se cierran 12 horas después del show.",
-        "already_reviewed": "Ya dejaste una reseña de este show."
-      }
+        "not_accepted": "El artista no aceptó este pedido (o lo sacó de la lista)."
+      },
+      "statusOut": {
+        "accepted": "¡Aceptado!",
+        "paid_claimed": "¡Gracias! El artista va a confirmar el pago.",
+        "paid_confirmed": "Pagado ✓"
+      },
+      "songLine": "Tu pedido: {title}",
+      "payNowPesos": "Ahora mandá {amount} en pesos:",
+      "copyAmount": "Copiar el monto",
+      "copied": "Copiado ✓"
     },
     "review": {
       "title": "¿Qué te pareció el show?",
@@ -533,15 +543,11 @@
         "rate_limited": "Ya mandaste varios. Probá de nuevo en un rato.",
         "turnstile": "No pudimos comprobar que sos una persona. Tocá de nuevo.",
         "not_found": "Este show ya no está en vivo.",
-        "invalid": "Elegí un tema y revisá el monto.",
-        "not_requestable": "Ese tema no se puede pedir esta noche.",
-        "no_payout": "Por ahora el artista toma solo pedidos sin pago.",
-        "below_minimum": "Es menos que el mínimo para este tema.",
-        "too_much": "Ese monto parece un error. Revisalo.",
-        "fx_unavailable": "Ahora no hay cotización.",
         "window_closed": "Las reseñas se cierran 12 horas después del show.",
         "already_reviewed": "Ya dejaste una reseña de este show."
       }
-    }
+    },
+    "endedThanks": "Gracias por escuchar.",
+    "showStarted": "Empezó el show"
   }
 }

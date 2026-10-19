@@ -4,9 +4,10 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Db } from "@/db/client";
-import { queueItem, review, songRequest } from "@/db/schema";
+import { queueItem, review, song, songRequest } from "@/db/schema";
 import { isCurrency, type CurrencyCode } from "@/lib/domain/currency";
 import { convertMinor, MAX_TIP_USD } from "@/lib/domain/fx";
+import { meetsMinimum } from "@/lib/domain/request-minimum";
 import { songRequestMachine, type SongRequestStatus } from "@/lib/domain/song-request";
 import { hasModule } from "@/lib/modules";
 import { PublicActionError } from "@/lib/public-action";
@@ -57,7 +58,7 @@ export async function createRequest(db: Db, performanceId: string, input: z.infe
   const show = await liveShowOf(db, performanceId);
   if (!show) throw new PublicActionError(404, "not_found");
   const artist = await getPublicArtist(db, show.slug);
-  if (!artist || !hasModule(artist, "requests")) throw new PublicActionError(404, "not_found");
+  if (!artist || !hasModule(artist, "live") || !hasModule(artist, "requests")) throw new PublicActionError(404, "not_found");
   const [song] = await db.execute<{ id: string; min_request_amount_usd: number | null }>(
     sql`select id, min_request_amount_usd from public_song where id = ${input.songId} and artist_id = ${show.artist_id} and requestable`,
   );
@@ -73,8 +74,7 @@ export async function createRequest(db: Db, performanceId: string, input: z.infe
   const amountLocal = convertMinor(input.amount, currency, local, table.rates);
   if (amountUsd === null || amountLocal === null) throw new PublicActionError(503, "fx_unavailable");
   if (amountUsd > MAX_TIP_USD) throw new PublicActionError(400, "too_much");
-  // The minimum is in dollars; a peso amount a cent short after rounding still counts.
-  if (song.min_request_amount_usd && amountUsd + 1 < Number(song.min_request_amount_usd)) throw new PublicActionError(400, "below_minimum");
+  if (!meetsMinimum(amountUsd, song.min_request_amount_usd === null ? null : Number(song.min_request_amount_usd))) throw new PublicActionError(400, "below_minimum");
 
   const token = randomBytes(24).toString("base64url");
   const [row] = await db
@@ -100,8 +100,17 @@ export async function createRequest(db: Db, performanceId: string, input: z.infe
 async function ownRequest(db: Db, requestId: string, token: string) {
   if (!z.string().uuid().safeParse(requestId).success || token.length < 20 || token.length > 100) return null;
   const [row] = await db
-    .select({ id: songRequest.id, status: songRequest.status, hash: songRequest.statusTokenHash, performanceId: songRequest.performanceId, amount: songRequest.amount, currency: songRequest.currency })
+    .select({
+      id: songRequest.id,
+      status: songRequest.status,
+      hash: songRequest.statusTokenHash,
+      performanceId: songRequest.performanceId,
+      amount: songRequest.amount,
+      currency: songRequest.currency,
+      title: song.title,
+    })
     .from(songRequest)
+    .innerJoin(song, eq(song.id, songRequest.songId))
     .where(eq(songRequest.id, requestId));
   if (!row || !sameHash(row.hash, hashToken(token))) return null;
   return row;
@@ -109,8 +118,9 @@ async function ownRequest(db: Db, requestId: string, token: string) {
 
 export type RequestStatus = {
   status: SongRequestStatus;
-  /** Place in the queue (1 = next) while it waits to be played. */
-  position: number | null;
+  title: string;
+  /** Place in the queue: 1 = next, 0 = playing now, -1 = not waiting in the queue. */
+  position: number;
   amount: number;
   currency: string;
   /** Shown only once accepted and when there is something to pay. */
@@ -121,7 +131,8 @@ export type RequestStatus = {
 export async function getRequestStatus(db: Db, requestId: string, token: string): Promise<RequestStatus | null> {
   const row = await ownRequest(db, requestId, token);
   if (!row) return null;
-  let position: number | null = null;
+  /** 1 = next, 0 = playing now, -1 = not waiting in the queue (played, taken out, or not queued yet). */
+  let position = -1;
   const [item] = await db
     .select({ position: queueItem.position, state: queueItem.state })
     .from(queueItem)
@@ -142,7 +153,7 @@ export async function getRequestStatus(db: Db, requestId: string, token: string)
     );
     if (show) payoutMethods = await methodsOf(db, show);
   }
-  return { status: row.status, position, amount: row.amount, currency: row.currency, payoutMethods };
+  return { status: row.status, title: row.title, position, amount: row.amount, currency: row.currency, payoutMethods };
 }
 
 /** "I sent it" for an accepted request. Repeating it is harmless. */
@@ -151,10 +162,13 @@ export async function claimRequestPaid(db: Db, requestId: string, token: string)
   if (!row) throw new PublicActionError(404, "not_found");
   if (row.status === "paid_claimed" || row.status === "paid_confirmed" || row.status === "played") return { status: row.status };
   if (!songRequestMachine.canTransition(row.status, "paid_claimed") || row.amount === 0) throw new PublicActionError(409, "not_accepted");
-  await db
+  const moved = await db
     .update(songRequest)
     .set({ status: "paid_claimed" })
-    .where(and(eq(songRequest.id, row.id), eq(songRequest.status, row.status)));
+    .where(and(eq(songRequest.id, row.id), eq(songRequest.status, row.status)))
+    .returning({ status: songRequest.status });
+  // Taken out or declined at the same moment: say what is true now.
+  if (moved.length === 0) throw new PublicActionError(409, "not_accepted");
   return { status: "paid_claimed" as const };
 }
 
@@ -179,10 +193,10 @@ export async function reviewableShow(db: Db, artistId: string, now: Date): Promi
 }
 
 export async function createReview(db: Db, input: z.infer<typeof reviewInput>, deviceHash: string, now: Date) {
-  const [show] = await db.execute<{ artist_id: string; status: string; ends_at: Date | null }>(
-    sql`select artist_id, status, ends_at from public_performance where id = ${input.performanceId}`,
-  );
-  if (!show) throw new PublicActionError(404, "not_found");
+  const [show] = await db.execute<{ artist_id: string; status: string; ends_at: Date | null; live_on: boolean | null }>(sql`
+    select p.artist_id, p.status, p.ends_at, (a.modules ->> 'live')::boolean as live_on
+    from public_performance p join public_artist a on a.id = p.artist_id where p.id = ${input.performanceId}`);
+  if (!show || !show.live_on) throw new PublicActionError(404, "not_found");
   const open = show.status === "live" || (show.status === "ended" && show.ends_at !== null && now.getTime() - new Date(show.ends_at).getTime() <= REVIEW_WINDOW_MS);
   if (!open) throw new PublicActionError(409, "window_closed");
   const inserted = await db
