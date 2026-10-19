@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import type { Db } from "@/db/client";
 import { payoutMethod } from "@/db/schema";
-import { parseAccountDetails, parseLink } from "@/lib/domain/payout-details";
+import { PAYMENT_LINK_HOSTS, parseAccountDetails, parseLink } from "@/lib/domain/payout-details";
 import { NotFoundError, type ArtistActor } from "./actor";
 import { currencyCode, optionalText, parseForm, requiredText, uuid } from "./forms";
 
@@ -28,8 +28,8 @@ const methodSchema = z
     // A typo here sends a listener's money nowhere: links must open safely, and an alias or a
     // CBU/CVU must be one a bank would accept.
     if (input.type === "mp_link" || input.type === "paypal") {
-      const link = parseLink(input.value);
-      if (link === null) ctx.addIssue({ code: "custom", path: ["value"], message: "https" });
+      const link = parseLink(input.value, PAYMENT_LINK_HOSTS[input.type]);
+      if (link === null) ctx.addIssue({ code: "custom", path: ["value"], message: "link", params: { reason: input.type === "mp_link" ? "mpLink" : "paypalLink" } });
       return { ...input, value: link ?? input.value };
     }
     if (input.type === "alias_cvu") {

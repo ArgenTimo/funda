@@ -6,14 +6,14 @@ export async function FormStatus({ status, error }: { status?: string; error?: s
   if (error) {
     const key = `errors.${error}`;
     return (
-      <p role="alert" className="border-destructive text-destructive rounded-md border px-3 py-2 text-base">
+      <p role="alert" data-form-status className="border-destructive text-destructive rounded-md border px-3 py-2 text-base">
         {t.has(key) ? t(key) : t("errors.generic")}
       </p>
     );
   }
   if (status === "saved") {
     return (
-      <p role="status" className="bg-secondary rounded-md px-3 py-2 text-base">
+      <p role="status" data-form-status className="bg-secondary rounded-md px-3 py-2 text-base">
         {t("saved")}
       </p>
     );

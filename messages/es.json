@@ -91,7 +91,9 @@
         "cbu": "Ese CBU/CVU no da: hay un dígito mal o no tiene 22 dígitos. Copialo de nuevo desde la app del banco.",
         "alias": "Un alias tiene de 6 a 20 letras, números, puntos o guiones, sin espacios.",
         "holderName": "El nombre del titular tiene que tener menos de 80 caracteres.",
-        "rateLabel": "Escribí para qué es esta tarifa, hasta 60 caracteres."
+        "rateLabel": "Escribí para qué es esta tarifa, hasta 60 caracteres.",
+        "mpLink": "Eso no es un link de Mercado Pago. Copialo desde la app (empieza con link.mercadopago.com.ar o mpago.la). Para un alias, elegí “Alias, CBU o CVU”.",
+        "paypalLink": "Eso no es un link de PayPal: tiene que ser como paypal.me/tunombre."
       }
     },
     "profile": {
@@ -218,7 +220,8 @@
       "deleteConfirm": "Tocá de nuevo para borrar",
       "deleteConfirmLabel": "Tocá de nuevo para borrar {label}",
       "holderName": "Titular (opcional)",
-      "holderNameHint": "Si la cuenta no está a tu nombre —de un amigo, de un bar—, el público ve este nombre y la pantalla del banco no lo sorprende."
+      "holderNameHint": "Si la cuenta no está a tu nombre —de un amigo, de un bar—, el público ve este nombre y la pantalla del banco no lo sorprende.",
+      "editLabel": "Cambiar {label}"
     },
     "schedule": {
       "title": "Agenda",

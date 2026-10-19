@@ -269,12 +269,14 @@ test("payout methods: a friend's CBU is checked, named, listed and can be turned
   await expect(page.getByText(d.payouts.off)).toBeVisible();
 
   const item = page.getByRole("listitem").filter({ hasText: typeName });
+  await open(d.payouts.editLabel.replace("{label}", typeName));
   await item.getByLabel(d.payouts.label).fill("Cuenta de Ana");
   await submit(item.getByRole("button", { name: d.payouts.save }));
   await saved();
   await expect(page.getByRole("listitem").filter({ hasText: "Cuenta de Ana" })).toBeVisible();
 
   // Deleting takes a second tap.
+  await open(d.payouts.editLabel.replace("{label}", "Cuenta de Ana"));
   await page.getByRole("button", { name: d.payouts.deleteLabel.replace("{label}", "Cuenta de Ana") }).click();
   await submit(page.getByRole("button", { name: d.payouts.deleteConfirm }));
   await saved();
@@ -286,6 +288,10 @@ test("payout methods: a Mercado Pago link pasted without https:// is completed; 
   const add = page.locator("details").filter({ hasText: d.payouts.add });
   await open(d.payouts.add);
   await add.getByLabel(d.payouts.type).selectOption("mp_link");
+  // An alias typed under "Mercado Pago link" would be a link to nowhere.
+  await add.getByLabel(d.payouts.value).fill("juan.musico.mp");
+  await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(d.feedback.errors.mpLink);
   await add.getByLabel(d.payouts.value).fill("link.mercadopago.com.ar/friend");
   await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
   await saved();
@@ -294,6 +300,8 @@ test("payout methods: a Mercado Pago link pasted without https:// is completed; 
   await add.getByLabel(d.payouts.value).fill("mi alias");
   await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(d.feedback.errors.alias);
+  // The "Saved." of the previous post does not stay next to the refusal.
+  await expect(page.getByRole("main").getByRole("status")).toBeHidden();
   await add.getByLabel(d.payouts.value).fill("Tsima.Guitarra");
   await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
   await saved();

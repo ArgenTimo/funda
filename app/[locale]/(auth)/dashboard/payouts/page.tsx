@@ -66,47 +66,6 @@ export default async function PayoutsPage({ params, searchParams }: Props) {
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <p className="text-muted-foreground text-base">{t("lead")}</p>
       <FormStatus {...query} />
-      <ul className="space-y-4">
-        {methods.map((method) => {
-          const name = method.label || t(`types.${method.type}`);
-          return (
-          <li key={method.id} className="space-y-4 rounded-lg border p-4">
-            <div>
-              <p className="text-base font-medium">
-                {name} {method.enabled ? null : <span className="text-muted-foreground text-sm">{t("off")}</span>}
-              </p>
-              <p className="text-muted-foreground text-sm break-all">{method.holderName ? `${method.value} · ${method.holderName}` : method.value}</p>
-            </div>
-            <ActionForm action={savePayoutMethod} className="space-y-4">
-              <LocaleInput locale={locale} />
-              <input type="hidden" name="id" value={method.id} />
-              <MethodFields prefix={method.id} values={method} />
-              <Button type="submit">{t("save")}</Button>
-            </ActionForm>
-            <div className="flex flex-wrap gap-2">
-              <form action={togglePayoutMethod}>
-                <LocaleInput locale={locale} />
-                <input type="hidden" name="id" value={method.id} />
-                <input type="hidden" name="enabled" value={method.enabled ? "false" : "true"} />
-                <Button type="submit" variant="outline" aria-label={t(method.enabled ? "disableLabel" : "enableLabel", { label: name })}>
-                  {method.enabled ? t("disable") : t("enable")}
-                </Button>
-              </form>
-              <form action={removePayoutMethod}>
-                <LocaleInput locale={locale} />
-                <input type="hidden" name="id" value={method.id} />
-                <ConfirmButton
-                  label={t("delete")}
-                  confirmLabel={t("deleteConfirm")}
-                  ariaLabel={t("deleteLabel", { label: name })}
-                  confirmAriaLabel={t("deleteConfirmLabel", { label: name })}
-                />
-              </form>
-            </div>
-          </li>
-          );
-        })}
-      </ul>
       <details className="rounded-lg border p-4" open={methods.length === 0 || Boolean(query.error)}>
         <summary className="min-h-11 cursor-pointer text-lg font-medium">{t("add")}</summary>
         <ActionForm action={addPayoutMethod} className="mt-4 space-y-4">
@@ -115,6 +74,50 @@ export default async function PayoutsPage({ params, searchParams }: Props) {
           <Button type="submit">{t("addSubmit")}</Button>
         </ActionForm>
       </details>
+      <ul className="space-y-3">
+        {methods.map((method) => {
+          const name = method.label || t(`types.${method.type}`);
+          return (
+            <li key={method.id} className="rounded-lg border">
+              <div className="space-y-3 p-4">
+                <div>
+                  <p className="text-base font-medium">
+                    {name} {method.enabled ? null : <span className="text-muted-foreground text-sm">{t("off")}</span>}
+                  </p>
+                  <p className="text-muted-foreground text-sm break-all">{method.holderName ? `${method.value} · ${method.holderName}` : method.value}</p>
+                </div>
+                <form action={togglePayoutMethod}>
+                  <LocaleInput locale={locale} />
+                  <input type="hidden" name="id" value={method.id} />
+                  <input type="hidden" name="enabled" value={method.enabled ? "false" : "true"} />
+                  <Button type="submit" variant="outline" aria-label={t(method.enabled ? "disableLabel" : "enableLabel", { label: name })}>
+                    {method.enabled ? t("disable") : t("enable")}
+                  </Button>
+                </form>
+              </div>
+              <details className="border-t px-4 pb-4">
+                <summary className="min-h-11 cursor-pointer py-2.5 text-base">{t("editLabel", { label: name })}</summary>
+                <ActionForm action={savePayoutMethod} className="mt-2 space-y-4">
+                  <LocaleInput locale={locale} />
+                  <input type="hidden" name="id" value={method.id} />
+                  <MethodFields prefix={method.id} values={method} />
+                  <Button type="submit">{t("save")}</Button>
+                </ActionForm>
+                <form action={removePayoutMethod} className="mt-3">
+                  <LocaleInput locale={locale} />
+                  <input type="hidden" name="id" value={method.id} />
+                  <ConfirmButton
+                    label={t("delete")}
+                    confirmLabel={t("deleteConfirm")}
+                    ariaLabel={t("deleteLabel", { label: name })}
+                    confirmAriaLabel={t("deleteConfirmLabel", { label: name })}
+                  />
+                </form>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

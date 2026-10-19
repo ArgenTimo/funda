@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isValidAlias, isValidCbu, parseAccountDetails, parseLink } from "./payout-details";
+import { isValidAlias, isValidCbu, PAYMENT_LINK_HOSTS, parseAccountDetails, parseLink } from "./payout-details";
 
 // A published example CBU; its two check digits are 9 (position 8) and 1 (position 22).
 const CBU = "2850590940090418135201";
@@ -59,6 +59,17 @@ describe("parseLink", () => {
 
   it("keeps an https link", () => {
     expect(parseLink("https://mpago.la/2xYz")).toBe("https://mpago.la/2xYz");
+  });
+
+  it("keeps a payment link on its own service", () => {
+    expect(parseLink("link.mercadopago.com.ar/tsima", PAYMENT_LINK_HOSTS.mp_link)).toBe("https://link.mercadopago.com.ar/tsima");
+    expect(parseLink("mpago.la/2xYz", PAYMENT_LINK_HOSTS.mp_link)).toBe("https://mpago.la/2xYz");
+    expect(parseLink("paypal.me/tsima", PAYMENT_LINK_HOSTS.paypal)).toBe("https://paypal.me/tsima");
+    // An alias typed under "Mercado Pago link" would become a link to nowhere.
+    expect(parseLink("juan.musico.mp", PAYMENT_LINK_HOSTS.mp_link)).toBeNull();
+    expect(parseLink("https://evil.example/mercadopago.com", PAYMENT_LINK_HOSTS.mp_link)).toBeNull();
+    expect(parseLink("https://mercadopago.com.evil.example/x", PAYMENT_LINK_HOSTS.mp_link)).toBeNull();
+    expect(parseLink("paypal.me.example/x", PAYMENT_LINK_HOSTS.paypal)).toBeNull();
   });
 
   it("refuses other schemes and things that are not links", () => {

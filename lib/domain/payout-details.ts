@@ -26,9 +26,25 @@ export function parseAccountDetails(input: string): AccountDetails {
   return isValidAlias(trimmed) ? { ok: true, value: trimmed.toLowerCase() } : { ok: false, reason: "alias" };
 }
 
-/** A link as pasted, with or without the scheme; only https links come back. */
-export function parseLink(input: string): string | null {
+/** Hosts a payment link of each kind may point at; an alias typed as a link must not slip through. */
+export const PAYMENT_LINK_HOSTS = {
+  mp_link: /^(?:[a-z0-9-]+\.)*(?:mercadopago\.com(?:\.[a-z]{2})?|mpago\.(?:la|li))$/i,
+  paypal: /^(?:www\.)?paypal\.(?:me|com)$/i,
+} as const;
+
+/** A link as pasted, with or without the scheme; only https links (to `host`, if given) come back. */
+export function parseLink(input: string, host?: RegExp): string | null {
   const trimmed = input.trim();
-  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  return /^https:\/\/[^\s/]+\.[^\s/]+(\/[^\s]*)?$/i.test(withScheme) ? withScheme : null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  if (!/^https:\/\/[^\s/]+\.[^\s/]+(\/[^\s]*)?$/i.test(withScheme)) return null;
+  if (host) {
+    let hostname: string;
+    try {
+      hostname = new URL(withScheme).hostname;
+    } catch {
+      return null;
+    }
+    if (!host.test(hostname)) return null;
+  }
+  return withScheme;
 }

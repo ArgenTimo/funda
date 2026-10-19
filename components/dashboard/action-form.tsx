@@ -20,6 +20,8 @@ export function ActionForm({ action, children, className }: { action: (form: For
     const data = new FormData(form);
     data.set("_js", "1");
     for (const element of Array.from(form.querySelectorAll("[aria-invalid]"))) element.removeAttribute("aria-invalid");
+    // The banner from the previous post ("Saved.") no longer describes this one.
+    for (const banner of Array.from(document.querySelectorAll<HTMLElement>("[data-form-status]"))) banner.hidden = true;
     startTransition(async () => {
       const result = await action(data);
       if (!result) return;

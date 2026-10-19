@@ -91,7 +91,9 @@
         "cbu": "That CBU/CVU does not check out: a digit is off, or it is not 22 digits. Copy it again from the bank app.",
         "alias": "An alias has 6 to 20 letters, numbers, dots or hyphens, with no spaces.",
         "holderName": "Keep the holder's name under 80 characters.",
-        "rateLabel": "Enter what this rate is for, up to 60 characters."
+        "rateLabel": "Enter what this rate is for, up to 60 characters.",
+        "mpLink": "That is not a Mercado Pago link. Copy it from the app (it starts with link.mercadopago.com.ar or mpago.la). For an alias, pick “Alias, CBU or CVU”.",
+        "paypalLink": "That is not a PayPal link: it should look like paypal.me/yourname."
       }
     },
     "profile": {
@@ -218,7 +220,8 @@
       "deleteConfirm": "Tap again to delete",
       "deleteConfirmLabel": "Tap again to delete {label}",
       "holderName": "Account holder (optional)",
-      "holderNameHint": "If the account is not in your name — a friend's, a venue's — listeners see this name, so the bank screen does not surprise them."
+      "holderNameHint": "If the account is not in your name — a friend's, a venue's — listeners see this name, so the bank screen does not surprise them.",
+      "editLabel": "Change {label}"
     },
     "schedule": {
       "title": "Schedule",
