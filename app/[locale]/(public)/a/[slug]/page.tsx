@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { ArtistPhoto } from "@/components/profile/artist-photo";
+import { Reviews } from "@/components/profile/reviews";
 import { Link } from "@/lib/i18n/navigation";
 import { DEFAULT_TIME_ZONE } from "@/lib/time";
 import { getDb } from "@/server/db";
@@ -15,11 +17,8 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export const dynamic = "force-dynamic";
 
-const STAR = "★";
-const NO_STAR = "☆";
 const SEP = " · ";
 
-const initial = (name: string) => Array.from(name.trim())[0]?.toLocaleUpperCase() ?? "";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -41,25 +40,12 @@ export default async function ProfilePage({ params }: Props) {
   const t = await getTranslations("profile");
   const { artist, shows, reviews } = page;
   const when = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
-  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: DEFAULT_TIME_ZONE });
   const place = (s: ProfileShow) => [s.venueName ?? t("noVenue"), s.venueCity].filter(Boolean).join(SEP);
 
   return (
     <div className="space-y-10">
       <header className="space-y-4">
-        {artist.photoUrl ? (
-          // An address the artist typed: any host, so no image optimizer in between. A background
-          // over the initial: if the address stops working, the circle shows the initial, not a
-          // broken image with clipped alt text.
-          <div
-            role="img"
-            aria-label={t("photoAlt", { name: artist.displayName })}
-            className="bg-muted text-muted-foreground flex size-40 items-center justify-center rounded-full bg-cover bg-center text-5xl font-semibold"
-            style={{ backgroundImage: `url(${JSON.stringify(artist.photoUrl)})` }}
-          >
-            <span aria-hidden="true">{initial(artist.displayName)}</span>
-          </div>
-        ) : null}
+        {artist.photoUrl ? <ArtistPhoto url={artist.photoUrl} name={artist.displayName} /> : null}
         <div className="space-y-1 border-s-4 ps-3" style={artist.accentColor ? { borderColor: artist.accentColor } : undefined}>
           <h1 className="text-3xl font-semibold tracking-tight">{artist.displayName}</h1>
           {artist.tagline ? <p className="text-muted-foreground text-lg">{artist.tagline}</p> : null}
@@ -113,26 +99,13 @@ export default async function ProfilePage({ params }: Props) {
         )}
       </section>
 
-      {reviews.count > 0 ? (
-        <section className="space-y-3" aria-labelledby="reviews">
-          <h2 id="reviews" className="text-xl font-semibold">{t("reviews")}</h2>
-          {reviews.average !== null ? (
-            <p className="text-base">{t("reviewsSummary", { average: reviews.average.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), count: reviews.count })}</p>
-          ) : null}
-          <ul className="space-y-4">
-            {reviews.latest.map((r) => (
-              <li key={r.id} className="space-y-1">
-                <p className="text-lg tracking-wider">
-                  <span aria-hidden="true">{STAR.repeat(r.rating) + NO_STAR.repeat(5 - r.rating)}</span>
-                  <span className="sr-only">{t("ratingLabel", { n: r.rating })}</span>
-                </p>
-                <blockquote className="text-base leading-relaxed whitespace-pre-line">{r.text}</blockquote>
-                <p className="text-muted-foreground text-base">{[r.fromVenue ? t("fromVenue") : t("fromListener"), day.format(new Date(r.createdAt))].join(SEP)}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {page.events ? (
+        <Link href={`/a/${artist.slug}/event`} className="border-input flex min-h-12 items-center justify-center rounded-md border px-4 text-lg font-semibold">
+          {t("invite", { name: artist.displayName })}
+        </Link>
       ) : null}
+
+      <Reviews reviews={reviews} />
     </div>
   );
 }
