@@ -104,6 +104,17 @@ describe("runPublicAction", () => {
     expect((await runPublicAction(wide, spec, deps, ok)).status).toBe(413);
   });
 
+  it("does not count a refusal of what was typed against the limit; other refusals count", async () => {
+    const { deps, log } = fakeDeps();
+    const refuse = (status: number) => runPublicAction(request({ songId: SONG, turnstileToken: "pass" }), spec, deps, async () => {
+      throw new PublicActionError(status, "nope");
+    });
+    for (let n = 0; n < 4; n++) expect((await refuse(400)).status).toBe(400);
+    expect(log).toHaveLength(0);
+    expect((await refuse(409)).status).toBe(409);
+    expect(log).toHaveLength(1);
+  });
+
   it("5. turns a handler refusal into its status and message key", async () => {
     const { deps } = fakeDeps();
     const res = await runPublicAction(request({ songId: SONG, turnstileToken: "pass" }), spec, deps, async () => {

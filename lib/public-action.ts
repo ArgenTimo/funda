@@ -125,15 +125,19 @@ export async function runPublicAction<S extends z.ZodType>(
   if (tooMany) {
     response = json({ error: "rate_limited" }, 429);
   } else {
-    await deps.record(spec.kind, deviceHash, ipHash);
-    // 5. The handler's own write.
+    // 5. The handler's own write. A refusal of what the person typed (400: a date gone by, an amount
+    // under the minimum) does not use up the limit: a bar owner who fixes a date three times has not
+    // sent anything yet. Every other answer counts.
+    let counts = true;
     try {
       const result = await work(input.data, { deviceHash });
       response = json(result.body, result.status ?? 200);
     } catch (error) {
       if (!(error instanceof PublicActionError)) throw error;
       response = json({ error: error.key }, error.status);
+      counts = error.status !== 400;
     }
+    if (counts) await deps.record(spec.kind, deviceHash, ipHash);
   }
   if (device.isNew) {
     response.headers.append(

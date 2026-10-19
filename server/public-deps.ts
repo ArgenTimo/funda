@@ -35,4 +35,6 @@ export const LIMITS = {
   request: { perDeviceHour: 3, perIpHour: 30 },
   requestPaid: { perDeviceHour: 20, perIpHour: 200 },
   review: { perDeviceHour: 5, perIpHour: 50 },
+  booking: { perDeviceHour: 3, perIpHour: 20 },
+  event: { perDeviceHour: 3, perIpHour: 20 },
 } as const;

@@ -92,6 +92,13 @@
       "when": 1792372934486,
       "tag": "0012_public_vote_count",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792388171237,
+      "tag": "0013_public_availability",
+      "breakpoints": true
     }
   ]
 }

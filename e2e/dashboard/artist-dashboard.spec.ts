@@ -172,8 +172,9 @@ test("rates: a free list, from a thank-you to an Argentine amount; bars see it o
   await page.getByLabel(d.rates.visibleToVenues).check();
   await submit(page.getByRole("button", { name: d.rates.saveSharing }));
   await saved();
+  // The banner may still say "Saved" from the move above: wait for the view itself.
+  await expect.poll(async () => (await sql`select rates from public_artist where id = ${artist.artistId}`)[0]?.rates?.items?.length ?? 0).toBe(2);
   const [shown] = await sql`select rates from public_artist where id = ${artist.artistId}`;
-  expect(shown!.rates.items).toHaveLength(2);
 
   // Edit in place: the line keeps its id and its place.
   const before = (shown!.rates.items as { id: string; label: string }[]).find((i) => i.label === "Bar night")!;

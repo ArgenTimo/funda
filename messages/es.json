@@ -552,7 +552,8 @@
     },
     "endedThanks": "Gracias por escuchar.",
     "showStarted": "Empezó el show",
-    "about": "Sobre {name}"
+    "about": "Sobre {name}",
+    "invite": "Invitá a {name} a tu evento"
   },
   "profile": {
     "metaTitle": "{name} · música en vivo",
@@ -578,6 +579,92 @@
       "facebook": "Facebook",
       "whatsapp": "WhatsApp",
       "website": "Sitio web"
-    }
+    },
+    "invite": "Invitá a {name} a tu evento"
+  },
+  "booking": {
+    "metaTitle": "{name} · para bares",
+    "lead": "Música en vivo para tu bar",
+    "video": "Mirame en vivo (video)",
+    "songs": "Algunos temas que toco",
+    "terms": "Condiciones",
+    "rates": "Tarifas",
+    "rateLine": {
+      "thanks": "A voluntad",
+      "tips": "A la gorra",
+      "fixed": "{amount}",
+      "from": "desde {amount}",
+      "per_hour": "{amount} por hora",
+      "per_set": "{amount} por set"
+    },
+    "slots": "Fechas libres",
+    "weekly": "se repite cada semana",
+    "pick": "Pedir esta fecha",
+    "picked": "Elegida",
+    "form": {
+      "title": "Pedí una fecha",
+      "anyDate": "O cualquier otra fecha que tengas en mente.",
+      "venueName": "Nombre del bar",
+      "contact": "WhatsApp u otro contacto",
+      "contactHint": "Solo lo ve el artista.",
+      "date": "Fecha",
+      "from": "Desde",
+      "to": "Hasta (opcional)",
+      "message": "Mensaje (opcional)",
+      "send": "Enviar el pedido",
+      "sending": "Enviando…",
+      "sent": "¡Listo! El artista te va a escribir a {contact}.",
+      "another": "Pedir otra fecha",
+      "errors": {
+        "generic": "Algo salió mal. Probá de nuevo.",
+        "offline": "Sin conexión. Revisá la señal y tocá de nuevo.",
+        "rate_limited": "Ya mandaste varios. Probá más tarde.",
+        "turnstile": "No pudimos comprobar que sos una persona. Tocá de nuevo.",
+        "not_found": "Esta página ya no está disponible.",
+        "invalid": "Algo del formulario no está bien.",
+        "in_past": "Esa fecha ya pasó.",
+        "too_far": "Esa fecha está demasiado lejos."
+      }
+    },
+    "eventLink": "¿Es un evento privado? Invitame"
+  },
+  "event": {
+    "metaTitle": "Invitá a {name} a tu evento",
+    "title": "Invitá a {name} a tu evento",
+    "lead": "Contale al artista; la respuesta llega directo a tu contacto.",
+    "type": "¿Qué es?",
+    "types": {
+      "corporate": "Una fiesta de empresa",
+      "birthday": "Un cumpleaños",
+      "wedding": "Un casamiento",
+      "other": "Otra cosa"
+    },
+    "date": "Fecha",
+    "time": "Hora de inicio",
+    "duration": "Duración",
+    "hours": "{hours, plural, one {# hora} other {# horas}}",
+    "city": "Ciudad",
+    "place": "Lugar (opcional)",
+    "guests": "Invitados (opcional)",
+    "budget": "Presupuesto (opcional)",
+    "currency": "Moneda",
+    "contact": "WhatsApp u otro contacto",
+    "contactHint": "Solo lo ve el artista.",
+    "message": "Mensaje (opcional)",
+    "send": "Enviar la invitación",
+    "sending": "Enviando…",
+    "sent": "¡Listo! El artista te va a escribir a {contact}.",
+    "budgetInvalid": "Escribí el presupuesto como número, por ejemplo 150000.",
+    "errors": {
+      "generic": "Algo salió mal. Probá de nuevo.",
+      "offline": "Sin conexión. Revisá la señal y tocá de nuevo.",
+      "rate_limited": "Ya mandaste varios. Probá más tarde.",
+      "turnstile": "No pudimos comprobar que sos una persona. Tocá de nuevo.",
+      "not_found": "Esta página ya no está disponible.",
+      "invalid": "Algo del formulario no está bien.",
+      "in_past": "Esa fecha ya pasó.",
+      "too_far": "Esa fecha está demasiado lejos."
+    },
+    "back": "Volver a {name}"
   }
 }

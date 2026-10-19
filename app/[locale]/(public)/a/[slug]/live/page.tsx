@@ -59,6 +59,12 @@ export default async function LivePage({ params }: Props) {
     ) : null;
   const reviewNode = page.reviewShowId ? <ReviewForm performanceId={page.reviewShowId} siteKey={siteKey} /> : null;
 
+  const invite = hasModule(page.artist, "events") ? (
+    <Link href={`/a/${page.artist.slug}/event`} className="border-input flex min-h-12 items-center justify-center rounded-md border px-4 py-3 text-center text-base font-medium">
+      {t("invite", { name: page.artist.displayName })}
+    </Link>
+  ) : null;
+
   return (
     <NextIntlClientProvider messages={{ live: all.live }}>
       <div className="space-y-8">
@@ -88,6 +94,7 @@ export default async function LivePage({ params }: Props) {
             {reviewNode}
           </>
         )}
+        {invite}
       </div>
     </NextIntlClientProvider>
   );

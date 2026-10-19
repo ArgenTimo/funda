@@ -552,7 +552,8 @@
     },
     "endedThanks": "Thanks for listening.",
     "showStarted": "The show has started",
-    "about": "About {name}"
+    "about": "About {name}",
+    "invite": "Invite {name} to your event"
   },
   "profile": {
     "metaTitle": "{name} · live music",
@@ -578,6 +579,92 @@
       "facebook": "Facebook",
       "whatsapp": "WhatsApp",
       "website": "Website"
-    }
+    },
+    "invite": "Invite {name} to your event"
+  },
+  "booking": {
+    "metaTitle": "{name} · for venues",
+    "lead": "Live music for your venue",
+    "video": "Watch me live (video)",
+    "songs": "Some songs I play",
+    "terms": "Terms",
+    "rates": "Rates",
+    "rateLine": {
+      "thanks": "For a thank-you",
+      "tips": "For tips",
+      "fixed": "{amount}",
+      "from": "from {amount}",
+      "per_hour": "{amount} per hour",
+      "per_set": "{amount} per set"
+    },
+    "slots": "Free dates",
+    "weekly": "repeats every week",
+    "pick": "Ask for this date",
+    "picked": "Chosen",
+    "form": {
+      "title": "Ask for a date",
+      "anyDate": "Or any other date you have in mind.",
+      "venueName": "Venue name",
+      "contact": "WhatsApp or other contact",
+      "contactHint": "Only the artist sees it.",
+      "date": "Date",
+      "from": "From",
+      "to": "Until (optional)",
+      "message": "Message (optional)",
+      "send": "Send the request",
+      "sending": "Sending…",
+      "sent": "Sent! The artist will write to you at {contact}.",
+      "another": "Ask for another date",
+      "errors": {
+        "generic": "Something went wrong. Try again.",
+        "offline": "No connection. Check the signal and tap again.",
+        "rate_limited": "You sent a few already. Try again in a while.",
+        "turnstile": "We could not check you are a person. Tap again.",
+        "not_found": "This page is not available any more.",
+        "invalid": "Something in the form is not right.",
+        "in_past": "That date has already passed.",
+        "too_far": "That date is too far ahead."
+      }
+    },
+    "eventLink": "A private event instead? Invite me"
+  },
+  "event": {
+    "metaTitle": "Invite {name} to your event",
+    "title": "Invite {name} to your event",
+    "lead": "Tell the artist about it; the answer comes straight to your contact.",
+    "type": "What is it?",
+    "types": {
+      "corporate": "A company party",
+      "birthday": "A birthday",
+      "wedding": "A wedding",
+      "other": "Something else"
+    },
+    "date": "Date",
+    "time": "Start",
+    "duration": "How long",
+    "hours": "{hours, plural, one {# hour} other {# hours}}",
+    "city": "City",
+    "place": "Place (optional)",
+    "guests": "Guests (optional)",
+    "budget": "Budget (optional)",
+    "currency": "Currency",
+    "contact": "WhatsApp or other contact",
+    "contactHint": "Only the artist sees it.",
+    "message": "Message (optional)",
+    "send": "Send the invitation",
+    "sending": "Sending…",
+    "sent": "Sent! The artist will write to you at {contact}.",
+    "budgetInvalid": "Write the budget as a number, for example 150000.",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "offline": "No connection. Check the signal and tap again.",
+      "rate_limited": "You sent a few already. Try again in a while.",
+      "turnstile": "We could not check you are a person. Tap again.",
+      "not_found": "This page is not available any more.",
+      "invalid": "Something in the form is not right.",
+      "in_past": "That date has already passed.",
+      "too_far": "That date is too far ahead."
+    },
+    "back": "Back to {name}"
   }
 }

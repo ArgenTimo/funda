@@ -6,7 +6,7 @@ All pages live under a locale prefix (`/es/...`, `/en/...`). Public pages are se
 
 | Route | Who | Module | Content |
 | --- | --- | --- | --- |
-| `/a/[slug]` | Everyone | `artist_profile` | Profile: promo, socials, schedule, reviews, "Invite to your event" (from step 7, with the event form; no rates: listeners never see them) |
+| `/a/[slug]` | Everyone | `artist_profile` | Profile: promo, socials, schedule, reviews, "Invite to your event" (while `events` is on; no rates: listeners never see them) |
 | `/a/[slug]/live` | Listener | `live` (+ `tips`, `requests`) | Now playing, queue, virtual case, votes, requests, review, about. Empty state when no show |
 | `/a/[slug]/venues` | Venue | `booking` | Booking page: video, top songs, terms, rates (only when shown to bars), free slots, request form |
 | `/a/[slug]/event` | Anyone | `events` | Private event request form |
@@ -30,8 +30,8 @@ Every POST requires `turnstileToken` and a device id; the server computes `devic
 | POST | `/api/request/[id]/paid` | token | `paid_claimed` |
 | POST | `/api/tip` | artistSlug (venueSlug in step 8), amount, currency, comment?, contact? | `{ ok }`: a `tip` in `claimed`, for the show playing now if any. The payout details are already in the page (artist's or venue's depending on `payout_mode`) |
 | POST | `/api/review` | performanceId, rating, text? | Accepted or `window_closed` |
-| POST | `/api/booking-request` | artistSlug, venueName, contact, startsAt, endsAt, message? | Booking request created |
-| POST | `/api/event-request` | artistSlug, eventType, startsAt, durationMin, city, place?, guests?, budget?, currency?, contact, message? | Event request created |
+| POST | `/api/booking-request` | artistSlug, venueName, contact, date, from, to?, message? (local time in Salta; "21:00"–"02:00" is one night) | `{ ok }`: a `booking_request` in `new` |
+| POST | `/api/event-request` | artistSlug, eventType, date, time, durationMin, city, place?, guests?, budget? (minor units), currency (with a budget), contact, message? | `{ ok }`: an `event_request` in `new` |
 | GET | `/api/p/[performanceId]/state` | — | The show's public state (the Broadcast payload): the live page's polling fallback |
 | GET | `/api/fx?to=ARS` | — | Cached rate (not built: the live page gets its rates in the HTML) |
 
