@@ -246,7 +246,7 @@ test("once money is on its way, tonight's payout mode stays as it is", async () 
   }
 });
 
-test("through a venue nobody runs, the artist confirms and keeps the ledger alone", async () => {
+test("through a venue nobody runs, the artist confirms and keeps the ledger alone: no settlement to pay out", async () => {
   const [unrun] = await sql`insert into venue (slug, name, city, country) values (${`e2e-unrun-${randomUUID().slice(0, 8)}`}, 'E2E Unrun Bar', 'Salta', 'AR') returning id`;
   const live = await startLiveShow(artist);
   try {
@@ -256,12 +256,37 @@ test("through a venue nobody runs, the artist confirms and keeps the ledger alon
       values (${live.showId}, 'venue_for_artist', ${artist.artistId}, ${unrun!.id}, 4200, 'ARS', 1, 4200, 'ARS', ${`e2e-${randomUUID()}`}) returning id`;
     await stage.confirmTip(handle.db, actorOf(artist), row!.id as string);
     await live.end();
-    expect(await settlementsOf(live.showId)).toEqual([expect.objectContaining({ currency: "ARS", total_local: "4200", status: "open" })]);
+    // Nobody could pay it out: no settlement is opened, the confirmed tip is the artist's record.
+    expect(await settlementsOf(live.showId)).toHaveLength(0);
+    expect((await sql`select status from tip where id = ${row!.id}`)[0]).toEqual({ status: "confirmed" });
   } finally {
     await live.close();
     await sql`delete from settlement where venue_id = ${unrun!.id}`;
     await sql`delete from tip where venue_id = ${unrun!.id}`;
     await sql`update performance set venue_id = null, payout_venue_id = null where venue_id = ${unrun!.id}`;
     await sql`delete from venue where id = ${unrun!.id}`;
+  }
+});
+
+test("confirmations running at the same time, and with the end of the show, all reach the total", async () => {
+  const live = await viaVenueShow();
+  const venue = venueActor(bar);
+  try {
+    const amounts = [1_001, 2_002, 3_003, 4_004, 5_005, 6_006];
+    const tips = await Promise.all(amounts.map((amount) => venueTip(live.showId, amount)));
+    // Separate connections, so the transactions really overlap.
+    const pool = createDb(env.databaseUrl, { max: 8 });
+    try {
+      await Promise.all([
+        ...tips.slice(0, 3).map((id) => settlements.answerVenueTip(pool.db, venue, id, "confirmed")),
+        stage.endShow(pool.db, actorOf(artist), live.showId, new Date()),
+      ]);
+      await Promise.all(tips.slice(3).map((id) => settlements.answerVenueTip(pool.db, venue, id, "confirmed")));
+    } finally {
+      await pool.close();
+    }
+    expect((await settlementsOf(live.showId))[0]).toMatchObject({ total_local: String(amounts.reduce((a, b) => a + b, 0)) });
+  } finally {
+    await live.close();
   }
 });

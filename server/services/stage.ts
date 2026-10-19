@@ -7,7 +7,7 @@ import { performanceMachine } from "@/lib/domain/performance";
 import { nextPosition, planAdvance, planMove, planPlayNext, type QueueState } from "@/lib/domain/queue";
 import { songRequestMachine, type SongRequestStatus } from "@/lib/domain/song-request";
 import { setReviewHidden } from "./inbox";
-import { confirmRequestPaid, moveRequest, moveTip as moveTipRow, syncSettlements, venueIsRun, wasPlayed, type Tx } from "./money-moves";
+import { confirmRequestPaid, lockShow, moveRequest, moveTip as moveTipRow, syncSettlements, venueIsRun, wasPlayed, type Tx } from "./money-moves";
 import { NotFoundError, type ArtistActor } from "./actor";
 import { FormError, parseForm, uuid } from "./forms";
 
@@ -347,6 +347,8 @@ export async function declineRequest(db: Db, actor: ArtistActor, requestId: stri
 export async function confirmRequestPayment(db: Db, actor: ArtistActor, requestId: string) {
   // Paid for a song that was already played: the request is done. A via_venue show's settlement follows.
   await db.transaction(async (tx) => {
+    // The show first, then the request (money-moves `lockShow`).
+    await lockShow(tx, await requestShow(tx, actor, requestId));
     const request = await lockRequest(tx, actor, requestId);
     const [show] = await tx
       .select({ venueChecks: sql<boolean>`${performance.payoutMode} = 'via_venue' and ${venueIsRun(performance.payoutVenueId)}` })
@@ -364,10 +366,13 @@ const venueChecksTip = sql<boolean>`${tip.receiverKind} = 'venue_for_artist' and
 async function moveTip(db: Db, actor: ArtistActor, tipId: string, to: "confirmed" | "rejected") {
   if (!uuid.safeParse(tipId).success) throw new NotFoundError("tip");
   await db.transaction(async (tx) => {
+    const mine = and(eq(tip.id, tipId), eq(tip.artistId, actor.artistId), inArray(tip.receiverKind, ["artist", "venue_for_artist"]));
+    const [found] = await tx.select({ performanceId: tip.performanceId }).from(tip).where(mine);
+    if (found?.performanceId) await lockShow(tx, found.performanceId);
     const [row] = await tx
       .select({ id: tip.id, status: tip.status, performanceId: tip.performanceId, venueChecks: venueChecksTip })
       .from(tip)
-      .where(and(eq(tip.id, tipId), eq(tip.artistId, actor.artistId), inArray(tip.receiverKind, ["artist", "venue_for_artist"])))
+      .where(mine)
       .for("update");
     if (!row) throw new NotFoundError("tip");
     if (row.venueChecks) throw new FormError("status", "venueChecks");

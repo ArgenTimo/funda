@@ -20,6 +20,15 @@ export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export const venueIsRun = (venueId: SQL | AnyColumn) =>
   sql<boolean>`exists (select 1 from venue v join account a on a.id = v.claimed_by_account_id where v.id = ${venueId} and a.disabled_at is null)`;
 
+/**
+ * Every money write of a show takes the show's row first, then its own rows (the order endShow
+ * uses): two confirmations, or a confirmation and the end of the show, then run one after the other
+ * and each settlement total is summed after the other's rows are in.
+ */
+export async function lockShow(tx: Tx, performanceId: string) {
+  await tx.select({ id: performance.id }).from(performance).where(eq(performance.id, performanceId)).for("update");
+}
+
 export async function moveRequest(tx: Tx, request: { id: string; status: SongRequestStatus }, to: SongRequestStatus) {
   const next = songRequestMachine.transition(request.status, to);
   await tx
@@ -95,10 +104,18 @@ export async function ledgerOf(tx: Tx | Db, performanceId: string, venueId: stri
  */
 export async function syncSettlements(tx: Tx, performanceId: string) {
   const [show] = await tx
-    .select({ status: performance.status, artistId: performance.artistId, payoutMode: performance.payoutMode, payoutVenueId: performance.payoutVenueId })
+    .select({
+      status: performance.status,
+      artistId: performance.artistId,
+      payoutMode: performance.payoutMode,
+      payoutVenueId: performance.payoutVenueId,
+      venueRun: venueIsRun(performance.payoutVenueId),
+    })
     .from(performance)
-    .where(eq(performance.id, performanceId));
-  if (!show || show.status !== "ended" || show.payoutMode !== "via_venue" || !show.payoutVenueId) return;
+    .where(eq(performance.id, performanceId))
+    .for("update");
+  // A venue nobody runs cannot pay out: the artist keeps that ledger alone (their confirmed tips).
+  if (!show || show.status !== "ended" || show.payoutMode !== "via_venue" || !show.payoutVenueId || !show.venueRun) return;
   const totals = settlementTotals(await ledgerOf(tx, performanceId, show.payoutVenueId));
   for (const { currency, total } of totals) {
     await tx

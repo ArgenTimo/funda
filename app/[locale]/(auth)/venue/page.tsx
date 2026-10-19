@@ -60,7 +60,6 @@ export default async function VenueHomePage({ params, searchParams }: Props) {
                   {SEP}
                   {stamp.format(claim.at)}
                 </p>
-                {claim.comment ? <p className="text-muted-foreground text-base break-words">{claim.comment}</p> : null}
                 <div className="flex flex-wrap gap-2">
                   <form action={confirmVenueClaim}>
                     <LocaleInput locale={locale} />

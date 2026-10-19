@@ -6,7 +6,7 @@ import { artist, performance, settlement, song, songRequest, tip, venue } from "
 import { settlementMachine, type SettlementStatus } from "@/lib/domain/settlement-status";
 import { NotFoundError, type ArtistActor, type VenueActor } from "./actor";
 import { FormError, parseForm, requiredText, uuid } from "./forms";
-import { confirmRequestPaid, ledgerOf, moveTip, type Tx } from "./money-moves";
+import { confirmRequestPaid, ledgerOf, lockShow, moveTip, syncSettlements, type Tx } from "./money-moves";
 
 // Settlements for via_venue shows (docs/05 "Venue payout mode and settlement"): the venue received the
 // listeners' money for the artist and pays it out in cash. The venue marks it paid out; the artist
@@ -79,6 +79,10 @@ export const listVenueSettlements = (db: Db, actor: VenueActor) => settlementsWh
 
 async function lockSettlement(tx: Tx, id: string, owner: ReturnType<typeof eq>) {
   if (!uuid.safeParse(id).success) throw new NotFoundError("settlement");
+  // The show first, as every money write of a show does (money-moves `lockShow`).
+  const [found] = await tx.select({ performanceId: settlement.performanceId }).from(settlement).where(and(eq(settlement.id, id), owner));
+  if (!found) throw new NotFoundError("settlement");
+  await lockShow(tx, found.performanceId);
   const [row] = await tx
     .select({ id: settlement.id, status: settlement.status, performanceId: settlement.performanceId, currency: settlement.currency })
     .from(settlement)
@@ -107,6 +111,11 @@ export async function disputeSettlement(db: Db, actor: ArtistActor, id: string, 
   const { disputeNote: note } = parseForm(disputeSchema, form);
   await db.transaction(async (tx) => {
     const row = await lockSettlement(tx, id, eq(settlement.artistId, actor.artistId));
+    // A second tap only updates the note.
+    if (row.status === "disputed") {
+      await tx.update(settlement).set({ note }).where(eq(settlement.id, id));
+      return;
+    }
     await tx
       .update(settlement)
       .set({ status: settlementMachine.transition(row.status, "disputed"), note })
@@ -131,6 +140,8 @@ export async function markSettlementPaidOut(db: Db, actor: VenueActor, id: strin
     const row = await lockSettlement(tx, id, eq(settlement.venueId, actor.venueId));
     if (row.status === "paid_out") return;
     if ((await pendingAtShow(tx, row.performanceId, actor.venueId)) > 0) throw new FormError("status", "claimsPending");
+    // Under the show's lock, the total is the confirmed amounts as they stand now.
+    await syncSettlements(tx, row.performanceId);
     await tx
       .update(settlement)
       .set({ status: settlementMachine.transition(row.status, "paid_out"), paidOutAt: sql`now()` })
@@ -148,10 +159,12 @@ export type VenueClaim = {
   localCurrency: string;
   artistName: string;
   songTitle: string | null;
-  comment: string | null;
 };
 
-/** "I sent it" claims that should have reached the venue's account for an artist. Messages stay with the artist. */
+/**
+ * "I sent it" claims that should have reached the venue's account for an artist: amount and time,
+ * what checking an account needs. Messages, comments and contacts are the artist's (docs/03).
+ */
 export async function listVenueClaims(db: Db, actor: VenueActor): Promise<VenueClaim[]> {
   const [tips, requests] = await Promise.all([
     db
@@ -163,7 +176,6 @@ export async function listVenueClaims(db: Db, actor: VenueActor): Promise<VenueC
         amountLocal: tip.amountLocal,
         localCurrency: tip.localCurrency,
         artistName: artist.displayName,
-        comment: tip.comment,
       })
       .from(tip)
       .innerJoin(artist, eq(artist.id, tip.artistId))
@@ -179,7 +191,6 @@ export async function listVenueClaims(db: Db, actor: VenueActor): Promise<VenueC
         localCurrency: songRequest.localCurrency,
         artistName: artist.displayName,
         songTitle: song.title,
-        comment: songRequest.comment,
       })
       .from(songRequest)
       .innerJoin(performance, eq(performance.id, songRequest.performanceId))
@@ -198,11 +209,10 @@ export async function listVenueClaims(db: Db, actor: VenueActor): Promise<VenueC
 export async function answerVenueTip(db: Db, actor: VenueActor, tipId: string, to: "confirmed" | "rejected") {
   if (!uuid.safeParse(tipId).success) throw new NotFoundError("tip");
   await db.transaction(async (tx) => {
-    const [row] = await tx
-      .select({ id: tip.id, status: tip.status, performanceId: tip.performanceId })
-      .from(tip)
-      .where(and(eq(tip.id, tipId), eq(tip.venueId, actor.venueId), eq(tip.receiverKind, "venue_for_artist")))
-      .for("update");
+    const mine = and(eq(tip.id, tipId), eq(tip.venueId, actor.venueId), eq(tip.receiverKind, "venue_for_artist"));
+    const [found] = await tx.select({ performanceId: tip.performanceId }).from(tip).where(mine);
+    if (found?.performanceId) await lockShow(tx, found.performanceId);
+    const [row] = await tx.select({ id: tip.id, status: tip.status, performanceId: tip.performanceId }).from(tip).where(mine).for("update");
     if (!row) throw new NotFoundError("tip");
     if (row.status === to) return;
     await moveTip(tx, row, to, actor.accountId);
@@ -213,11 +223,15 @@ export async function answerVenueTip(db: Db, actor: VenueActor, tipId: string, t
 export async function confirmVenueRequest(db: Db, actor: VenueActor, requestId: string) {
   if (!uuid.safeParse(requestId).success) throw new NotFoundError("request");
   await db.transaction(async (tx) => {
+    const mine = and(eq(songRequest.id, requestId), eq(performance.payoutMode, "via_venue"), eq(performance.payoutVenueId, actor.venueId));
+    const [found] = await tx.select({ performanceId: songRequest.performanceId }).from(songRequest).innerJoin(performance, eq(performance.id, songRequest.performanceId)).where(mine);
+    if (!found) throw new NotFoundError("request");
+    await lockShow(tx, found.performanceId);
     const [row] = await tx
       .select({ id: songRequest.id, status: songRequest.status, performanceId: songRequest.performanceId })
       .from(songRequest)
       .innerJoin(performance, eq(performance.id, songRequest.performanceId))
-      .where(and(eq(songRequest.id, requestId), eq(performance.payoutMode, "via_venue"), eq(performance.payoutVenueId, actor.venueId)))
+      .where(mine)
       .for("update", { of: songRequest });
     if (!row) throw new NotFoundError("request");
     if (row.status === "paid_confirmed" || row.status === "played") return;
