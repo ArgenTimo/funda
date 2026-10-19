@@ -38,7 +38,7 @@ Done by the owner, once, with the instructions in `README.md`:
    presets, currency, FX equivalent, comment and contact, payout screen and "I sent it"; votes; paid
    requests (accept → pay); review; "Invite to your event" link; the anonymous-action pipeline
    (Turnstile, device cookie, rate limits); empty state without a show; the mobile budget test.
-6. **Public profile** — `/a/[slug]` with schedule, rates, reviews, socials.
+6. **Public profile** — `/a/[slug]` with schedule, reviews, socials (no rates: bars see them on the booking page, docs/08).
 7. **Booking page and private events** — `/a/[slug]/venues` with request form; `/a/[slug]/event`
    form; artist inbox for both.
 8. **Venue payout mode and settlements** — `via_venue` flow, settlement creation on show end, mark

@@ -8,6 +8,7 @@ import { LiveShow } from "@/components/live/live-show";
 import { RequestSong } from "@/components/live/request-song";
 import { ReviewForm } from "@/components/live/review-form";
 import { TipCase } from "@/components/live/tip-case";
+import { Link } from "@/lib/i18n/navigation";
 import { isCurrency, type CurrencyCode } from "@/lib/domain/currency";
 import { hasModule } from "@/lib/modules";
 import { browserSupabaseUrl } from "@/lib/supabase/browser-url";
@@ -61,7 +62,13 @@ export default async function LivePage({ params }: Props) {
   return (
     <NextIntlClientProvider messages={{ live: all.live }}>
       <div className="space-y-8">
-        <p className="text-base font-medium">{page.artist.displayName}</p>
+        {hasModule(page.artist, "artist_profile") ? (
+          <Link href={`/a/${page.artist.slug}`} aria-label={t("about", { name: page.artist.displayName })} className="inline-flex min-h-11 items-center text-base font-medium underline underline-offset-4">
+            {page.artist.displayName}
+          </Link>
+        ) : (
+          <p className="text-base font-medium">{page.artist.displayName}</p>
+        )}
         {page.state ? (
           <LiveShow initial={page.state} songs={page.songs.map(({ id, title, originalArtist }) => ({ id, title, originalArtist }))} realtime={realtime} siteKey={siteKey} request={requestNode} after={reviewNode}>
             {tipCase}

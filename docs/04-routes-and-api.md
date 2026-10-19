@@ -6,7 +6,7 @@ All pages live under a locale prefix (`/es/...`, `/en/...`). Public pages are se
 
 | Route | Who | Module | Content |
 | --- | --- | --- | --- |
-| `/a/[slug]` | Everyone | `artist_profile` | Profile: promo, socials, schedule, reviews, "Invite to your event" (no rates: listeners never see them) |
+| `/a/[slug]` | Everyone | `artist_profile` | Profile: promo, socials, schedule, reviews, "Invite to your event" (from step 7, with the event form; no rates: listeners never see them) |
 | `/a/[slug]/live` | Listener | `live` (+ `tips`, `requests`) | Now playing, queue, virtual case, votes, requests, review, about. Empty state when no show |
 | `/a/[slug]/venues` | Venue | `booking` | Booking page: video, top songs, terms, rates (only when shown to bars), free slots, request form |
 | `/a/[slug]/event` | Anyone | `events` | Private event request form |

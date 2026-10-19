@@ -58,7 +58,10 @@
         "availability": "Horarios libres para lugares",
         "settings": "Idioma, tema, módulos"
       },
-      "stage": "Ir al escenario"
+      "stage": "Ir al escenario",
+      "publicPages": "Tus páginas públicas",
+      "profileLink": "Perfil público",
+      "liveLink": "Página en vivo (el QR del escenario)"
     },
     "feedback": {
       "saved": "Guardado.",
@@ -548,6 +551,33 @@
       }
     },
     "endedThanks": "Gracias por escuchar.",
-    "showStarted": "Empezó el show"
+    "showStarted": "Empezó el show",
+    "about": "Sobre {name}"
+  },
+  "profile": {
+    "metaTitle": "{name} · música en vivo",
+    "photoAlt": "Foto de {name}",
+    "liveNow": "Tocando ahora",
+    "liveNowLink": "Abrir la página en vivo",
+    "socials": "Enlaces",
+    "video": "Ver un video en vivo",
+    "schedule": "Dónde escucharme",
+    "scheduleLive": "Ahora",
+    "noVenue": "Lugar a confirmar",
+    "noShows": "Todavía no hay fechas anunciadas.",
+    "reviews": "Lo que dice la gente",
+    "reviewsSummary": "{average} de 5 · {count, plural, one {# calificación} other {# calificaciones}}",
+    "ratingLabel": "{n, plural, one {# estrella de 5} other {# estrellas de 5}}",
+    "fromVenue": "De un bar",
+    "fromListener": "Del público",
+    "social": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "spotify": "Spotify",
+      "facebook": "Facebook",
+      "whatsapp": "WhatsApp",
+      "website": "Sitio web"
+    }
   }
 }

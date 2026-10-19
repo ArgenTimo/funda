@@ -58,7 +58,10 @@
         "availability": "Free slots for venues",
         "settings": "Language, theme, modules"
       },
-      "stage": "Go on stage"
+      "stage": "Go on stage",
+      "publicPages": "Your public pages",
+      "profileLink": "Public profile",
+      "liveLink": "Live page (the stage QR)"
     },
     "feedback": {
       "saved": "Saved.",
@@ -548,6 +551,33 @@
       }
     },
     "endedThanks": "Thanks for listening.",
-    "showStarted": "The show has started"
+    "showStarted": "The show has started",
+    "about": "About {name}"
+  },
+  "profile": {
+    "metaTitle": "{name} · live music",
+    "photoAlt": "Photo of {name}",
+    "liveNow": "Playing now",
+    "liveNowLink": "Open the live page",
+    "socials": "Links",
+    "video": "Watch a live video",
+    "schedule": "Where to hear me",
+    "scheduleLive": "Now",
+    "noVenue": "Place to be announced",
+    "noShows": "No shows announced yet.",
+    "reviews": "What people say",
+    "reviewsSummary": "{average} of 5 · {count, plural, one {# rating} other {# ratings}}",
+    "ratingLabel": "{n, plural, one {# star of 5} other {# stars of 5}}",
+    "fromVenue": "From a venue",
+    "fromListener": "From the audience",
+    "social": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "spotify": "Spotify",
+      "facebook": "Facebook",
+      "whatsapp": "WhatsApp",
+      "website": "Website"
+    }
   }
 }
