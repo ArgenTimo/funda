@@ -62,7 +62,9 @@ export function TipCase({
   const rates = useMemo<Rates>(() => Object.fromEntries(Object.entries(rateStrings).map(([c, r]) => [c, BigInt(r!)])) as Rates, [rateStrings]);
   const local = (methods.find((m) => isCurrency(m.currency))?.currency ?? "USD") as CurrencyCode;
   const choices = [...new Set<CurrencyCode>(["USD", local])];
-  const [currency, setCurrency] = useState<CurrencyCode>("USD");
+  // An artist's audience includes travellers: dollars first (docs/05). A guest tipping a venue's staff
+  // thinks in the venue's own currency (docs/08).
+  const [currency, setCurrency] = useState<CurrencyCode>(forVenue ? local : "USD");
   const [step, setStep] = useState<Step>({ kind: "choose" });
   const [custom, setCustom] = useState("");
   const [comment, setComment] = useState("");

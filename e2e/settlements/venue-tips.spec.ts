@@ -57,7 +57,7 @@ test("the page is closed until the venue opens it, and for a venue nobody runs",
   await venueTips.setStaffTipPage(handle.db, venueActor(otherBar), true);
   await page.goto(pageUrl(otherBar.slug));
   await expect(page.getByText(es.venueTip.closed)).toBeVisible();
-  await expect(page.getByRole("link", { name: /US\$\s?3/ })).toHaveCount(0);
+  await expect(page.locator('a[href^="#tip="]')).toHaveCount(0);
   await expect(venueTips.createVenueTip(handle.db, { venueSlug: otherBar.slug, amount: 100, currency: "USD" }, "e2e-device", new Date())).rejects.toMatchObject({ key: "no_payout" });
 });
 
@@ -75,7 +75,9 @@ test("the venue opens its page, a guest tips the staff in three taps, the venue 
   await guest.goto(pageUrl(bar.slug));
   await expect(guest.getByRole("heading", { level: 1 })).toHaveText(es.venueTip.title);
   await expect(guest.getByText(bar.name)).toBeVisible();
-  await guest.getByRole("link", { name: /US\$\s?3/ }).click();
+  // Pesos first: the guest is at a bar in Salta and the account is in pesos.
+  await expect(guest.getByRole("button", { name: "ARS", pressed: true })).toBeVisible();
+  await guest.locator('a[href^="#tip="]').nth(1).click();
   await expect(guest.getByText("equipo.del.bar")).toBeVisible();
   await expect(guest.getByText(c.throughVenue)).toHaveCount(0);
   await guest.getByRole("button", { name: c.sent }).click();
@@ -84,7 +86,7 @@ test("the venue opens its page, a guest tips the staff in three taps, the venue 
   await guest.close();
 
   const [row] = await sql`select id, receiver_kind, artist_id, performance_id, status, amount, currency, local_currency from tip where venue_id = ${bar.venueId}`;
-  expect(row).toMatchObject({ receiver_kind: "venue", artist_id: null, performance_id: null, status: "claimed", amount: "300", currency: "USD", local_currency: "ARS" });
+  expect(row).toMatchObject({ receiver_kind: "venue", artist_id: null, performance_id: null, status: "claimed", currency: "ARS", local_currency: "ARS" });
 
   // The venue checks its account and answers.
   await page.reload();

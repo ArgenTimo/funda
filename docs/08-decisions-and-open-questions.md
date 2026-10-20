@@ -140,6 +140,7 @@
 | 2026-10-19 — An open tip page with no payout details says the venue is not collecting right now, with no case, instead of a 404 | A QR already on the bar should explain itself, not look broken (docs/08 "no payout method, no tip option") |
 | 2026-10-19 — Staff tips go through `/api/tip` with `venueSlug` instead of `artistSlug` and share the tip rate limit; `receiver_kind = venue`, no artist, no show; comments and contacts are the venue's to read | docs/04 names one endpoint; one device tipping the artist and the staff in one night stays under one limit |
 | 2026-10-19 — `/venue/tips` lists claims to check (with "It arrived" / "It did not arrive"), and the last 30 days of confirmed tips and messages with a total per currency; no payout to staff is tracked | How the venue shares tips among its staff is outside Funda in v0.1 |
+| 2026-10-19 — The venue's tip page starts in the venue account's currency (pesos), with dollars one tap away; the artist's case keeps dollars first (docs/05) | A guest tipping a bar's staff thinks in the bar's currency; the venue sees the converted amount plus what the guest picked |
 
 ## Open questions
 

@@ -790,7 +790,7 @@
     },
     "payouts": {
       "title": "Payout methods",
-      "lead": "When an artist plays \"through the venue\", listeners send the artist's money here, and you pay the artist in cash."
+      "lead": "Guests send tips for your staff here, and, when an artist plays \"through the venue\", the artist's money too, which you pay the artist in cash."
     },
     "home": {
       "title": "Money for artists",
@@ -813,12 +813,12 @@
       "title": "Staff tips",
       "pageOn": "Your tip page is open.",
       "pageOff": "Your tip page is closed.",
-      "pageLead": "A page where guests leave a tip for the staff, with no artist needed. Put its link or QR on the bar or by the register.",
+      "pageLead": "A page where guests leave a tip for the staff, with no artist needed. Share its link at the bar or by the register; a printable QR comes later.",
       "openPage": "Open the tip page",
-      "noPayout": "Guests see no way to pay until you add a payout method.",
-      "addPayout": "Add one",
-      "turnOn": "Open the tip page",
-      "turnOff": "Close the tip page",
+      "noPayout": "Guests see no way to pay until a payout method is on.",
+      "addPayout": "Go to payout methods",
+      "turnOn": "Turn on the tip page",
+      "turnOff": "Turn off the tip page",
       "toCheck": "To check",
       "toCheckLead": "Guests say they sent this to your account for the staff. Check your account and answer.",
       "toCheckEmpty": "Nothing to check.",
@@ -828,13 +828,15 @@
       "recent": "Last 30 days",
       "recentEmpty": "No tips yet.",
       "message": "Message, no money",
-      "contact": "Contact: {contact}"
+      "contact": "Contact: {contact}",
+      "picked": "the guest picked {amount}",
+      "total": "Arrived: {total}"
     }
   },
   "venueTip": {
     "metaTitle": "{name} · tips for the staff",
     "title": "Tips for the staff",
-    "lead": "It goes to the venue's account and is shared among the people who work here tonight.",
+    "lead": "It goes to the venue's account, for the people who work here.",
     "closed": "The venue is not collecting tips here right now."
   }
 }

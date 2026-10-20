@@ -35,7 +35,11 @@ export default async function VenueTipsPage({ params, searchParams }: Props) {
 
   const details = (item: StaffTip) => (
     <>
-      <p className="text-base">{stamp.format(item.at)}</p>
+      <p className="text-base">
+        {stamp.format(item.at)}
+        {/* What the guest picked, when it was not the account's currency: the bank shows the converted sum. */}
+        {item.amount > 0 && item.currency !== item.localCurrency ? `${SEP}${t("picked", { amount: money(item.amount, item.currency, locale) })}` : null}
+      </p>
       {item.comment ? <p className="border-s-4 ps-3 text-base break-words">{item.comment}</p> : null}
       {item.contact ? <p className="text-base break-words">{t("contact", { contact: item.contact })}</p> : null}
     </>
@@ -107,7 +111,7 @@ export default async function VenueTipsPage({ params, searchParams }: Props) {
         <h2 className="text-xl font-semibold">{t("recent")}</h2>
         {tips.totals.length > 0 ? (
           <p className="text-2xl font-semibold" data-staff-total>
-            {tips.totals.map((total) => money(total.total, total.currency, locale)).join(SEP)}
+            {t("total", { total: tips.totals.map((total) => money(total.total, total.currency, locale)).join(SEP) })}
           </p>
         ) : null}
         {tips.recent.length === 0 ? <p className="text-base">{t("recentEmpty")}</p> : null}

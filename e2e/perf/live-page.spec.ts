@@ -39,7 +39,8 @@ async function tipReadyAfter(page: Page, path: string, label: string) {
 
   const start = Date.now();
   await page.goto(path, { waitUntil: "commit" });
-  const button = page.getByRole("link", { name: /US\$\s?3/ });
+  // The middle preset: three dollars on the live page, its peso equivalent on the venue's.
+  const button = page.locator('a[href^="#tip="]').nth(1);
   await expect(button).toBeVisible({ timeout: 10_000 });
   // One tap as soon as the button shows, even before the page is interactive: the amount waits in
   // the address and the payment screen opens once the island is ready. The clock stops there.
