@@ -586,7 +586,15 @@
       "payTitlePesos": "Mandá {amount} en pesos",
       "leaveTip": "Dejar una propina",
       "messageHint": "El artista va a leer tu mensaje.",
-      "throughVenue": "Es la cuenta del bar: esta noche el bar le entrega la plata al artista."
+      "throughVenue": "Es la cuenta del bar: esta noche el bar le entrega la plata al artista.",
+      "forVenue": {
+        "thanksHint": "El lugar lo va a ver.",
+        "messageHint": "El lugar va a leer tu mensaje.",
+        "contactHint": "Instagram, WhatsApp o email — solo lo ve el lugar.",
+        "errors": {
+          "no_payout": "El lugar no está recibiendo propinas en este momento."
+        }
+      }
     },
     "request": {
       "title": "Pedí un tema",
@@ -777,7 +785,8 @@
     "navLabel": "Menú del bar",
     "sections": {
       "home": "Inicio",
-      "payouts": "Medios de cobro"
+      "payouts": "Medios de cobro",
+      "tips": "Propinas del equipo"
     },
     "payouts": {
       "title": "Medios de cobro",
@@ -799,6 +808,33 @@
       "notArrivedConfirm": "Tocá otra vez: no llegó",
       "settlements": "Cuentas con artistas",
       "settlementsEmpty": "Nada todavía. Un show a través de tu bar termina con su total acá."
+    },
+    "tips": {
+      "title": "Propinas del equipo",
+      "pageOn": "Tu página de propinas está abierta.",
+      "pageOff": "Tu página de propinas está cerrada.",
+      "pageLead": "Una página donde los clientes dejan propina para el equipo, sin necesidad de artistas. Poné el enlace o el QR en la barra o en la caja.",
+      "openPage": "Abrir la página de propinas",
+      "noPayout": "Los clientes no ven cómo pagar hasta que agregues un medio de cobro.",
+      "addPayout": "Agregar uno",
+      "turnOn": "Abrir la página de propinas",
+      "turnOff": "Cerrar la página de propinas",
+      "toCheck": "Para revisar",
+      "toCheckLead": "Los clientes dicen que mandaron esto a tu cuenta para el equipo. Revisá la cuenta y respondé.",
+      "toCheckEmpty": "Nada para revisar.",
+      "arrived": "Llegó",
+      "notArrived": "No llegó",
+      "notArrivedConfirm": "Tocá otra vez: no llegó",
+      "recent": "Últimos 30 días",
+      "recentEmpty": "Todavía no hay propinas.",
+      "message": "Mensaje, sin dinero",
+      "contact": "Contacto: {contact}"
     }
+  },
+  "venueTip": {
+    "metaTitle": "{name} · propinas para el equipo",
+    "title": "Propina para el equipo",
+    "lead": "Va a la cuenta del lugar y se reparte entre quienes trabajan hoy.",
+    "closed": "El lugar no está recibiendo propinas por acá en este momento."
   }
 }

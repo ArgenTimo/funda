@@ -47,7 +47,7 @@ export default async function LivePage({ params }: Props) {
 
   const tipCase =
     hasModule(page.artist, "tips") && page.payoutMethods.length > 0 ? (
-      <TipCase artistSlug={page.artist.slug} methods={page.payoutMethods} rates={page.rates} locale={locale} siteKey={siteKey} />
+      <TipCase target={{ artistSlug: page.artist.slug }} methods={page.payoutMethods} rates={page.rates} locale={locale} siteKey={siteKey} />
     ) : null;
 
   const live = page.state?.status === "live" ? page.state : null;

@@ -586,7 +586,15 @@
       "payTitlePesos": "Send {amount} in pesos",
       "leaveTip": "Leave a tip",
       "messageHint": "The artist will read your message.",
-      "throughVenue": "It is the venue's account: tonight the venue hands the money to the artist."
+      "throughVenue": "It is the venue's account: tonight the venue hands the money to the artist.",
+      "forVenue": {
+        "thanksHint": "The venue will see it.",
+        "messageHint": "The venue will read your message.",
+        "contactHint": "Instagram, WhatsApp or email — only the venue sees it.",
+        "errors": {
+          "no_payout": "The venue is not collecting tips right now."
+        }
+      }
     },
     "request": {
       "title": "Request a song",
@@ -777,7 +785,8 @@
     "navLabel": "Venue menu",
     "sections": {
       "home": "Home",
-      "payouts": "Payout methods"
+      "payouts": "Payout methods",
+      "tips": "Staff tips"
     },
     "payouts": {
       "title": "Payout methods",
@@ -799,6 +808,33 @@
       "notArrivedConfirm": "Tap again: it did not arrive",
       "settlements": "Accounts with artists",
       "settlementsEmpty": "Nothing yet. A show through your venue ends with its total here."
+    },
+    "tips": {
+      "title": "Staff tips",
+      "pageOn": "Your tip page is open.",
+      "pageOff": "Your tip page is closed.",
+      "pageLead": "A page where guests leave a tip for the staff, with no artist needed. Put its link or QR on the bar or by the register.",
+      "openPage": "Open the tip page",
+      "noPayout": "Guests see no way to pay until you add a payout method.",
+      "addPayout": "Add one",
+      "turnOn": "Open the tip page",
+      "turnOff": "Close the tip page",
+      "toCheck": "To check",
+      "toCheckLead": "Guests say they sent this to your account for the staff. Check your account and answer.",
+      "toCheckEmpty": "Nothing to check.",
+      "arrived": "It arrived",
+      "notArrived": "It did not arrive",
+      "notArrivedConfirm": "Tap again: it did not arrive",
+      "recent": "Last 30 days",
+      "recentEmpty": "No tips yet.",
+      "message": "Message, no money",
+      "contact": "Contact: {contact}"
     }
+  },
+  "venueTip": {
+    "metaTitle": "{name} · tips for the staff",
+    "title": "Tips for the staff",
+    "lead": "It goes to the venue's account and is shared among the people who work here tonight.",
+    "closed": "The venue is not collecting tips here right now."
   }
 }

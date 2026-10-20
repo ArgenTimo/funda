@@ -1,16 +1,17 @@
 // The mobile budget (mobile-first-public-pages skill, docs/07 acceptance): on a throttled phone
-// network the live page shows an enabled tip button within 3 s. A laptop is faster than a phone in a
-// bar, so this is a tripwire for regressions, not proof of the target.
-import { expect, test } from "@playwright/test";
+// network the live page and the venue's own tip page show an enabled tip button within 3 s. A laptop
+// is faster than a phone in a bar, so this is a tripwire for regressions, not proof of the target.
+import { expect, test, type Page } from "@playwright/test";
 import postgres from "postgres";
 
-import { createTestArtist, deleteTestArtist, type TestArtist } from "../helpers/accounts";
+import { createTestArtist, createTestVenue, deleteTestArtist, deleteTestVenue, type TestArtist, type TestVenue } from "../helpers/accounts";
 import { env } from "../helpers/env";
 import { setUpLiveArtist, startLiveShow } from "../helpers/live-show";
 
 let sql: postgres.Sql;
 let artist: TestArtist;
 let show: Awaited<ReturnType<typeof startLiveShow>>;
+let bar: TestVenue;
 
 test.beforeAll(async () => {
   sql = postgres(env.databaseUrl, { max: 1, onnotice: () => {} });
@@ -22,12 +23,14 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await show?.close();
   if (artist) await deleteTestArtist(sql, artist);
+  if (bar) await deleteTestVenue(sql, bar);
   await sql?.end();
 });
 
-test("on slow mobile data the tip button is ready in under 3 seconds", async ({ page }) => {
+/** Ms from the address to the payment screen after one preset tap, on a throttled phone network. */
+async function tipReadyAfter(page: Page, path: string, label: string) {
   // Warm the server once, so the number is the network's, not a cold Node process.
-  await page.goto(`/es/a/${artist.slug}/live`);
+  await page.goto(path);
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
@@ -35,7 +38,7 @@ test("on slow mobile data the tip button is ready in under 3 seconds", async ({ 
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
 
   const start = Date.now();
-  await page.goto(`/es/a/${artist.slug}/live`, { waitUntil: "commit" });
+  await page.goto(path, { waitUntil: "commit" });
   const button = page.getByRole("link", { name: /US\$\s?3/ });
   await expect(button).toBeVisible({ timeout: 10_000 });
   // One tap as soon as the button shows, even before the page is interactive: the amount waits in
@@ -51,8 +54,19 @@ test("on slow mobile data the tip button is ready in under 3 seconds", async ({ 
       .filter((e) => (e as PerformanceResourceTiming).initiatorType === "script")
       .reduce((sum, e) => sum + (e as PerformanceResourceTiming).transferSize, 0),
   );
-  console.log(`live page: interactive tip button after ${elapsed} ms; scripts transferred ${Math.round(transferred / 1024)} kB`);
-  expect(elapsed).toBeLessThan(3000);
+  console.log(`${label}: interactive tip button after ${elapsed} ms; scripts transferred ${Math.round(transferred / 1024)} kB`);
+  return elapsed;
+}
+
+test("on slow mobile data the tip button is ready in under 3 seconds", async ({ page }) => {
+  expect(await tipReadyAfter(page, `/es/a/${artist.slug}/live`, "live page")).toBeLessThan(3000);
+});
+
+test("on slow mobile data the venue's own tip page is ready in under 3 seconds", async ({ page }) => {
+  bar = await createTestVenue(sql, "perf");
+  await sql`update account set modules = ${sql.json({ venue_tips: true })} where id = ${bar.accountId}`;
+  await sql`insert into payout_method (owner_kind, owner_id, type, label, value, currency) values ('venue', ${bar.venueId}, 'alias_cvu', '', 'equipo.perf', 'ARS')`;
+  expect(await tipReadyAfter(page, `/es/v/${bar.slug}/tip`, "venue tip page")).toBeLessThan(3000);
 });
 
 test("on slow mobile data the profile is readable in under 3 seconds", async ({ page }) => {

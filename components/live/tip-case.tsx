@@ -39,22 +39,26 @@ function setHash(hash: string) {
 
 /**
  * The virtual case (docs/01, docs/05): a preset, the payout details, "I sent it" — three taps and no
- * typing. Funda never touches the money: the listener pays in their own app.
+ * typing. Funda never touches the money: the listener pays in their own app. `target` is the artist,
+ * or the venue on its own tip page (docs/05 "Venue's own tips"), whose texts name the venue instead.
  */
 export function TipCase({
-  artistSlug,
+  target,
   methods,
   rates: rateStrings,
   locale,
   siteKey,
 }: {
-  artistSlug: string;
+  target: { artistSlug: string } | { venueSlug: string };
   methods: PublicPayoutMethod[];
   rates: Partial<Record<CurrencyCode, string>>;
   locale: string;
   siteKey: string;
 }) {
   const t = useTranslations("live.case");
+  const forVenue = "venueSlug" in target;
+  // The few lines that say who reads the message and confirms the money.
+  const say = (key: string) => (forVenue && t.has(`forVenue.${key}`) ? t(`forVenue.${key}`) : t(key));
   const rates = useMemo<Rates>(() => Object.fromEntries(Object.entries(rateStrings).map(([c, r]) => [c, BigInt(r!)])) as Rates, [rateStrings]);
   const local = (methods.find((m) => isCurrency(m.currency))?.currency ?? "USD") as CurrencyCode;
   const choices = [...new Set<CurrencyCode>(["USD", local])];
@@ -99,7 +103,7 @@ export function TipCase({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          artistSlug,
+          ...target,
           amount,
           currency: from,
           ...(comment.trim() ? { comment: comment.trim() } : {}),
@@ -111,7 +115,7 @@ export function TipCase({
         go({ kind: "thanks", message: amount === 0 });
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
-        setError(t.has(`errors.${body.error}`) ? t(`errors.${body.error}`) : t("errors.generic"));
+        setError(t.has(`errors.${body.error}`) ? say(`errors.${body.error}`) : t("errors.generic"));
       }
     } catch {
       setError(t("errors.offline"));
@@ -140,7 +144,7 @@ export function TipCase({
     return (
       <section className="bg-secondary space-y-3 rounded-xl p-5" aria-live="polite">
         <h2 className="text-2xl font-semibold">{t("thanks")}</h2>
-        <p className="text-base">{step.message ? t("messageHint") : t("thanksHint")}</p>
+        <p className="text-base">{step.message ? say("messageHint") : say("thanksHint")}</p>
         <button type="button" className="min-h-11 text-base underline" onClick={() => go({ kind: "choose" })}>
           {step.message ? t("leaveTip") : t("again")}
         </button>
@@ -238,7 +242,7 @@ export function TipCase({
           <label className="block space-y-1">
             <span className="text-base font-medium">{t("contact")}</span>
             <input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} className="border-input bg-background h-11 w-full rounded-md border px-3 text-base" />
-            <span className="text-muted-foreground block text-base">{t("contactHint")}</span>
+            <span className="text-muted-foreground block text-base">{say("contactHint")}</span>
           </label>
           {errorBox}
           {customMinor ? (
@@ -246,7 +250,7 @@ export function TipCase({
               {t("continueWith", { amount: formatMoney(customMinor, currency, locale) })}
             </button>
           ) : (
-            // A message without money needs no payment screen: it goes straight to the artist.
+            // A message without money needs no payment screen: it goes straight to the receiver.
             <button type="button" disabled={!comment.trim() || sending} onClick={() => send(0, currency)} className="bg-primary text-primary-foreground min-h-12 w-full rounded-lg text-lg font-semibold disabled:opacity-50">
               {sending ? t("sending") : t("sendMessage")}
             </button>

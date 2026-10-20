@@ -7,7 +7,7 @@ import postgres from "postgres";
 import { createDb } from "../../db/client";
 import type { PublicActionError } from "../../lib/public-action";
 import { getRates, resetRateRefresh, storeRates, type FetchedRate } from "../../server/services/fx";
-import { createTip, tipInput } from "../../server/services/listener";
+import { artistTipInput, createTip } from "../../server/services/listener";
 import { createTestArtist, deleteTestArtist, type TestArtist } from "../helpers/accounts";
 import { env } from "../helpers/env";
 import { setUpLiveArtist, startLiveShow } from "../helpers/live-show";
@@ -44,7 +44,7 @@ const refusal = (promise: Promise<unknown>) => promise.then(() => null, (e: Publ
 
 test("a tip without a show goes to the artist, worth its amount then in USD and in the account's currency", async () => {
   // Through the route's own schema, which trims what was typed.
-  await createTip(handle.db, tipInput.parse({ artistSlug: artist.slug, amount: 300, currency: "USD", comment: "  great  ", contact: "@ana" }), DEVICE, new Date());
+  await createTip(handle.db, artistTipInput.parse({ artistSlug: artist.slug, amount: 300, currency: "USD", comment: "  great  ", contact: "@ana" }), DEVICE, new Date());
   const [row] = await sql`select * from tip where artist_id = ${artist.artistId}`;
   expect(row).toMatchObject({ receiver_kind: "artist", performance_id: null, amount: "300", currency: "USD", amount_usd: "300", amount_local: "12000", local_currency: "UYU", comment: "great", contact: "@ana", status: "claimed", device_hash: DEVICE });
   expect(row!.fx_fetched_at).not.toBeNull();

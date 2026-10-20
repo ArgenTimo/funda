@@ -141,29 +141,29 @@ export async function castVote(db: Db, performanceId: string, songId: string, de
 
 export { MAX_TIP_USD };
 
-export const tipInput = z
-  .object({
-    artistSlug: z.string().min(1).max(80),
-    amount: z.number().int().min(0).max(1_000_000_000_00),
-    currency: z.string().refine(isCurrency),
-    comment: z.string().trim().max(300).optional(),
-    contact: z.string().trim().max(120).optional(),
-  })
-  .strict();
+const tipFields = {
+  amount: z.number().int().min(0).max(1_000_000_000_00),
+  currency: z.string().refine(isCurrency),
+  comment: z.string().trim().max(300).optional(),
+  contact: z.string().trim().max(120).optional(),
+};
+
+export const artistTipInput = z.object({ artistSlug: z.string().min(1).max(80), ...tipFields }).strict();
+
+export const venueTipInput = z.object({ venueSlug: z.string().min(1).max(80), ...tipFields }).strict();
+
+/** One endpoint for both cases (docs/04): the artist's, or the venue's own on `/v/[slug]/tip`. */
+export const tipInput = z.union([artistTipInput, venueTipInput]);
+
+type TipMoney = Pick<typeof tip.$inferInsert, "amount" | "currency" | "amountUsd" | "amountLocal" | "localCurrency" | "fxFetchedAt" | "comment" | "contact">;
 
 /**
- * "I sent it" (docs/05): the tip is recorded as `claimed`, with what it was worth then in USD and in
- * the receiving method's currency. A tip of 0 is a message and needs words.
+ * What a tip was worth when it was sent, in USD and in the receiving method's currency (docs/05). A
+ * tip of 0 is a message and needs words.
  */
-export async function createTip(db: Db, input: z.infer<typeof tipInput>, deviceHash: string, now: Date) {
-  const artist = await getPublicArtist(db, input.artistSlug);
-  if (!artist || !hasModule(artist, "tips")) throw new PublicActionError(404, "not_found");
-  // The show playing now, if any: a page opened before the show ended still tips the artist.
-  const show = await liveShow(db, artist.id);
-  const methods = await payoutMethodsFor(db, artist.id, show);
+export async function priceTip(db: Db, input: z.infer<typeof artistTipInput> | z.infer<typeof venueTipInput>, methods: PublicPayoutMethod[], now: Date): Promise<TipMoney> {
   if (methods.length === 0) throw new PublicActionError(409, "no_payout");
   if (input.amount === 0 && !input.comment) throw new PublicActionError(400, "empty_message");
-
   const currency = input.currency as CurrencyCode;
   // The same rule as the case on the page: the first method with a currency Funda knows.
   const local = (methods.find((m) => isCurrency(m.currency))?.currency ?? currency) as CurrencyCode;
@@ -172,25 +172,35 @@ export async function createTip(db: Db, input: z.infer<typeof tipInput>, deviceH
   const amountLocal = convertMinor(input.amount, currency, local, table.rates);
   if (amountUsd === null || amountLocal === null) throw new PublicActionError(503, "fx_unavailable");
   if (amountUsd > MAX_TIP_USD) throw new PublicActionError(400, "too_much");
+  return {
+    amount: input.amount,
+    currency,
+    amountUsd,
+    amountLocal,
+    localCurrency: local,
+    fxFetchedAt: table.fetchedAt,
+    comment: input.comment || null,
+    contact: input.contact || null,
+  };
+}
 
+/** "I sent it" (docs/05): the tip is recorded as `claimed` for the artist, who confirms it later. */
+export async function createTip(db: Db, input: z.infer<typeof artistTipInput>, deviceHash: string, now: Date) {
+  const artist = await getPublicArtist(db, input.artistSlug);
+  if (!artist || !hasModule(artist, "tips")) throw new PublicActionError(404, "not_found");
+  // The show playing now, if any: a page opened before the show ended still tips the artist.
+  const show = await liveShow(db, artist.id);
+  const methods = await payoutMethodsFor(db, artist.id, show);
+  const priced = await priceTip(db, input, methods, now);
   const viaVenue = show?.payout_mode === "via_venue" && show.payout_venue_id;
-  await db
-    .insert(tip)
-    .values({
-      performanceId: show?.id ?? null,
-      receiverKind: viaVenue ? "venue_for_artist" : "artist",
-      artistId: artist.id,
-      venueId: viaVenue ? show.payout_venue_id : null,
-      amount: input.amount,
-      currency,
-      amountUsd,
-      amountLocal,
-      localCurrency: local,
-      fxFetchedAt: table.fetchedAt,
-      comment: input.comment || null,
-      contact: input.contact || null,
-      deviceHash,
-    });
+  await db.insert(tip).values({
+    performanceId: show?.id ?? null,
+    receiverKind: viaVenue ? "venue_for_artist" : "artist",
+    artistId: artist.id,
+    venueId: viaVenue ? show.payout_venue_id : null,
+    ...priced,
+    deviceHash,
+  });
   // Nothing about the row goes back: the page only needs to know it was taken.
   return { ok: true };
 }
