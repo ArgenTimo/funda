@@ -8,13 +8,14 @@ import { signOut } from "@/server/actions/auth";
 import { requireVenue } from "@/server/auth";
 
 // The venue's dashboard (docs/01 "Venue — dashboard"): in v0.1 only what via_venue shows need — the
-// money that arrived for artists, the cash handed to them, and the venue's payout details.
+// money that arrived for artists, the cash handed to them, the venue's own tips and its payout details.
 export default async function VenueLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const actor = await requireVenue(locale);
   const t = await getTranslations("venue");
   const items = [
     { href: "/venue", text: t("sections.home"), exact: true },
+    { href: "/venue/tips", text: t("sections.tips") },
     { href: "/venue/payouts", text: t("sections.payouts") },
   ];
 

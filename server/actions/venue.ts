@@ -4,6 +4,7 @@ import { runVenueAction } from "./run";
 import { FormError } from "../services/forms";
 import { createPayoutMethod, deletePayoutMethod, setPayoutMethodEnabled, updatePayoutMethod } from "../services/payout-methods";
 import { answerVenueTip, confirmVenueRequest, markSettlementPaidOut } from "../services/settlements";
+import { answerStaffTip, setStaffTipPage } from "../services/venue-tips";
 
 // Authenticated writes for the venue dashboard (docs/04 "Venue admin"). Each one finds the venue the
 // signed-in account runs and checks every id belongs to it.
@@ -38,4 +39,13 @@ export async function toggleVenuePayoutMethod(form: FormData): Promise<void> {
 
 export async function removeVenuePayoutMethod(form: FormData): Promise<void> {
   await runVenueAction(form, "/venue/payouts", (db, actor) => deletePayoutMethod(db, actor, id(form)));
+}
+
+export async function answerStaffTipAction(form: FormData): Promise<void> {
+  await runVenueAction(form, "/venue/tips", (db, actor) => answerStaffTip(db, actor, id(form), form.get("to") === "rejected" ? "rejected" : "confirmed"));
+}
+
+export async function setStaffTipPageAction(form: FormData): Promise<void> {
+  const on = form.get("on") === "true";
+  await runVenueAction(form, "/venue/tips", (db, actor) => setStaffTipPage(db, actor, on));
 }

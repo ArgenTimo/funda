@@ -10,10 +10,10 @@ All pages live under a locale prefix (`/es/...`, `/en/...`). Public pages are se
 | `/a/[slug]/live` | Listener | `live` (+ `tips`, `requests`) | Now playing, queue, virtual case, votes, requests, review, about. Empty state when no show |
 | `/a/[slug]/venues` | Venue | `booking` | Booking page: video, top songs, terms, rates (only when shown to bars), free slots, request form |
 | `/a/[slug]/event` | Anyone | `events` | Private event request form |
-| `/v/[slug]/tip` | Listener | `venue_tips` | Standalone venue tip page, no artists required |
+| `/v/[slug]/tip` | Listener | `venue_tips` | Standalone venue tip page, no artists required; only for a venue someone runs (docs/08) |
 | `/stage` | Artist | `live` | Stage mode |
 | `/dashboard/*` | Artist | — | Profile, rates, repertoire, payout methods, schedule, inbox, settlements, QR and printables, modules |
-| `/venue/*` | Venue admin | `venue_calendar`, `venue_tips` | Calendar, artist catalog, invitations, settlements, tip QR (v0.2). v0.1: `/venue` (claims to check for artists, settlements to pay out) and `/venue/payouts`, for an account the admin created (docs/08) |
+| `/venue/*` | Venue admin | `venue_calendar`, `venue_tips` | Calendar, artist catalog, invitations, settlements, tip QR (v0.2). v0.1: `/venue` (claims to check for artists, settlements to pay out), `/venue/tips` (open the tip page, staff tips to check) and `/venue/payouts`, for an account the admin created (docs/08) |
 | `/map` | Everyone | `map` | Map (v0.2) |
 | `/admin` | Admin | — | Venues on the map, hide content |
 | `/q/[code]` | Everyone | — | Short QR redirect |
@@ -28,7 +28,7 @@ Every POST requires `turnstileToken` and a device id; the server computes `devic
 | POST | `/api/p/[performanceId]/request` | songId, amount, currency, comment?, contact? | `song_request` in `pending`; returns request id + status token |
 | GET | `/api/request/[id]?token=` | — | Request status for the listener's device |
 | POST | `/api/request/[id]/paid` | token | `paid_claimed` |
-| POST | `/api/tip` | artistSlug (venueSlug in step 8), amount, currency, comment?, contact? | `{ ok }`: a `tip` in `claimed`, for the show playing now if any. The payout details are already in the page (artist's or venue's depending on `payout_mode`) |
+| POST | `/api/tip` | artistSlug or venueSlug, amount, currency, comment?, contact? | `{ ok }`: a `tip` in `claimed`, for the show playing now if any (artist), or for the venue's staff (venue, no show). The payout details are already in the page (artist's or venue's depending on `payout_mode`) |
 | POST | `/api/review` | performanceId, rating, text? | Accepted or `window_closed` |
 | POST | `/api/booking-request` | artistSlug, venueName, contact, date, from, to?, message? (local time in Salta; "21:00"–"02:00" is one night) | `{ ok }`: a `booking_request` in `new` |
 | POST | `/api/event-request` | artistSlug, eventType, date, time, durationMin, city, place?, guests?, budget? (minor units), currency (with a budget), contact, message? | `{ ok }`: an `event_request` in `new` |

@@ -48,7 +48,7 @@ Requirement: the settlement total equals the sum of confirmed rows to the cent (
 
 ### Venue's own tips
 
-`/v/[slug]/tip` collects tips for the venue staff (`receiver_kind = venue`), works with no artists in the system. Confirmed by the venue admin.
+`/v/[slug]/tip` collects tips for the venue staff (`receiver_kind = venue`), works with no artists in the system. Confirmed by the venue admin on `/venue/tips`, where the venue also opens or closes the page. A venue nobody runs has no tip page (docs/08).
 
 ## Currency
 
