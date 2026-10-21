@@ -141,6 +141,13 @@
 | 2026-10-19 — Staff tips go through `/api/tip` with `venueSlug` instead of `artistSlug` and share the tip rate limit; `receiver_kind = venue`, no artist, no show; comments and contacts are the venue's to read | docs/04 names one endpoint; one device tipping the artist and the staff in one night stays under one limit |
 | 2026-10-19 — `/venue/tips` lists claims to check (with "It arrived" / "It did not arrive"), and the last 30 days of confirmed tips and messages with a total per currency; no payout to staff is tracked | How the venue shares tips among its staff is outside Funda in v0.1 |
 | 2026-10-19 — The venue's tip page starts in the venue account's currency (pesos), with dollars one tap away; the artist's case keeps dollars first (docs/05) | A guest tipping a bar's staff thinks in the bar's currency; the venue sees the converted amount plus what the guest picked |
+| 2026-10-21 — Step 9 is split: 9a short links and QR codes on the dashboard, 9b the printable PDF templates | Each half is reviewable alone, and the codes are useful (sent as a picture, printed by hand) before the templates exist |
+| 2026-10-21 — One short link per destination (`short_link_one_per_target`, migration 0018), made the first time its owner opens the QR page and never changed | Every card printed for the same page carries the same code; the redirect follows a new slug |
+| 2026-10-21 — A code is 7 characters from `23456789abcdefghjkmnpqrstuvwxyz`, read in any case | Short enough to type from a photo of a card; no 0/o, 1/l/i to misread; about 27 billion codes |
+| 2026-10-21 — `/q/[code]` answers 302 with `no-store` to the page without a locale, and the locale middleware picks the language; an unknown code lands on the localized not-found page | Where a code leads may change, so nothing caches it; one language rule instead of a copy in the redirect. The extra hop is inside the budget: the live page from the QR is ready in about 1.8 s on the throttled test |
+| 2026-10-21 — A code is shown only for a page whose module is on; the venue's tip stand code only while its tip page is open | No card leads to a page that is off; the code itself is kept, so reopening shows the same one |
+| 2026-10-21 — The QR address is `NEXT_PUBLIC_SITE_URL`, unless that is this computer (local development): then the address the dashboard was opened on, with a visible note when it is local | Codes made under `pnpm dev:lan` open on a phone on the same Wi-Fi; production always prints the real domain |
+| 2026-10-21 — The image is black on white in both themes, medium error correction, the standard quiet zone; downloads as a 1024 px PNG and as SVG | A phone camera needs the contrast; it survives a crease; SVG prints sharp at any size |
 
 ## Open questions
 

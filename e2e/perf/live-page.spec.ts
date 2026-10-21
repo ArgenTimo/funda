@@ -8,6 +8,9 @@ import { createTestArtist, createTestVenue, deleteTestArtist, deleteTestVenue, t
 import { env } from "../helpers/env";
 import { setUpLiveArtist, startLiveShow } from "../helpers/live-show";
 
+// A phone in Salta: the short link's redirect lands on the Spanish page.
+test.use({ locale: "es-AR" });
+
 let sql: postgres.Sql;
 let artist: TestArtist;
 let show: Awaited<ReturnType<typeof startLiveShow>>;
@@ -22,6 +25,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await show?.close();
+  if (sql) await sql`delete from short_link where code = 'perf234'`;
   if (artist) await deleteTestArtist(sql, artist);
   if (bar) await deleteTestVenue(sql, bar);
   await sql?.end();
@@ -59,8 +63,10 @@ async function tipReadyAfter(page: Page, path: string, label: string) {
   return elapsed;
 }
 
-test("on slow mobile data the tip button is ready in under 3 seconds", async ({ page }) => {
-  expect(await tipReadyAfter(page, `/es/a/${artist.slug}/live`, "live page")).toBeLessThan(3000);
+test("on slow mobile data the tip button is ready in under 3 seconds from the stage QR", async ({ page }) => {
+  // The stage QR carries a short link: its redirect and the locale redirect are inside the budget.
+  await sql`insert into short_link (code, target_kind, target_id) values ('perf234', 'artist_live', ${artist.artistId}) on conflict (code) do update set target_kind = excluded.target_kind, target_id = excluded.target_id`;
+  expect(await tipReadyAfter(page, "/q/perf234", "live page from the QR")).toBeLessThan(3000);
 });
 
 test("on slow mobile data the venue's own tip page is ready in under 3 seconds", async ({ page }) => {

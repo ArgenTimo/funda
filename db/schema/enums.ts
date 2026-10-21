@@ -4,6 +4,7 @@ import { inboxRequestStatuses } from "@/lib/domain/inbox-request";
 import { performanceStatuses } from "@/lib/domain/performance";
 import { queueStates } from "@/lib/domain/queue";
 import { settlementStatuses } from "@/lib/domain/settlement-status";
+import { shortLinkTargets } from "@/lib/domain/short-link";
 import { songRequestStatuses } from "@/lib/domain/song-request";
 import { tipStatuses } from "@/lib/domain/tip";
 import { themes } from "@/lib/theme/theme";
@@ -29,10 +30,4 @@ export const tipReceiverKind = pgEnum("tip_receiver_kind", ["artist", "venue_for
 export const reviewAuthorKind = pgEnum("review_author_kind", ["listener", "venue"]);
 export const eventType = pgEnum("event_type", ["corporate", "birthday", "wedding", "other"]);
 export const learnRequestStatus = pgEnum("learn_request_status", ["new", "learning", "learned", "declined"]);
-export const shortLinkTarget = pgEnum("short_link_target", [
-  "artist_live",
-  "artist_profile",
-  "artist_venues",
-  "artist_event",
-  "venue_tip",
-]);
+export const shortLinkTarget = pgEnum("short_link_target", shortLinkTargets);

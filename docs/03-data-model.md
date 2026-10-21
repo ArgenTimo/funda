@@ -26,7 +26,7 @@ Money: integer minor units. Every money row stores `amount` + `currency` as ente
 | `venue_invitation` | id, venue_id, artist_id, starts_at, ends_at, offered_amount, currency, message, status | From registered venues (v0.2) |
 | `availability_slot` | id, artist_id, starts_at, ends_at, recurring_rule (RRULE, nullable) | Artist free slots |
 | `learn_request` | id, venue_id, artist_id, spotify_urls (text[]), comment, status | v0.2 |
-| `short_link` | code, target_kind (`artist_live` / `artist_profile` / `artist_venues` / `artist_event` / `venue_tip`), target_id, created_by | QR redirects |
+| `short_link` | code, target_kind (`artist_live` / `artist_profile` / `artist_venues` / `artist_event` / `venue_tip`), target_id, created_by; one code per (target_kind, target_id) | QR redirects; codes are 7 readable characters, never change |
 | `action_log` | id, kind, device_hash, ip_hash, created_at | One row per anonymous write that passed Turnstile; the rate limits count these (hashes only) |
 | `fx_rate` | currency, rate_type, rate_to_usd (units per USD), source, fetched_at | Daily cache; key (currency, rate_type, fetched_at) |
 
