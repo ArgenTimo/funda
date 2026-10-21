@@ -5,6 +5,7 @@ import { QrCard } from "@/components/dashboard/qr-card";
 import { isLoopback, qrOrigin } from "@/lib/http/origin";
 import { requireArtist } from "@/server/auth";
 import { getDb } from "@/server/db";
+import { getArtist } from "@/server/services/profile";
 import { artistShortLinks } from "@/server/services/short-links";
 
 // The artist's QR codes (docs/01 "QR codes and where they lead"): one per public page whose module is
@@ -13,7 +14,8 @@ export default async function QrPage({ params }: { params: Promise<{ locale: str
   const { locale } = await params;
   setRequestLocale(locale);
   const actor = await requireArtist(locale);
-  const [links, t, origin] = await Promise.all([artistShortLinks(getDb(), actor), getTranslations("dashboard.qr"), headers().then(qrOrigin)]);
+  const db = getDb();
+  const [links, { slug }, t, origin] = await Promise.all([artistShortLinks(db, actor), getArtist(db, actor), getTranslations("dashboard.qr"), headers().then(qrOrigin)]);
 
   return (
     <div className="space-y-6">
@@ -23,7 +25,7 @@ export default async function QrPage({ params }: { params: Promise<{ locale: str
       {links.length === 0 ? <p className="text-base">{t("none")}</p> : null}
       <ul className="space-y-4">
         {links.map((link) => (
-          <QrCard key={link.kind} url={`${origin}/q/${link.code}`} title={t(`kinds.${link.kind}.title`)} hint={t(`kinds.${link.kind}.hint`)} fileName={`funda-${link.kind.replace("artist_", "")}`} />
+          <QrCard key={link.kind} url={`${origin}/q/${link.code}`} title={t(`kinds.${link.kind}.title`)} hint={t(`kinds.${link.kind}.hint`)} fileName={`${slug}-${link.kind.replace("artist_", "")}`} />
         ))}
       </ul>
     </div>

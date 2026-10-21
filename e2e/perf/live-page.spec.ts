@@ -65,7 +65,7 @@ async function tipReadyAfter(page: Page, path: string, label: string) {
 
 test("on slow mobile data the tip button is ready in under 3 seconds from the stage QR", async ({ page }) => {
   // The stage QR carries a short link: its redirect and the locale redirect are inside the budget.
-  await sql`insert into short_link (code, target_kind, target_id) values ('perf234', 'artist_live', ${artist.artistId}) on conflict do nothing`;
+  await sql`insert into short_link (code, target_kind, target_id) values ('perf234', 'artist_live', ${artist.artistId}) on conflict (code) do update set target_kind = excluded.target_kind, target_id = excluded.target_id`;
   expect(await tipReadyAfter(page, "/q/perf234", "live page from the QR")).toBeLessThan(3000);
 });
 

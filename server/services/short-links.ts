@@ -14,14 +14,19 @@ import type { ArtistActor, VenueActor } from "./actor";
 
 /** The code for one destination, made on first use. Two tabs opening the page at once get one code. */
 async function ensure(db: Db, kind: ShortLinkTarget, targetId: string, createdBy: string): Promise<string> {
+  const existing = () =>
+    db
+      .select({ code: shortLink.code })
+      .from(shortLink)
+      .where(and(eq(shortLink.targetKind, kind), eq(shortLink.targetId, targetId)))
+      .then(([row]) => row?.code);
+  const found = await existing();
+  if (found) return found;
   for (let attempt = 0; attempt < 5; attempt++) {
     // A clash on the code itself (one in tens of billions) also lands here and simply tries again.
     await db.insert(shortLink).values({ code: newCode(randomBytes), targetKind: kind, targetId, createdBy }).onConflictDoNothing();
-    const [row] = await db
-      .select({ code: shortLink.code })
-      .from(shortLink)
-      .where(and(eq(shortLink.targetKind, kind), eq(shortLink.targetId, targetId)));
-    if (row) return row.code;
+    const code = await existing();
+    if (code) return code;
   }
   throw new Error("could not make a short link");
 }

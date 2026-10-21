@@ -416,7 +416,7 @@
     "qr": {
       "title": "Códigos QR",
       "lead": "Cada código abre una de tus páginas. Imprimilo o mandá la imagen. El código no cambia, así que una tarjeta impresa sigue funcionando.",
-      "localOnly": "Estos códigos llevan una dirección que solo abre esta computadora. Para probarlos con tu celular, abrí el panel con la dirección que muestra `pnpm dev:lan`.",
+      "localOnly": "Esta dirección solo abre en esta computadora, así que un celular no puede escanearla. Para probar con tu celular, abrí el panel con la dirección de la red Wi-Fi que aparece al iniciar la app en tu red.",
       "none": "Activá la página en vivo, el perfil, la página para bares o el formulario de eventos en Ajustes para tener un código.",
       "imageAlt": "Código QR: {title}",
       "downloadPng": "Descargar imagen (PNG)",
@@ -842,7 +842,7 @@
       "title": "Propinas del equipo",
       "pageOn": "Tu página de propinas está abierta.",
       "pageOff": "Tu página de propinas está cerrada.",
-      "pageLead": "Una página donde los clientes dejan propina para el equipo, sin necesidad de artistas. Compartí el enlace en la barra o en la caja; el QR para imprimir llega más adelante.",
+      "pageLead": "Una página donde los clientes dejan propina para el equipo, sin necesidad de artistas. Imprimí el QR de abajo para la barra o las mesas, o compartí el enlace.",
       "openPage": "Abrir la página de propinas",
       "noPayout": "Los clientes no ven cómo pagar hasta que tengas un medio de cobro prendido.",
       "addPayout": "Ir a medios de cobro",
@@ -861,8 +861,7 @@
       "picked": "el cliente eligió {amount}",
       "total": "Llegó: {total}",
       "qrTitle": "QR para el exhibidor de propinas",
-      "qrHint": "Imprimilo en el exhibidor de la barra o de las mesas: con él los clientes abren la página de propinas.",
-      "localOnly": "Estos códigos llevan una dirección que solo abre esta computadora. Para probarlos con tu celular, abrí el panel con la dirección que muestra `pnpm dev:lan`."
+      "qrHint": "Imprimilo en el exhibidor de la barra o de las mesas: con él los clientes abren la página de propinas."
     }
   },
   "venueTip": {

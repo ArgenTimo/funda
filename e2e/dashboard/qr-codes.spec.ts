@@ -81,6 +81,11 @@ test("the artist gets one code per page that is on, and each opens that page", a
   artist.slug = moved;
   await scan.goto(live);
   await expect(scan).toHaveURL(new RegExp(`/es/a/${moved}/live$`));
+
+  // A disabled account has no public page, so its codes lead nowhere either.
+  await sql`update account set disabled_at = now() where id = ${artist.accountId}`;
+  expect((await scan.goto(live))?.status()).toBe(404);
+  await sql`update account set disabled_at = null where id = ${artist.accountId}`;
   await phone.close();
 
   // The download links carry the same picture as a PNG and an SVG.

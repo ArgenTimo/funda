@@ -416,7 +416,7 @@
     "qr": {
       "title": "QR codes",
       "lead": "Each code opens one of your pages. Print it, or send the picture. The code stays the same, so a printed card keeps working.",
-      "localOnly": "These codes carry an address only this computer can open. To try them with your phone, open the dashboard with the address `pnpm dev:lan` prints.",
+      "localOnly": "This address opens only on this computer, so a phone cannot scan it. To try it with your phone, open the dashboard at the Wi-Fi address shown when the app starts on your network.",
       "none": "Turn on the live page, the profile, the booking page or the event form in Settings to get a code.",
       "imageAlt": "QR code: {title}",
       "downloadPng": "Download picture (PNG)",
@@ -842,7 +842,7 @@
       "title": "Staff tips",
       "pageOn": "Your tip page is open.",
       "pageOff": "Your tip page is closed.",
-      "pageLead": "A page where guests leave a tip for the staff, with no artist needed. Share its link at the bar or by the register; a printable QR comes later.",
+      "pageLead": "A page where guests leave a tip for the staff, with no artist needed. Print its QR below for the bar or the tables, or share the link.",
       "openPage": "Open the tip page",
       "noPayout": "Guests see no way to pay until a payout method is on.",
       "addPayout": "Go to payout methods",
@@ -861,8 +861,7 @@
       "picked": "the guest picked {amount}",
       "total": "Arrived: {total}",
       "qrTitle": "QR for the tip stand",
-      "qrHint": "Print it on the stand on the bar or the tables: guests open the tip page with it.",
-      "localOnly": "These codes carry an address only this computer can open. To try them with your phone, open the dashboard with the address `pnpm dev:lan` prints."
+      "qrHint": "Print it on the stand on the bar or the tables: guests open the tip page with it."
     }
   },
   "venueTip": {

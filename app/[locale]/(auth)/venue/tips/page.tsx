@@ -32,6 +32,7 @@ export default async function VenueTipsPage({ params, searchParams }: Props) {
   const db = getDb();
   const [tips, methods] = await Promise.all([listStaffTips(db, actor, new Date()), listPayoutMethods(db, actor)]);
   const t = await getTranslations("venue.tips");
+  const tq = await getTranslations("dashboard.qr");
   const query = await searchParams;
   const on = hasModule(actor, "venue_tips");
   // The stand's QR exists only while the page is open; the code itself is made once and kept.
@@ -74,9 +75,9 @@ export default async function VenueTipsPage({ params, searchParams }: Props) {
         ) : null}
         {code && origin ? (
           <>
-            {isLoopback(origin) ? <p className="border-s-4 border-amber-500 ps-3 text-base">{t("localOnly")}</p> : null}
+            {isLoopback(origin) ? <p className="border-s-4 border-amber-500 ps-3 text-base">{tq("localOnly")}</p> : null}
             <ul>
-              <QrCard url={`${origin}/q/${code}`} title={t("qrTitle")} hint={t("qrHint")} fileName="funda-tips" />
+              <QrCard url={`${origin}/q/${code}`} title={t("qrTitle")} hint={t("qrHint")} fileName={`${actor.venueSlug}-tips`} />
             </ul>
           </>
         ) : null}
