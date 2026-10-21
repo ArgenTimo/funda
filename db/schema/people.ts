@@ -2,16 +2,13 @@ import { sql } from "drizzle-orm";
 import { boolean, doublePrecision, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { authUsers } from "drizzle-orm/supabase";
 
+import type { RateItem } from "@/lib/domain/rates";
 import type { ModuleFlags } from "@/lib/modules";
 import { accountRole, artistKind, ownerKind, payoutMethodType, theme, venueNoteStatus } from "./enums";
 
+/** The artist's own list of rates (lib/domain/rates.ts) and a note for all of them. */
 export type ArtistRates = {
-  currency?: string;
-  /** Minor units. */
-  bar_gig?: number;
-  bar_gig_mode?: "fixed" | "for_tips" | "free";
-  /** Minor units per hour. */
-  private_event_per_hour?: number;
+  items?: RateItem[];
   note?: string;
 };
 
@@ -78,6 +75,8 @@ export const payoutMethod = pgTable("payout_method", {
   type: payoutMethodType("type").notNull(),
   label: text("label").notNull(),
   value: text("value").notNull(),
+  /** Whose account it is, when that is not the artist: a friend, the venue. */
+  holderName: text("holder_name"),
   currency: text("currency").notNull(),
   enabled: boolean("enabled").notNull().default(true),
   sort: integer("sort").notNull().default(0),

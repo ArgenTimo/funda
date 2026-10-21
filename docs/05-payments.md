@@ -7,7 +7,7 @@ In v0.1 the platform never moves money. It shows an amount and payout details, t
 1. Listener picks an amount: presets in USD by default ($1 / $3 / $5) or a custom amount; currency can be switched.
 2. Next to it: the equivalent in the payout method's currency at today's cached rate ("$3 ≈ 3,600 ARS").
 3. Optional comment and contact (Instagram, WhatsApp, email). A message with amount 0 is allowed: it is the "write to the artist" channel.
-4. Payout screen: Mercado Pago link (with the amount where the link type allows it), alias/CVU with a copy button, PayPal.me with amount, any other enabled method.
+4. Payout screen: Mercado Pago link (with the amount where the link type allows it), alias/CBU/CVU with a copy button, PayPal.me with amount, any other enabled method; the account holder's name when the artist gave one. With no enabled payout method, the virtual case and paid requests are not offered at all (no empty block, no error); votes still work.
 5. "I sent it" → `tip.status = claimed`; listener sees a thank-you screen.
 6. The receiver confirms or rejects between songs. Confirmed tips can be shown on the live page (with or without the amount — artist setting).
 

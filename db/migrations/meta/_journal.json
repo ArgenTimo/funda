@@ -57,6 +57,20 @@
       "when": 1792359477463,
       "tag": "0007_public_rates_by_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792370671101,
+      "tag": "0008_payout_holder_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792370674575,
+      "tag": "0009_rates_list_for_bars",
+      "breakpoints": true
     }
   ]
 }

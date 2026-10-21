@@ -51,7 +51,7 @@
       "title": "Your dashboard",
       "hints": {
         "profile": "Name, photo, bio, socials",
-        "rates": "Bar gigs and private events",
+        "rates": "What you charge; only bars see it",
         "repertoire": "Songs, lyrics and chords",
         "payouts": "Where listeners send money",
         "schedule": "Upcoming shows",
@@ -70,12 +70,10 @@
         "spotifyUrl": "The Spotify link must start with https://",
         "accentColor": "Pick a colour.",
         "currency": "Pick a currency from the list.",
-        "barGig": "For a fixed fee, enter the amount, for example 50.",
-        "privateEventPerHour": "Enter the hourly rate as a number, for example 80.",
         "minRequestAmountUsd": "Enter the minimum in dollars, for example 3 or 3.50.",
         "title": "Enter the song title.",
         "duration": "Write the duration as minutes:seconds, for example 3:45.",
-        "label": "Enter a name for this method.",
+        "label": "Keep the name under 80 characters.",
         "value": "Enter the details; links must start with https://",
         "venueId": "Pick a venue from the list.",
         "startsAt": "Enter a start date and time.",
@@ -86,7 +84,16 @@
         "date": "Pick a date that has not passed.",
         "from": "Enter the start time, for example 21:00.",
         "to": "Enter an end time different from the start, for example 02:00.",
-        "social_website": "The website must start with https://"
+        "social_website": "The website must start with https://",
+        "amount": "Enter the amount, for example 50 or 1.500.",
+        "tooManyRates": "That is the most rates a page can list. Delete one first.",
+        "kind": "Pick how you charge from the list.",
+        "cbu": "That CBU/CVU does not check out: a digit is off, or it is not 22 digits. Copy it again from the bank app.",
+        "alias": "An alias has 6 to 20 letters, numbers, dots or hyphens, with no spaces.",
+        "holderName": "Keep the holder's name under 80 characters.",
+        "rateLabel": "Enter what this rate is for, up to 60 characters.",
+        "mpLink": "That is not a Mercado Pago link. Copy it from the app (it starts with link.mercadopago.com.ar or mpago.la). For an alias, pick “Alias, CBU or CVU”.",
+        "paypalLink": "That is not a PayPal link: it should look like paypal.me/yourname."
       }
     },
     "profile": {
@@ -122,21 +129,43 @@
     },
     "rates": {
       "title": "Rates",
-      "lead": "Shown on your public pages wherever you set them. Leave a field empty to hide it.",
-      "currency": "Currency",
-      "barGigMode": "Bar gig",
-      "modes": {
-        "fixed": "Fixed fee",
-        "for_tips": "For tips",
-        "free": "Free"
+      "lead": "Your rates, in your own words: from a thank-you to any amount, each in its own currency. Listeners never see them; bars see them only if you turn that on below.",
+      "add": "Add a rate",
+      "addSubmit": "Add rate",
+      "label": "What for",
+      "labelHint": "For example “Bar night”, “Wedding”, “Two sets on a weekend”.",
+      "kind": "How you charge",
+      "kinds": {
+        "thanks": "For a thank-you (free)",
+        "tips": "For tips",
+        "fixed": "Fixed amount",
+        "from": "From an amount",
+        "per_hour": "Per hour",
+        "per_set": "Per set"
       },
-      "barGig": "Fixed fee per gig",
-      "barGigHint": "Only used with a fixed fee.",
-      "privateEventPerHour": "Private events, from (per hour)",
-      "note": "Note",
-      "visibleToVenues": "List me in the catalogue for registered venues",
-      "visibleToVenuesHint": "Bars with an account will be able to find you in a catalogue; this list is coming soon.",
-      "save": "Save rates"
+      "amountLine": {
+        "fixed": "{amount}",
+        "from": "from {amount}",
+        "per_hour": "{amount} per hour",
+        "per_set": "{amount} per set"
+      },
+      "amount": "Amount",
+      "amountHint": "Not needed for a thank-you or for tips.",
+      "currency": "Currency",
+      "itemNote": "Note (optional)",
+      "editLabel": "Change {label}",
+      "save": "Save",
+      "moveUp": "Move {label} up",
+      "moveDown": "Move {label} down",
+      "delete": "Delete",
+      "deleteLabel": "Delete {label}",
+      "deleteConfirm": "Tap again to delete",
+      "deleteConfirmLabel": "Tap again to delete {label}",
+      "note": "Note for every rate",
+      "noteHint": "For example “Sound system included” or “Travel outside Salta extra”.",
+      "visibleToVenues": "Show my rates to bars",
+      "visibleToVenuesHint": "Off: nobody sees your rates. On: they appear on your page for bars and, later, in the catalogue for registered venues. Listeners never see them.",
+      "saveSharing": "Save"
     },
     "repertoire": {
       "title": "{count, plural, =0 {Repertoire} one {Repertoire · # song} other {Repertoire · # songs}}",
@@ -165,18 +194,18 @@
     },
     "payouts": {
       "title": "Payout methods",
-      "lead": "Listeners see these after choosing a tip. Funda never handles the money.",
+      "lead": "Where listeners send you money. Without at least one method turned on, listeners simply get no option to tip. Funda never handles the money.",
       "type": "Type",
       "types": {
         "mp_link": "Mercado Pago link",
-        "alias_cvu": "Alias or CVU",
+        "alias_cvu": "Alias, CBU or CVU",
         "paypal": "PayPal.me",
         "other": "Other"
       },
-      "label": "Name",
-      "labelHint": "What listeners see, for example “Mercado Pago (a friend's account)”.",
+      "label": "Name (optional)",
+      "labelHint": "What listeners see. Empty: the type, for example “Mercado Pago”.",
       "value": "Details",
-      "valueHint": "The link, alias or account number.",
+      "valueHint": "Paste the link, the alias or the 22-digit CBU/CVU; spaces are fine.",
       "currency": "Currency",
       "off": "(off)",
       "save": "Save",
@@ -189,7 +218,10 @@
       "enableLabel": "Turn on {label}",
       "deleteLabel": "Delete {label}",
       "deleteConfirm": "Tap again to delete",
-      "deleteConfirmLabel": "Tap again to delete {label}"
+      "deleteConfirmLabel": "Tap again to delete {label}",
+      "holderName": "Account holder (optional)",
+      "holderNameHint": "If the account is not in your name — a friend's, a venue's — listeners see this name, so the bank screen does not surprise them.",
+      "editLabel": "Change {label}"
     },
     "schedule": {
       "title": "Schedule",

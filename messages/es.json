@@ -51,7 +51,7 @@
       "title": "Tu panel",
       "hints": {
         "profile": "Nombre, foto, bio, redes",
-        "rates": "Shows en bares y eventos privados",
+        "rates": "Lo que cobrás; solo lo ven los bares",
         "repertoire": "Canciones, letras y acordes",
         "payouts": "A dónde te manda plata el público",
         "schedule": "Próximos shows",
@@ -70,13 +70,11 @@
         "spotifyUrl": "El enlace de Spotify tiene que empezar con https://",
         "accentColor": "Elegí un color.",
         "currency": "Elegí una moneda de la lista.",
-        "barGig": "Para un cachet fijo, escribí el monto, por ejemplo 50.",
-        "privateEventPerHour": "Escribí la tarifa por hora como número, por ejemplo 80.",
         "minRequestAmountUsd": "Escribí el mínimo en dólares, por ejemplo 3 o 3,50.",
         "title": "Escribí el título de la canción.",
         "duration": "Escribí la duración como minutos:segundos, por ejemplo 3:45.",
-        "label": "Escribí un nombre para este medio.",
-        "value": "Escribí los datos; los enlaces tienen que empezar con https://",
+        "label": "El nombre tiene que tener menos de 80 caracteres.",
+        "value": "Ingresá los datos; los links tienen que empezar con https://",
         "venueId": "Elegí un lugar de la lista.",
         "startsAt": "Escribí la fecha y hora de inicio.",
         "endsAt": "El final tiene que ser después del inicio.",
@@ -86,7 +84,16 @@
         "date": "Elegí una fecha que no haya pasado.",
         "from": "Escribí la hora de inicio, por ejemplo 21:00.",
         "to": "Escribí una hora de fin distinta del inicio, por ejemplo 02:00.",
-        "social_website": "El sitio web tiene que empezar con https://"
+        "social_website": "El sitio web tiene que empezar con https://",
+        "amount": "Ingresá el monto, por ejemplo 50 o 1.500.",
+        "tooManyRates": "Es el máximo de tarifas por página. Borrá una primero.",
+        "kind": "Elegí de la lista cómo cobrás.",
+        "cbu": "Ese CBU/CVU no da: hay un dígito mal o no tiene 22 dígitos. Copialo de nuevo desde la app del banco.",
+        "alias": "Un alias tiene de 6 a 20 letras, números, puntos o guiones, sin espacios.",
+        "holderName": "El nombre del titular tiene que tener menos de 80 caracteres.",
+        "rateLabel": "Escribí para qué es esta tarifa, hasta 60 caracteres.",
+        "mpLink": "Eso no es un link de Mercado Pago. Copialo desde la app (empieza con link.mercadopago.com.ar o mpago.la). Para un alias, elegí “Alias, CBU o CVU”.",
+        "paypalLink": "Eso no es un link de PayPal: tiene que ser como paypal.me/tunombre."
       }
     },
     "profile": {
@@ -122,21 +129,43 @@
     },
     "rates": {
       "title": "Tarifas",
-      "lead": "Se muestran en tus páginas públicas donde las cargues. Dejá un campo vacío para ocultarlo.",
-      "currency": "Moneda",
-      "barGigMode": "Show en bar",
-      "modes": {
-        "fixed": "Cachet fijo",
-        "for_tips": "A la gorra",
-        "free": "Gratis"
+      "lead": "Tus tarifas, con tus palabras: desde un gracias hasta cualquier monto, cada una en su moneda. El público nunca las ve; los bares las ven solo si lo activás abajo.",
+      "add": "Agregar una tarifa",
+      "addSubmit": "Agregar tarifa",
+      "label": "Para qué",
+      "labelHint": "Por ejemplo “Noche en bar”, “Casamiento”, “Dos sets el finde”.",
+      "kind": "Cómo cobrás",
+      "kinds": {
+        "thanks": "Por un gracias (gratis)",
+        "tips": "A la gorra",
+        "fixed": "Monto fijo",
+        "from": "Desde un monto",
+        "per_hour": "Por hora",
+        "per_set": "Por set"
       },
-      "barGig": "Cachet fijo por show",
-      "barGigHint": "Solo se usa con cachet fijo.",
-      "privateEventPerHour": "Eventos privados, desde (por hora)",
-      "note": "Nota",
-      "visibleToVenues": "Mostrarme en el catálogo para lugares registrados",
-      "visibleToVenuesHint": "Los bares con cuenta van a poder encontrarte en un catálogo; esa lista llega pronto.",
-      "save": "Guardar tarifas"
+      "amountLine": {
+        "fixed": "{amount}",
+        "from": "desde {amount}",
+        "per_hour": "{amount} por hora",
+        "per_set": "{amount} por set"
+      },
+      "amount": "Monto",
+      "amountHint": "No hace falta para un gracias ni a la gorra.",
+      "currency": "Moneda",
+      "itemNote": "Nota (opcional)",
+      "editLabel": "Cambiar {label}",
+      "save": "Guardar",
+      "moveUp": "Subir {label}",
+      "moveDown": "Bajar {label}",
+      "delete": "Borrar",
+      "deleteLabel": "Borrar {label}",
+      "deleteConfirm": "Tocá de nuevo para borrar",
+      "deleteConfirmLabel": "Tocá de nuevo para borrar {label}",
+      "note": "Nota para todas las tarifas",
+      "noteHint": "Por ejemplo “Incluye sonido” o “Fuera de Salta se cobra el viaje”.",
+      "visibleToVenues": "Mostrar mis tarifas a los bares",
+      "visibleToVenuesHint": "Apagado: nadie ve tus tarifas. Prendido: aparecen en tu página para bares y, más adelante, en el catálogo para lugares registrados. El público nunca las ve.",
+      "saveSharing": "Guardar"
     },
     "repertoire": {
       "title": "{count, plural, =0 {Repertorio} one {Repertorio · # canción} other {Repertorio · # canciones}}",
@@ -165,18 +194,18 @@
     },
     "payouts": {
       "title": "Medios de cobro",
-      "lead": "El público los ve después de elegir una propina. Funda nunca toca la plata.",
+      "lead": "A dónde te manda plata el público. Si no hay ningún medio prendido, el público directamente no ve la opción de dejar propina. Funda nunca toca la plata.",
       "type": "Tipo",
       "types": {
         "mp_link": "Link de Mercado Pago",
-        "alias_cvu": "Alias o CVU",
+        "alias_cvu": "Alias, CBU o CVU",
         "paypal": "PayPal.me",
         "other": "Otro"
       },
-      "label": "Nombre",
-      "labelHint": "Lo que ve el público, por ejemplo “Mercado Pago (cuenta de un amigo)”.",
+      "label": "Nombre (opcional)",
+      "labelHint": "Lo que ve el público. Vacío: el tipo, por ejemplo “Mercado Pago”.",
       "value": "Datos",
-      "valueHint": "El enlace, alias o número de cuenta.",
+      "valueHint": "Pegá el link, el alias o el CBU/CVU de 22 dígitos; los espacios no importan.",
       "currency": "Moneda",
       "off": "(apagado)",
       "save": "Guardar",
@@ -189,7 +218,10 @@
       "enableLabel": "Prender {label}",
       "deleteLabel": "Borrar {label}",
       "deleteConfirm": "Tocá de nuevo para borrar",
-      "deleteConfirmLabel": "Tocá de nuevo para borrar {label}"
+      "deleteConfirmLabel": "Tocá de nuevo para borrar {label}",
+      "holderName": "Titular (opcional)",
+      "holderNameHint": "Si la cuenta no está a tu nombre —de un amigo, de un bar—, el público ve este nombre y la pantalla del banco no lo sorprende.",
+      "editLabel": "Cambiar {label}"
     },
     "schedule": {
       "title": "Agenda",

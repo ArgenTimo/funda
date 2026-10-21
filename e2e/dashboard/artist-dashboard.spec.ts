@@ -120,22 +120,66 @@ test("profile: a link that is not https is refused with a reason", async () => {
   await expect(page.getByLabel(d.profile.tagline)).toHaveValue("Typed before the mistake");
 });
 
-test("rates: an Argentine amount is stored in minor units", async () => {
+test("rates: a free list, from a thank-you to an Argentine amount; bars see it only when shown", async () => {
   await page.goto("/en/dashboard/rates");
-  await page.getByLabel(d.rates.currency).selectOption("ARS");
-  await page.getByLabel(d.rates.barGigMode).selectOption("fixed");
-  await page.getByLabel(d.rates.barGig, { exact: true }).fill("1.500");
-  await submit(page.getByRole("button", { name: d.rates.save }));
+  const add = page.locator("details").filter({ hasText: d.rates.add });
+  await open(d.rates.add);
+  await add.getByLabel(d.rates.label).fill("Bar night");
+  await add.getByLabel(d.rates.kind).selectOption("per_set");
+  await add.getByLabel(d.rates.currency).selectOption("ARS");
+  // An amount kind without an amount is refused, and what was typed stays.
+  await submit(add.getByRole("button", { name: d.rates.addSubmit }));
+  await expect(add.getByRole("alert")).toHaveText(d.feedback.errors.amount);
+  await expect(add.getByLabel(d.rates.label)).toHaveValue("Bar night");
+  await add.getByLabel(d.rates.amount).fill("1.500");
+  await submit(add.getByRole("button", { name: d.rates.addSubmit }));
   await saved();
-  const [row] = await sql`select rates from artist where id = ${artist.artistId}`;
-  expect(row!.rates).toMatchObject({ currency: "ARS", bar_gig_mode: "fixed", bar_gig: 150000 });
-  await expect(page.getByLabel(d.rates.barGig, { exact: true })).toHaveValue("1,500.00");
-  // Switching to "for tips" keeps the fee for later.
-  await page.getByLabel(d.rates.barGigMode).selectOption("for_tips");
-  await submit(page.getByRole("button", { name: d.rates.save }));
+
+  await open(d.rates.add);
+  await add.getByLabel(d.rates.label).fill("Street corner");
+  await add.getByLabel(d.rates.kind).selectOption("thanks");
+  await submit(add.getByRole("button", { name: d.rates.addSubmit }));
   await saved();
-  const [later] = await sql`select rates from artist where id = ${artist.artistId}`;
-  expect(later!.rates).toMatchObject({ bar_gig_mode: "for_tips", bar_gig: 150000 });
+
+  const [row] = await sql`select rates, visible_to_venues from artist where id = ${artist.artistId}`;
+  const items = row!.rates.items as { label: string; kind: string; amount?: number; currency?: string }[];
+  expect(items.map(({ label, kind, amount, currency }) => ({ label, kind, amount, currency }))).toEqual([
+    { label: "Bar night", kind: "per_set", amount: 150000, currency: "ARS" },
+    { label: "Street corner", kind: "thanks", amount: undefined, currency: "ARS" },
+  ]);
+  expect(row!.visible_to_venues).toBe(false);
+  // Shown back as an amount per set, in the page's own number format.
+  await expect(page.getByRole("main").getByText(/1,500/)).toBeVisible();
+
+  // Reorder: the street rate goes first.
+  await submit(page.getByRole("button", { name: d.rates.moveUp.replace("{label}", "Street corner") }));
+  const [moved] = await sql`select rates from artist where id = ${artist.artistId}`;
+  expect((moved!.rates.items as { label: string }[]).map((i) => i.label)).toEqual(["Street corner", "Bar night"]);
+
+  // Shown to bars: the switch is the only way into the public view.
+  await page.getByLabel(d.rates.visibleToVenues).check();
+  await submit(page.getByRole("button", { name: d.rates.saveSharing }));
+  await saved();
+  const [shown] = await sql`select rates from public_artist where id = ${artist.artistId}`;
+  expect(shown!.rates.items).toHaveLength(2);
+
+  // Edit in place: the line keeps its id and its place.
+  const before = (shown!.rates.items as { id: string; label: string }[]).find((i) => i.label === "Bar night")!;
+  await open(d.rates.editLabel.replace("{label}", "Bar night"));
+  const edit = page.locator("details").filter({ has: page.getByText(d.rates.editLabel.replace("{label}", "Bar night"), { exact: true }) });
+  await edit.getByLabel(d.rates.kind).selectOption("per_hour");
+  await edit.getByLabel(d.rates.amount).fill("2.000");
+  await submit(edit.getByRole("button", { name: d.rates.save }));
+  await saved();
+  const [edited] = await sql`select rates from artist where id = ${artist.artistId}`;
+  expect(edited!.rates.items[1]).toMatchObject({ id: before.id, label: "Bar night", kind: "per_hour", amount: 200000, currency: "ARS" });
+
+  // Delete takes a second tap.
+  await open(d.rates.editLabel.replace("{label}", "Bar night"));
+  await page.getByRole("button", { name: d.rates.deleteLabel.replace("{label}", "Bar night") }).click();
+  await submit(page.getByRole("button", { name: d.rates.deleteConfirm }));
+  const [after] = await sql`select rates from artist where id = ${artist.artistId}`;
+  expect((after!.rates.items as { label: string }[]).map((i) => i.label)).toEqual(["Street corner"]);
 });
 
 test("repertoire: add a song with private lyrics; they stay private", async ({ request }) => {
@@ -200,34 +244,70 @@ test("repertoire: a removed song leaves the public list and can come back", asyn
   await expect(page.getByRole("link", { name: /Enjoy the Silence/ })).toBeVisible();
 });
 
-test("payout methods: a link must be https; then it is listed and can be turned off", async () => {
+test("payout methods: a friend's CBU is checked, named, listed and can be turned off", async () => {
   await page.goto("/en/dashboard/payouts");
   const add = page.locator("details").filter({ hasText: d.payouts.add });
-  await add.getByLabel(d.payouts.type).selectOption("mp_link");
-  await add.getByLabel(d.payouts.label).fill("Mercado Pago (a friend)");
-  await add.getByLabel(d.payouts.value).fill("link.mercadopago.com.ar/friend");
+  await add.getByLabel(d.payouts.type).selectOption("alias_cvu");
+  await add.getByLabel(d.payouts.holderName).fill("Ana Pérez");
+  // One digit off: the bank would refuse it, so Funda does too, and keeps what was typed.
+  await add.getByLabel(d.payouts.value).fill("2850590 9 40090418135202");
   await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText(d.feedback.errors.value);
-  await expect(add.getByLabel(d.payouts.label)).toHaveValue("Mercado Pago (a friend)");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(d.feedback.errors.cbu);
+  await expect(add.getByLabel(d.payouts.holderName)).toHaveValue("Ana Pérez");
 
-  await add.getByLabel(d.payouts.value).fill("https://link.mercadopago.com.ar/friend");
+  await add.getByLabel(d.payouts.value).fill("2850590 9 40090418135201");
   await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
   await saved();
-  await submit(page.getByRole("button", { name: d.payouts.disableLabel.replace("{label}", "Mercado Pago (a friend)") }));
+  const [method] = await sql`select type, label, value, holder_name from payout_method where owner_id = ${artist.artistId}`;
+  expect(method).toEqual({ type: "alias_cvu", label: "", value: "2850590940090418135201", holder_name: "Ana Pérez" });
+  // No name given: it is called by its type.
+  const typeName = d.payouts.types.alias_cvu;
+  await expect(page.getByRole("listitem").filter({ hasText: typeName }).getByText("2850590940090418135201 · Ana Pérez")).toBeVisible();
+
+  await submit(page.getByRole("button", { name: d.payouts.disableLabel.replace("{label}", typeName) }));
   await saved();
   await expect(page.getByText(d.payouts.off)).toBeVisible();
 
-  const item = page.getByRole("listitem").filter({ hasText: "Mercado Pago (a friend)" });
-  await item.getByLabel(d.payouts.label).fill("Mercado Pago (Ana)");
+  const item = page.getByRole("listitem").filter({ hasText: typeName });
+  await open(d.payouts.editLabel.replace("{label}", typeName));
+  await item.getByLabel(d.payouts.label).fill("Cuenta de Ana");
   await submit(item.getByRole("button", { name: d.payouts.save }));
   await saved();
-  await expect(page.getByRole("listitem").filter({ hasText: "Mercado Pago (Ana)" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Cuenta de Ana" })).toBeVisible();
 
   // Deleting takes a second tap.
-  await page.getByRole("button", { name: d.payouts.deleteLabel.replace("{label}", "Mercado Pago (Ana)") }).click();
+  await open(d.payouts.editLabel.replace("{label}", "Cuenta de Ana"));
+  await page.getByRole("button", { name: d.payouts.deleteLabel.replace("{label}", "Cuenta de Ana") }).click();
   await submit(page.getByRole("button", { name: d.payouts.deleteConfirm }));
   await saved();
   expect(await sql`select id from payout_method where owner_id = ${artist.artistId}`).toHaveLength(0);
+});
+
+test("payout methods: a Mercado Pago link pasted without https:// is completed; an alias is checked", async () => {
+  await page.goto("/en/dashboard/payouts");
+  const add = page.locator("details").filter({ hasText: d.payouts.add });
+  await open(d.payouts.add);
+  await add.getByLabel(d.payouts.type).selectOption("mp_link");
+  // An alias typed under "Mercado Pago link" would be a link to nowhere.
+  await add.getByLabel(d.payouts.value).fill("juan.musico.mp");
+  await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(d.feedback.errors.mpLink);
+  await add.getByLabel(d.payouts.value).fill("link.mercadopago.com.ar/friend");
+  await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
+  await saved();
+  await open(d.payouts.add);
+  await add.getByLabel(d.payouts.type).selectOption("alias_cvu");
+  await add.getByLabel(d.payouts.value).fill("mi alias");
+  await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(d.feedback.errors.alias);
+  // The "Saved." of the previous post does not stay next to the refusal.
+  await expect(page.getByRole("main").getByRole("status")).toBeHidden();
+  await add.getByLabel(d.payouts.value).fill("Tsima.Guitarra");
+  await submit(add.getByRole("button", { name: d.payouts.addSubmit }));
+  await saved();
+  const rows = await sql`select value from payout_method where owner_id = ${artist.artistId} order by sort`;
+  expect(rows.map((r) => r.value)).toEqual(["https://link.mercadopago.com.ar/friend", "tsima.guitarra"]);
+  await sql`delete from payout_method where owner_id = ${artist.artistId}`;
 });
 
 test("schedule: add a show, then cancel it", async () => {
