@@ -57,7 +57,8 @@
         "schedule": "Próximos shows",
         "availability": "Horarios libres para lugares",
         "settings": "Idioma, tema, módulos"
-      }
+      },
+      "stage": "Ir al escenario"
     },
     "feedback": {
       "saved": "Guardado.",
@@ -93,7 +94,11 @@
         "holderName": "El nombre del titular tiene que tener menos de 80 caracteres.",
         "rateLabel": "Escribí para qué es esta tarifa, hasta 60 caracteres.",
         "mpLink": "Eso no es un link de Mercado Pago. Copialo desde la app (empieza con link.mercadopago.com.ar o mpago.la). Para un alias, elegí “Alias, CBU o CVU”.",
-        "paypalLink": "Eso no es un link de PayPal: tiene que ser como paypal.me/tunombre."
+        "paypalLink": "Eso no es un link de PayPal: tiene que ser como paypal.me/tunombre.",
+        "alreadyLive": "Ya hay un show en vivo. Terminalo antes de empezar otro.",
+        "notLive": "Este show ya no está en vivo.",
+        "viaVenueNeedsVenue": "“A través del bar” necesita un show en un bar. Elegí dónde tocás o dejá tus propios datos.",
+        "liveOff": "El modo en vivo está apagado en tu cuenta. Prendelo en Ajustes."
       }
     },
     "profile": {
@@ -300,6 +305,101 @@
         "map": "El mapa de música en vivo, llega pronto"
       },
       "save": "Guardar ajustes"
+    }
+  },
+  "stage": {
+    "title": "Escenario",
+    "moduleOff": "El modo en vivo está apagado en tu cuenta. Prendé “En vivo” en Ajustes para tocar con la pantalla de escenario.",
+    "toSettings": "Abrir Ajustes",
+    "toDashboard": "Panel",
+    "start": {
+      "scheduled": "{when} · {venue}",
+      "noVenue": "Sin lugar (calle o privado)",
+      "startScheduled": "Empezar este show",
+      "now": "Empezar un show ahora",
+      "venue": "Dónde",
+      "startNow": "Empezar ahora",
+      "payoutMode": "A dónde manda la plata el público esta noche",
+      "payoutModeHint": "A través del bar: el público ve los datos del bar donde tocás, y el bar te paga después del show. Necesita un bar.",
+      "payoutModes": {
+        "artist_direct": "Mis propios datos de cobro",
+        "via_venue": "A través del bar"
+      }
+    },
+    "street": "Show en la calle o privado",
+    "end": "Terminar show",
+    "endConfirm": "Tocá de nuevo para terminar",
+    "payout": {
+      "label": "A dónde manda la plata el público",
+      "artist_direct": "Mis propios datos",
+      "via_venue": "A través del bar",
+      "save": "Guardar",
+      "viaVenueHint": "A través del bar quiere decir los datos de {venue}.",
+      "noVenueHint": "Este show no tiene bar, así que la plata va a tus propios datos."
+    },
+    "tabs": {
+      "label": "Secciones del escenario",
+      "song": "Tema",
+      "queue": "Lista · {count}",
+      "feed": "Novedades",
+      "feedWaiting": "{count, plural, one {Novedades · # nueva} other {Novedades · # nuevas}}"
+    },
+    "key": "Tono {key}",
+    "smaller": "Letra más chica",
+    "bigger": "Letra más grande",
+    "autoScroll": "Desplazar solo",
+    "noLyrics": "Este tema no tiene letra ni acordes guardados.",
+    "ready": "Listo cuando quieras",
+    "readyHint": "Tocá el botón grande para empezar el primer tema de la lista.",
+    "queueEmpty": "La lista está vacía",
+    "queueEmptyHint": "Volvé a agregar temas desde Lista, o aceptá un pedido en Novedades.",
+    "origin": {
+      "request": "Pedido"
+    },
+    "votes": "{count, plural, one {# voto} other {# votos}}",
+    "playNext": "Tocar {title} a continuación",
+    "moveUp": "Subir {title}",
+    "moveDown": "Bajar {title}",
+    "remove": "Sacar {title} de la lista de hoy",
+    "addBack": "Volver a agregar un tema ({count})",
+    "add": "Agregar",
+    "addLabel": "Agregar {title} a la lista",
+    "feed": {
+      "empty": "Nada nuevo. Los pedidos, propinas y reseñas aparecen acá en unos segundos.",
+      "request": "Pedido: {title}",
+      "free": "Sin monto",
+      "requestStatus": {
+        "pending": "esperando tu respuesta",
+        "accepted": "aceptado, esperando el pago",
+        "declined": "rechazado",
+        "paid_claimed": "dice que pagó — revisá",
+        "paid_confirmed": "pagado",
+        "played": "tocado",
+        "not_played": "no se tocó"
+      },
+      "accept": "Aceptar",
+      "decline": "Hoy no",
+      "confirmPayment": "Me llegó la plata",
+      "tip": "Propina: {amount}",
+      "message": "Un mensaje",
+      "confirmTip": "Me llegó",
+      "rejectTip": "No llegó",
+      "seen": "Visto",
+      "rating": "{rating} de 5 estrellas",
+      "hide": "Ocultar esta reseña",
+      "declineConfirm": "Tocá de nuevo: hoy no",
+      "rejectTipConfirm": "Tocá de nuevo: no llegó",
+      "earlier": "De un show anterior · {when}"
+    },
+    "skip": "Saltear este tema",
+    "nextWith": "Siguiente: {title}",
+    "finishSong": "Terminar tema",
+    "offline": "Sin conexión. Revisá el Wi-Fi y tocá de nuevo.",
+    "playNextShort": "Después",
+    "startWith": "Empezar: {title}",
+    "payoutLine": {
+      "artist_direct": "Plata: mis datos",
+      "via_venue": "Plata: a través del bar"
     }
   }
 }

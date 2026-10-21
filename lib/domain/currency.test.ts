@@ -80,4 +80,10 @@ describe("formatMoney", () => {
     expect(formatMoney(5000, "CLP", "es-CL")).toMatch(/5\.000/);
     expect(formatMoney(5000, "CLP", "es-CL")).not.toMatch(/,00/);
   });
+
+  it("writes Spanish the Argentine way and leaves out cents of a whole amount", () => {
+    expect(formatMoney(500000, "ARS", "es")).toMatch(/^\$\s?5\.000$/);
+    expect(formatMoney(1000, "USD", "es")).toMatch(/^US\$\s?10$/);
+    expect(formatMoney(1050, "USD", "es")).toMatch(/10,50/);
+  });
 });

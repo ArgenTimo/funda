@@ -83,7 +83,7 @@ e2e/...                                 Playwright tests
 
 - Live page subscribes to the Broadcast channel `performance:<id>`; the server sends to it after `nextSong`, a reorder, an accepted request or a public tip, with a payload built from the public views. Fallback polling every 15 s.
 - Not Postgres Changes for public pages: that would need an `anon` select policy on base tables and sends rows as stored.
-- Stage mode gets new tips, claims, requests and reviews through a private channel (Realtime Authorization) or authenticated polling every few seconds — whichever the current Supabase docs make simpler; the choice is recorded in docs/08.
+- Stage mode gets new tips, claims, requests and reviews by polling an authenticated server action every 5 s (docs/08, 2026-10-19). The server sends to the public channel through the Realtime REST broadcast endpoint with the service role key.
 - `nextSong` runs in one transaction: current item → `played`, next → `playing`, `performance.current_song_id` updated.
 
 ## Abuse protection and privacy

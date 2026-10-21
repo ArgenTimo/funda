@@ -37,7 +37,7 @@ Every POST requires `turnstileToken` and a device id; the server computes `devic
 ## Server actions (auth, owner checks)
 
 Artist:
-`startPerformance`, `endPerformance`, `nextSong`, `skipSong`, `reorderQueue`, `acceptRequest`, `declineRequest`, `markRequestPlayed`, `confirmTip`, `rejectTip`, `hideReview`, `respondBookingRequest`, `respondEventRequest`, `setPayoutMode`, `confirmSettlement`, `disputeSettlement`, `saveSettings` (language, theme and module flags), CRUD for `artist`, `song`, `payout_method`, `availability_slot`, `performance`, `artist_venue_note`.
+`startPerformance`, `endPerformance`, `nextSong`, `skipSong`, `reorderQueue` (up, down, play next), `removeFromQueue`, `addToQueue`, `acceptRequest`, `declineRequest`, `confirmRequestPayment`, `markRequestPlayed` (done by `nextSong`), `confirmTip`, `rejectTip`, `refreshStage` (the stage feed poll), `hideReview`, `respondBookingRequest`, `respondEventRequest`, `setPayoutMode`, `confirmSettlement`, `disputeSettlement`, `saveSettings` (language, theme and module flags), CRUD for `artist`, `song`, `payout_method`, `availability_slot`, `performance`, `artist_venue_note`.
 
 Venue admin:
 `claimVenue`, `confirmTipForArtist`, `markSettlementPaidOut`, `disputeSettlement`, CRUD for `venue`, `payout_method` (venue), invitations and learn requests (v0.2).
@@ -48,5 +48,5 @@ Admin:
 ## Realtime channels
 
 - `performance:{id}` — public: `current_song_id`, status, queue (from public views). Consumers: live page, stage mode.
-- Artist and payout venue only — new tips, requests, reviews, claims: a private channel `performance-private:{id}` with Realtime Authorization, or authenticated polling; chosen in build step 4 and recorded in docs/08 (see docs/02).
+- Artist and payout venue only — new tips, requests, reviews, claims: authenticated polling of `refreshStage` every 5 s (chosen in build step 4, docs/08).
 - Payloads on the public channel are built from the public views only.

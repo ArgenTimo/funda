@@ -14,6 +14,7 @@ const documented = {
     "pending>accepted",
     "pending>declined",
     "accepted>paid_claimed",
+    "accepted>played",
     "paid_claimed>paid_confirmed",
     "paid_confirmed>played",
     "accepted>not_played",
