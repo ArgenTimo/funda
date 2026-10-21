@@ -134,10 +134,15 @@ export const learnRequest = pgTable("learn_request", {
 }).enableRLS();
 
 /** QR redirects: /q/{code} → an internal page, so a printed card never needs reprinting. */
-export const shortLink = pgTable("short_link", {
-  code: text("code").primaryKey(),
-  targetKind: shortLinkTarget("target_kind").notNull(),
-  targetId: uuid("target_id").notNull(),
-  createdBy: uuid("created_by").references(() => account.id, { onDelete: "set null" }),
-  createdAt: createdAt(),
-}).enableRLS();
+export const shortLink = pgTable(
+  "short_link",
+  {
+    code: text("code").primaryKey(),
+    targetKind: shortLinkTarget("target_kind").notNull(),
+    targetId: uuid("target_id").notNull(),
+    createdBy: uuid("created_by").references(() => account.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  // One code per destination: every card printed for the live page carries the same code.
+  (t) => [uniqueIndex("short_link_one_per_target").on(t.targetKind, t.targetId)],
+).enableRLS();

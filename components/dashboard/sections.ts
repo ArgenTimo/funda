@@ -1,6 +1,6 @@
 import { hasModule, type Module } from "@/lib/modules";
 
-export const SECTIONS = ["inbox", "profile", "rates", "repertoire", "payouts", "settlements", "schedule", "availability", "settings"] as const;
+export const SECTIONS = ["inbox", "profile", "rates", "repertoire", "payouts", "settlements", "schedule", "availability", "qr", "settings"] as const;
 
 export type Section = (typeof SECTIONS)[number];
 
@@ -14,6 +14,8 @@ const NEEDS: Partial<Record<Section, Module[]>> = {
   // Shows "through the venue" collect tips and paid requests.
   settlements: ["tips", "requests"],
   availability: ["booking"],
+  // A code for each page a stranger opens: live, profile, booking page, event form.
+  qr: ["live", "artist_profile", "booking", "events"],
 };
 
 export function visibleSections(owner: { modules: unknown }): Section[] {

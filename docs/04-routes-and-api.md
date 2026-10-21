@@ -16,7 +16,7 @@ All pages live under a locale prefix (`/es/...`, `/en/...`). Public pages are se
 | `/venue/*` | Venue admin | `venue_calendar`, `venue_tips` | Calendar, artist catalog, invitations, settlements, tip QR (v0.2). v0.1: `/venue` (claims to check for artists, settlements to pay out), `/venue/tips` (open the tip page, staff tips to check) and `/venue/payouts`, for an account the admin created (docs/08) |
 | `/map` | Everyone | `map` | Map (v0.2) |
 | `/admin` | Admin | — | Venues on the map, hide content |
-| `/q/[code]` | Everyone | — | Short QR redirect |
+| `/q/[code]` | Everyone | — | Short QR redirect: 302, `no-store`, to the internal page without a locale (the middleware adds it); unknown codes reach the localized not-found page |
 
 ## Public route handlers (no auth)
 

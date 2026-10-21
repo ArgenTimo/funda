@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "short_link_one_per_target" ON "short_link" USING btree ("target_kind","target_id");

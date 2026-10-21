@@ -47,7 +47,8 @@
       "settlements": "Liquidaciones",
       "schedule": "Agenda",
       "availability": "Disponibilidad",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "qr": "Códigos QR"
     },
     "home": {
       "title": "Tu panel",
@@ -60,7 +61,8 @@
         "settlements": "Lo que te deben los bares por shows a través de ellos",
         "schedule": "Próximos shows",
         "availability": "Horarios libres para lugares",
-        "settings": "Idioma, tema, módulos"
+        "settings": "Idioma, tema, módulos",
+        "qr": "Códigos para imprimir: escenario, bares y público"
       },
       "stage": "Ir al escenario",
       "publicPages": "Tus páginas públicas",
@@ -409,6 +411,33 @@
       "kind": {
         "tip": "Propina",
         "request": "Pedido de canción"
+      }
+    },
+    "qr": {
+      "title": "Códigos QR",
+      "lead": "Cada código abre una de tus páginas. Imprimilo o mandá la imagen. El código no cambia, así que una tarjeta impresa sigue funcionando.",
+      "localOnly": "Estos códigos llevan una dirección que solo abre esta computadora. Para probarlos con tu celular, abrí el panel con la dirección que muestra `pnpm dev:lan`.",
+      "none": "Activá la página en vivo, el perfil, la página para bares o el formulario de eventos en Ajustes para tener un código.",
+      "imageAlt": "Código QR: {title}",
+      "downloadPng": "Descargar imagen (PNG)",
+      "downloadSvg": "Descargar para imprimir (SVG)",
+      "kinds": {
+        "artist_live": {
+          "title": "Página en vivo",
+          "hint": "Para la tarjeta del escenario y el cartel de la calle: el público deja propinas, vota y pide canciones."
+        },
+        "artist_profile": {
+          "title": "Perfil",
+          "hint": "Para la tarjeta que le das al público: tus shows, reseñas y redes."
+        },
+        "artist_venues": {
+          "title": "Página para bares",
+          "hint": "Para la tarjeta que les das a los bares: piden una fecha sin crear una cuenta."
+        },
+        "artist_event": {
+          "title": "Formulario de eventos privados",
+          "hint": "Para quien te quiere en un casamiento, un cumpleaños o una fiesta de empresa."
+        }
       }
     }
   },
@@ -830,7 +859,10 @@
       "message": "Mensaje, sin dinero",
       "contact": "Contacto: {contact}",
       "picked": "el cliente eligió {amount}",
-      "total": "Llegó: {total}"
+      "total": "Llegó: {total}",
+      "qrTitle": "QR para el exhibidor de propinas",
+      "qrHint": "Imprimilo en el exhibidor de la barra o de las mesas: con él los clientes abren la página de propinas.",
+      "localOnly": "Estos códigos llevan una dirección que solo abre esta computadora. Para probarlos con tu celular, abrí el panel con la dirección que muestra `pnpm dev:lan`."
     }
   },
   "venueTip": {

@@ -1,10 +1,13 @@
+import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ConfirmButton } from "@/components/dashboard/confirm-button";
+import { QrCard } from "@/components/dashboard/qr-card";
 import { FormStatus } from "@/components/dashboard/form-status";
 import { LocaleInput } from "@/components/dashboard/locale-input";
 import { money } from "@/components/dashboard/settlement-card";
 import { Button } from "@/components/ui/button";
+import { isLoopback, qrOrigin } from "@/lib/http/origin";
 import { Link } from "@/lib/i18n/navigation";
 import { hasModule } from "@/lib/modules";
 import { DEFAULT_TIME_ZONE } from "@/lib/time";
@@ -12,6 +15,7 @@ import { answerStaffTipAction, setStaffTipPageAction } from "@/server/actions/ve
 import { requireVenue } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { listPayoutMethods } from "@/server/services/payout-methods";
+import { venueTipShortLink } from "@/server/services/short-links";
 import { listStaffTips, type StaffTip } from "@/server/services/venue-tips";
 
 // The venue's own tips (docs/05 "Venue's own tips"): open or close the tip page, check what listeners
@@ -30,6 +34,8 @@ export default async function VenueTipsPage({ params, searchParams }: Props) {
   const t = await getTranslations("venue.tips");
   const query = await searchParams;
   const on = hasModule(actor, "venue_tips");
+  // The stand's QR exists only while the page is open; the code itself is made once and kept.
+  const [code, origin] = on ? await Promise.all([venueTipShortLink(db, actor), headers().then(qrOrigin)]) : [null, null];
   const stamp = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
   const path = `/v/${actor.venueSlug}/tip`;
 
@@ -65,6 +71,14 @@ export default async function VenueTipsPage({ params, searchParams }: Props) {
               {t("addPayout")}
             </Link>
           </p>
+        ) : null}
+        {code && origin ? (
+          <>
+            {isLoopback(origin) ? <p className="border-s-4 border-amber-500 ps-3 text-base">{t("localOnly")}</p> : null}
+            <ul>
+              <QrCard url={`${origin}/q/${code}`} title={t("qrTitle")} hint={t("qrHint")} fileName="funda-tips" />
+            </ul>
+          </>
         ) : null}
         <form action={setStaffTipPageAction}>
           <LocaleInput locale={locale} />

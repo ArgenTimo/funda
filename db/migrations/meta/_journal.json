@@ -127,6 +127,13 @@
       "when": 1792462633984,
       "tag": "0017_venue_tip_page_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792598035514,
+      "tag": "0018_short_link_one_per_target",
+      "breakpoints": true
     }
   ]
 }
